@@ -1,0 +1,739 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import {
+  DEFECT_SEVERITIES,
+  DEFECT_STAGES,
+  HARNESS_NAMES,
+  LOOP_TYPES,
+  TEMPLATE_NAMES,
+  type DefectSeverity,
+  type DefectStage,
+  type LoopType,
+  type TemplateName,
+} from "./types.js";
+import { getConnectSnippet } from "./core/connect.js";
+import {
+  advanceDefect,
+  captureDefect,
+  listDefects,
+  loadDefectRegistry,
+  saveDefectRegistry,
+} from "./core/defects.js";
+import { distillWorkspace } from "./core/distill.js";
+import { runDoctor } from "./core/doctor.js";
+import { checkPrompt, compileGuardrails } from "./core/guard.js";
+import { plotWorkspace } from "./core/plot.js";
+import { listReviews, submitReview } from "./core/review.js";
+import { runIteration } from "./core/runner.js";
+import { getWorkspaceStatus } from "./core/status.js";
+import {
+  assertWorkspaceInitialized,
+  getWorkspacePaths,
+  isPlainObject,
+} from "./core/storage.js";
+import { initWorkspace } from "./core/templates.js";
+import { startMcpStdioServer } from "./mcp/server.js";
+
+const VERSION = "0.1.0";
+
+const BOOLEAN_FLAGS = new Set([
+  "json",
+  "force",
+  "baseline",
+  "help",
+  "h",
+  "version",
+  "v",
+  "npx",
+  "global",
+  "no-superseded",
+]);
+
+interface ParsedArgs {
+  positionals: string[];
+  flags: Map<string, string[]>;
+  booleans: Set<string>;
+}
+
+class UsageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UsageError";
+  }
+}
+
+function parseArgs(argv: readonly string[]): ParsedArgs {
+  const positionals: string[] = [];
+  const flags = new Map<string, string[]>();
+  const booleans = new Set<string>();
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i] ?? "";
+    if (token === "--") {
+      positionals.push(...argv.slice(i + 1));
+      break;
+    }
+    if (token.startsWith("--")) {
+      const eqIdx = token.indexOf("=");
+      if (eqIdx !== -1) {
+        const key = token.slice(2, eqIdx);
+        const value = token.slice(eqIdx + 1);
+        const list = flags.get(key) ?? [];
+        list.push(value);
+        flags.set(key, list);
+        continue;
+      }
+      const key = token.slice(2);
+      if (BOOLEAN_FLAGS.has(key)) {
+        booleans.add(key);
+        continue;
+      }
+      const next = argv[i + 1];
+      if (next === undefined) {
+        throw new UsageError(`Flag --${key} requires a value.`);
+      }
+      i += 1;
+      const list = flags.get(key) ?? [];
+      list.push(next);
+      flags.set(key, list);
+      continue;
+    }
+    if (token.startsWith("-") && token.length === 2) {
+      const short = token.slice(1);
+      if (BOOLEAN_FLAGS.has(short)) {
+        booleans.add(short);
+        continue;
+      }
+      throw new UsageError(`Unknown short flag: ${token}`);
+    }
+    positionals.push(token);
+  }
+
+  return { positionals, flags, booleans };
+}
+
+function getFlag(parsed: ParsedArgs, name: string): string | undefined {
+  const values = parsed.flags.get(name);
+  return values && values.length > 0 ? values[values.length - 1] : undefined;
+}
+
+function getMultiFlag(parsed: ParsedArgs, name: string): string[] {
+  const values = parsed.flags.get(name);
+  if (!values) {
+    return [];
+  }
+  const out: string[] = [];
+  for (const val of values) {
+    out.push(val);
+  }
+  return out;
+}
+
+function getCsvMultiFlag(parsed: ParsedArgs, ...names: string[]): string[] {
+  const out: string[] = [];
+  for (const name of names) {
+    for (const entry of getMultiFlag(parsed, name)) {
+      for (const part of entry.split(",")) {
+        const trimmed = part.trim();
+        if (trimmed.length > 0) {
+          out.push(trimmed);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function getSemicolonMultiFlag(parsed: ParsedArgs, ...names: string[]): string[] {
+  const out: string[] = [];
+  for (const name of names) {
+    for (const entry of getMultiFlag(parsed, name)) {
+      for (const part of entry.split(";")) {
+        const trimmed = part.trim();
+        if (trimmed.length > 0) {
+          out.push(trimmed);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function composeDefectDescription(parsed: ParsedArgs): string | undefined {
+  const explicit = getFlag(parsed, "description")?.trim();
+  if (explicit) {
+    return explicit;
+  }
+  const category = getFlag(parsed, "category")?.trim();
+  const rootCause = getFlag(parsed, "root-cause")?.trim();
+  if (category && rootCause) {
+    return `[${category}] ${rootCause}`;
+  }
+  if (rootCause) {
+    return rootCause;
+  }
+  if (category) {
+    return `[${category}]`;
+  }
+  return undefined;
+}
+
+function composeRunLabel(parsed: ParsedArgs): string | undefined {
+  const explicit = getFlag(parsed, "label")?.trim();
+  if (explicit) {
+    return explicit;
+  }
+  const hypothesis = getFlag(parsed, "hypothesis")?.trim();
+  const title = getFlag(parsed, "title")?.trim();
+  const rationale = getFlag(parsed, "rationale")?.trim();
+  const targetMetric = getFlag(parsed, "target-metric")?.trim();
+  const costUsd = getFlag(parsed, "cost-usd")?.trim();
+
+  const parts: string[] = [];
+  if (hypothesis) {
+    parts.push(`[${hypothesis}]`);
+  }
+  if (title) {
+    parts.push(title);
+  }
+  const meta: string[] = [];
+  if (targetMetric) {
+    meta.push(`target: ${targetMetric}`);
+  }
+  if (costUsd) {
+    meta.push(`$${costUsd}`);
+  }
+  if (meta.length > 0) {
+    parts.push(`(${meta.join(", ")})`);
+  }
+  let label = parts.join(" ");
+  if (rationale) {
+    label = label ? `${label} — ${rationale}` : rationale;
+  }
+  return label.length > 0 ? label : undefined;
+}
+
+function composeReviewNotes(parsed: ParsedArgs): string | undefined {
+  const parts: string[] = [];
+  const notes = getFlag(parsed, "notes")?.trim();
+  const gap = getFlag(parsed, "gap")?.trim();
+  const blindWinner = getFlag(parsed, "blind-winner")?.trim();
+  const evidence = getFlag(parsed, "evidence")?.trim();
+  if (notes) {
+    parts.push(notes);
+  }
+  if (gap && gap !== notes) {
+    parts.push(gap);
+  }
+  if (blindWinner) {
+    parts.push(`blind winner: ${blindWinner}`);
+  }
+  if (evidence) {
+    parts.push(`evidence: ${evidence}`);
+  }
+  return parts.length > 0 ? parts.join(" | ") : undefined;
+}
+
+function parseOptionalBoolean(value: string | undefined, flagName: string): boolean | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const lowered = value.trim().toLowerCase();
+  if (lowered === "true" || lowered === "1" || lowered === "yes") {
+    return true;
+  }
+  if (lowered === "false" || lowered === "0" || lowered === "no") {
+    return false;
+  }
+  throw new UsageError(`Invalid boolean for --${flagName}: "${value}". Use true or false.`);
+}
+
+function parseJsonObjectFlag(
+  raw: string | undefined,
+  flagName: string,
+): Record<string, unknown> | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new UsageError(`Invalid JSON for --${flagName}: ${detail}`);
+  }
+  if (!isPlainObject(parsed)) {
+    throw new UsageError(`Flag --${flagName} must be a JSON object.`);
+  }
+  return parsed;
+}
+
+function printOutput(data: unknown, text: string, asJson: boolean): void {
+  if (asJson) {
+    process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
+  } else {
+    process.stdout.write(`${text.trimEnd()}\n`);
+  }
+}
+
+function renderHelp(): string {
+  return [
+    `rsi-anything v${VERSION} — Closed-loop RSI engine, CLI, and MCP server`,
+    "",
+    "Usage:",
+    "  rsi <command> [options]",
+    "",
+    "Commands:",
+    "  init [--template <name>] [--name <name>] [--force]",
+    "  status",
+    "  guard compile [--scope|--scopes <scope,...>]",
+    "  guard check (--prompt <text> | --prompt-file|--file <path>) [--scope|--scopes <scope,...>]",
+    "  defect add --title <text> [--description <text>] [--category <cat>] [--root-cause <text>]",
+    "             [--severity <level>] [--scope|--scopes <scope,...>] [--loop-type <type>]",
+    "             [--positive <text>] [--negative <text>] [--forbid <regex;...>]",
+    "             [--require <token,...>] [--trigger|--triggers <expr,...>]",
+    "             [--fault-unit|--units <id,...>] [--gate|--gate-name <text>] [--note <text>]",
+    "  defect advance <id> (<stage> | --stage <stage>) [--note <text>] [--evidence <text>]",
+    "             [--sweep-scope|--units <text>] [--gate-name|--gate <text>] [--non-circular <bool>]",
+    "             [--verification-evidence|--reviewer <text>]",
+    "  defect list [--stage <stage>] [--severity <level>] [--scope <scope>]",
+    "  run [--exec <cmd>] [--score-file <path>] [--param-patch|--patch <json>]",
+    "      [--label <text>] [--hypothesis <id>] [--title <text>] [--rationale <text>]",
+    "      [--target-metric <name>] [--cost-usd <num>] [--baseline] [--force]",
+    "      [--timeout-ms <ms>]",
+    "  review submit --unit <id> --artifact <path> --generator <id> --reviewer <id>",
+    "                --verdict <PASS|FAIL|SUPERSEDED> [--notes|--gap <text>]",
+    "                [--blind-winner <id>] [--evidence <text>] [--defect-found <id>...]",
+    "  review list [--unit <id>] [--no-superseded]",
+    "  plot [--out <path>] [--title <text>] [--metric-label <text>]",
+    "  distill",
+    "  doctor",
+    `  connect [${HARNESS_NAMES.join("|")}] [--global] [--npx]`,
+    "  mcp",
+    "",
+    "Global Options:",
+    "  --dir <path>    Workspace root directory (default: current directory)",
+    "  --json          Emit machine-readable JSON output",
+    "  -h, --help      Show help",
+    "  -v, --version   Show version",
+    "",
+    `Templates: ${TEMPLATE_NAMES.join(", ")}`,
+    `Defect Stages: ${DEFECT_STAGES.join(" -> ")}`,
+    `Severities: ${DEFECT_SEVERITIES.join(", ")}`,
+    `Loop Types: ${LOOP_TYPES.join(", ")}`,
+    "",
+    "Exit Codes:",
+    "  0  Pass / success",
+    "  1  Guardrail, doctor, review, or candidate check failure",
+    "  2  Usage or runtime error",
+  ].join("\n");
+}
+
+async function runCli(argv: readonly string[]): Promise<number> {
+  const parsed = parseArgs(argv);
+  const asJson = parsed.booleans.has("json");
+  const dir = getFlag(parsed, "dir");
+
+  if (parsed.booleans.has("version") || parsed.booleans.has("v")) {
+    printOutput({ version: VERSION }, `rsi-anything v${VERSION}`, asJson);
+    return 0;
+  }
+
+  if (
+    parsed.booleans.has("help") ||
+    parsed.booleans.has("h") ||
+    parsed.positionals.length === 0
+  ) {
+    process.stdout.write(`${renderHelp()}\n`);
+    return 0;
+  }
+
+  const [command, subcommand, ...rest] = parsed.positionals;
+
+  switch (command) {
+    case "init": {
+      const templateRaw = getFlag(parsed, "template") ?? "general";
+      if (!TEMPLATE_NAMES.includes(templateRaw as TemplateName)) {
+        throw new UsageError(
+          `Unknown template "${templateRaw}". Expected one of: ${TEMPLATE_NAMES.join(", ")}.`,
+        );
+      }
+      const minDeltaRaw = getFlag(parsed, "min-delta");
+      const minImprovementDelta =
+        minDeltaRaw !== undefined ? Number(minDeltaRaw) : undefined;
+      if (minImprovementDelta !== undefined && !Number.isFinite(minImprovementDelta)) {
+        throw new UsageError(`Invalid number for --min-delta: "${minDeltaRaw}".`);
+      }
+      const result = initWorkspace(dir, {
+        template: templateRaw as TemplateName,
+        name: getFlag(parsed, "name"),
+        force: parsed.booleans.has("force"),
+        minImprovementDelta,
+        evalCommand: getFlag(parsed, "exec"),
+        scoreFile: getFlag(parsed, "score-file"),
+      });
+      printOutput(
+        {
+          created: result.created,
+          workspaceDir: result.paths.rsiDir,
+          config: result.config,
+        },
+        `Initialized RSI workspace at ${result.paths.rsiDir} (template: ${result.config.template}).`,
+        asJson,
+      );
+      return 0;
+    }
+
+    case "status": {
+      const status = getWorkspaceStatus(dir);
+      const lines = status.initialized
+        ? [
+            `Workspace: ${status.workspaceDir}`,
+            `Project: ${status.config?.name ?? "unknown"} (${status.config?.template ?? "general"})`,
+            `Iterations: ${status.iterations}`,
+            `Best Score: ${status.bestConfig ? `${status.bestConfig.compositeScore.toFixed(4)} (iter ${status.bestConfig.iteration})` : "none"}`,
+            `Defects: ${status.defects.total} (unverified critical: ${status.defects.unverifiedCritical})`,
+            `Reviews: ${status.reviews.activePass} PASS, ${status.reviews.activeFail} FAIL, ${status.reviews.superseded} superseded, ${status.reviews.stale} stale`,
+            `Outer-Loop Patches: ${status.outerLoopPatches}`,
+            `Fingerprint: ${status.currentFingerprint.slice(0, 16)}`,
+          ]
+        : [`Workspace not initialized at ${status.workspaceDir}. Run "rsi init" first.`];
+      printOutput(status, lines.join("\n"), asJson);
+      return status.initialized ? 0 : 1;
+    }
+
+    case "guard": {
+      const paths = getWorkspacePaths(dir);
+      assertWorkspaceInitialized(paths);
+      const registry = loadDefectRegistry(paths);
+      const scopes = getCsvMultiFlag(parsed, "scope", "scopes");
+
+      if (subcommand === "compile") {
+        const compiled = compileGuardrails(registry, { scopes });
+        const text =
+          compiled.promptBlock || "No active guardrails matched the selected scopes.";
+        printOutput(compiled, text, asJson);
+        return 0;
+      }
+
+      if (subcommand === "check") {
+        const promptFile = getFlag(parsed, "prompt-file") ?? getFlag(parsed, "file");
+        let prompt = getFlag(parsed, "prompt");
+        if (promptFile) {
+          const resolved = path.isAbsolute(promptFile)
+            ? promptFile
+            : path.resolve(paths.rootDir, promptFile);
+          if (!fs.existsSync(resolved)) {
+            throw new UsageError(`Prompt file not found: ${promptFile}`);
+          }
+          prompt = fs.readFileSync(resolved, "utf8");
+        }
+        if (prompt === undefined) {
+          throw new UsageError(
+            "guard check requires --prompt <text> or --prompt-file/--file <path>.",
+          );
+        }
+        const result = checkPrompt(registry, prompt, { scopes });
+        const textLines = result.passed
+          ? [`PASS (${result.checkedDefects} defect guard(s) checked)`]
+          : [
+              `FAIL (${result.violations.length} violation(s) across ${result.checkedDefects} defect guard(s))`,
+              ...result.violations.map(
+                (v) => `- [${v.severity}] ${v.defectId} (${v.rule}): ${v.detail}`,
+              ),
+            ];
+        printOutput(result, textLines.join("\n"), asJson);
+        return result.passed ? 0 : 1;
+      }
+
+      throw new UsageError(`Unknown guard subcommand "${subcommand ?? ""}". Expected "compile" or "check".`);
+    }
+
+    case "defect": {
+      const paths = getWorkspacePaths(dir);
+      assertWorkspaceInitialized(paths);
+      const registry = loadDefectRegistry(paths);
+
+      if (subcommand === "add") {
+        const title = getFlag(parsed, "title") ?? rest.join(" ");
+        if (!title.trim()) {
+          throw new UsageError("defect add requires --title <text>.");
+        }
+        const severity = getFlag(parsed, "severity") as DefectSeverity | undefined;
+        const loopType = getFlag(parsed, "loop-type") as LoopType | undefined;
+        const { registry: updated, defect } = captureDefect(registry, {
+          title,
+          description: composeDefectDescription(parsed),
+          severity,
+          scopes: getCsvMultiFlag(parsed, "scope", "scopes"),
+          loopType,
+          positiveConstraint: getFlag(parsed, "positive"),
+          negativeConstraint: getFlag(parsed, "negative"),
+          forbiddenPatterns: getSemicolonMultiFlag(parsed, "forbid"),
+          requiredTokens: getCsvMultiFlag(parsed, "require"),
+          contextTriggers: getCsvMultiFlag(parsed, "trigger", "triggers"),
+          gateName: getFlag(parsed, "gate-name") ?? getFlag(parsed, "gate"),
+          faultUnits: getCsvMultiFlag(parsed, "fault-unit", "units"),
+          note: getFlag(parsed, "note"),
+        });
+        saveDefectRegistry(paths, updated);
+        printOutput(
+          defect,
+          `Captured ${defect.id} [${defect.severity}/${defect.stage}]: ${defect.title}`,
+          asJson,
+        );
+        return 0;
+      }
+
+      if (subcommand === "advance") {
+        const id = rest[0] ?? getFlag(parsed, "id");
+        const stageRaw = rest[1] ?? getFlag(parsed, "stage");
+        if (!id || !stageRaw) {
+          throw new UsageError("Usage: rsi defect advance <id> <stage> [options]");
+        }
+        const { registry: updated, defect } = advanceDefect(
+          registry,
+          id,
+          stageRaw as DefectStage,
+          {
+            note: getFlag(parsed, "note"),
+            evidence: getFlag(parsed, "evidence"),
+            sweepScope: getFlag(parsed, "sweep-scope") ?? getFlag(parsed, "units"),
+            gateName: getFlag(parsed, "gate-name") ?? getFlag(parsed, "gate"),
+            nonCircular: parseOptionalBoolean(
+              getFlag(parsed, "non-circular"),
+              "non-circular",
+            ),
+            verificationEvidence:
+              getFlag(parsed, "verification-evidence") ?? getFlag(parsed, "reviewer"),
+            positiveConstraint: getFlag(parsed, "positive"),
+            negativeConstraint: getFlag(parsed, "negative"),
+            forbiddenPatterns: parsed.flags.has("forbid")
+              ? getSemicolonMultiFlag(parsed, "forbid")
+              : undefined,
+            requiredTokens: parsed.flags.has("require")
+              ? getCsvMultiFlag(parsed, "require")
+              : undefined,
+            contextTriggers:
+              parsed.flags.has("trigger") || parsed.flags.has("triggers")
+                ? getCsvMultiFlag(parsed, "trigger", "triggers")
+                : undefined,
+          },
+        );
+        saveDefectRegistry(paths, updated);
+        printOutput(
+          defect,
+          `Advanced ${defect.id} to stage "${defect.stage}".`,
+          asJson,
+        );
+        return 0;
+      }
+
+      if (subcommand === "list") {
+        const defects = listDefects(registry, {
+          stage: getFlag(parsed, "stage") as DefectStage | undefined,
+          severity: getFlag(parsed, "severity") as DefectSeverity | undefined,
+          scope: getFlag(parsed, "scope"),
+          loopType: getFlag(parsed, "loop-type") as LoopType | undefined,
+        });
+        const text =
+          defects.length === 0
+            ? "No defects found."
+            : defects
+                .map(
+                  (d) =>
+                    `${d.id}\t${d.severity}\t${d.stage}\t${d.loopType}\t${d.title}`,
+                )
+                .join("\n");
+        printOutput(defects, text, asJson);
+        return 0;
+      }
+
+      throw new UsageError(
+        `Unknown defect subcommand "${subcommand ?? ""}". Expected "add", "advance", or "list".`,
+      );
+    }
+
+    case "run": {
+      const rawPatchFlag = getFlag(parsed, "param-patch") ?? getFlag(parsed, "patch");
+      const patchFlagName = parsed.flags.has("param-patch") ? "param-patch" : "patch";
+      const paramPatch = parseJsonObjectFlag(rawPatchFlag, patchFlagName);
+      const timeoutMsRaw = getFlag(parsed, "timeout-ms");
+      const timeoutMs = timeoutMsRaw !== undefined ? Number(timeoutMsRaw) : undefined;
+      if (timeoutMs !== undefined && (!Number.isFinite(timeoutMs) || timeoutMs <= 0)) {
+        throw new UsageError(
+          `Invalid positive number for --timeout-ms: "${timeoutMsRaw}".`,
+        );
+      }
+      const result = runIteration({
+        dir,
+        exec: getFlag(parsed, "exec"),
+        scoreFile: getFlag(parsed, "score-file"),
+        paramPatch,
+        label: composeRunLabel(parsed),
+        isBaseline: parsed.booleans.has("baseline") ? true : undefined,
+        force: parsed.booleans.has("force") ? true : undefined,
+        timeoutMs,
+      });
+      const textLines = [
+        `Iter ${result.entry.iteration}: ${result.outcome.decision} (score ${result.entry.compositeScore.toFixed(4)})`,
+        `Reason: ${result.outcome.reason}`,
+      ];
+      if (result.nextGenPatchesPath) {
+        textLines.push(
+          `Outer-loop patches written to ${result.nextGenPatchesPath} (${result.outcome.outerLoopPatches.length} patch(es)).`,
+        );
+      }
+      printOutput(result, textLines.join("\n"), asJson);
+      return result.outcome.decision === "BASELINE" || result.outcome.decision === "KEEP"
+        ? 0
+        : 1;
+    }
+
+    case "review": {
+      const paths = getWorkspacePaths(dir);
+      assertWorkspaceInitialized(paths);
+
+      if (subcommand === "submit") {
+        const unit = getFlag(parsed, "unit");
+        const artifactPath = getFlag(parsed, "artifact");
+        const generator = getFlag(parsed, "generator");
+        const reviewer = getFlag(parsed, "reviewer");
+        const verdict = getFlag(parsed, "verdict")?.toUpperCase();
+        if (!unit || !artifactPath || !generator || !reviewer || !verdict) {
+          throw new UsageError(
+            "review submit requires --unit, --artifact, --generator, --reviewer, and --verdict <PASS|FAIL|SUPERSEDED>.",
+          );
+        }
+        if (verdict !== "PASS" && verdict !== "FAIL" && verdict !== "SUPERSEDED") {
+          throw new UsageError(
+            `Invalid --verdict "${verdict}". Expected PASS, FAIL, or SUPERSEDED.`,
+          );
+        }
+        const result = submitReview(paths, {
+          unit,
+          artifactPath,
+          generator,
+          reviewer,
+          verdict,
+          notes: composeReviewNotes(parsed),
+          defectsFound: getCsvMultiFlag(parsed, "defect-found"),
+        });
+        const lines = [
+          `Recorded ${result.review.id} (${result.review.verdict}) for unit "${result.review.unit}" [sha256: ${result.review.artifactSha256.slice(0, 12)}]`,
+        ];
+        if (result.supersededIds.length > 0) {
+          lines.push(`Superseded: ${result.supersededIds.join(", ")}`);
+        }
+        printOutput(result, lines.join("\n"), asJson);
+        return result.review.verdict === "FAIL" ? 1 : 0;
+      }
+
+      if (subcommand === "list") {
+        const reviews = listReviews(paths, {
+          unit: getFlag(parsed, "unit"),
+          includeSuperseded: !parsed.booleans.has("no-superseded"),
+        });
+        const text =
+          reviews.length === 0
+            ? "No reviews recorded."
+            : reviews
+                .map((r) => {
+                  const flag = r.missingArtifact ? "MISSING" : r.stale ? "STALE" : "FRESH";
+                  return `${r.id}\t${r.verdict}\t${flag}\t${r.unit}\t${r.reviewer}\t${r.artifactSha256.slice(0, 12)}`;
+                })
+                .join("\n");
+        printOutput(reviews, text, asJson);
+        return 0;
+      }
+
+      throw new UsageError(
+        `Unknown review subcommand "${subcommand ?? ""}". Expected "submit" or "list".`,
+      );
+    }
+
+    case "plot": {
+      const paths = getWorkspacePaths(dir);
+      const result = plotWorkspace(paths, {
+        outPath: getFlag(parsed, "out"),
+        title: getFlag(parsed, "title"),
+        metricLabel: getFlag(parsed, "metric-label"),
+      });
+      const textLines = [
+        `Wrote staircase SVG to ${result.svgPath}`,
+        `Iterations: ${result.iterations} (${result.keptCount} kept, ${result.revertedCount} reverted/vetoed)`,
+        `Baseline: ${result.baselineScore ?? "none"} | Best: ${result.bestScore ?? "none"} | Delta: ${result.delta !== null ? (result.delta >= 0 ? `+${result.delta}` : `${result.delta}`) : "n/a"}`,
+      ];
+      printOutput(result, textLines.join("\n"), asJson);
+      return 0;
+    }
+
+    case "distill": {
+      const paths = getWorkspacePaths(dir);
+      const result = distillWorkspace(paths);
+      printOutput(
+        {
+          lessonsPath: result.lessonsPath,
+          rsiLogPath: result.rsiLogPath,
+        },
+        `Distilled:\n- ${result.lessonsPath}\n- ${result.rsiLogPath}`,
+        asJson,
+      );
+      return 0;
+    }
+
+    case "doctor": {
+      const paths = getWorkspacePaths(dir);
+      const report = runDoctor(paths);
+      const lines = [
+        `Doctor: ${report.ok ? "OK" : "FAIL"} (${report.errors} error(s), ${report.warnings} warning(s))`,
+        ...report.findings.map(
+          (f) => `- [${f.level.toUpperCase()}] ${f.code}${f.ref ? ` (${f.ref})` : ""}: ${f.message}`,
+        ),
+      ];
+      printOutput(report, lines.join("\n"), asJson);
+      return report.ok ? 0 : 1;
+    }
+
+    case "connect": {
+      const harness = subcommand ?? "generic";
+      const snippet = getConnectSnippet(harness, {
+        useNpx: !parsed.booleans.has("global"),
+      });
+      const text = [
+        `# ${snippet.harness} (${snippet.configPathHint})`,
+        snippet.instructions,
+        "",
+        snippet.snippet,
+      ].join("\n");
+      printOutput(snippet, text, asJson);
+      return 0;
+    }
+
+    case "mcp": {
+      await startMcpStdioServer();
+      return 0;
+    }
+
+    default:
+      throw new UsageError(`Unknown command "${command}". Run "rsi --help" for usage.`);
+  }
+}
+
+runCli(process.argv.slice(2))
+  .then((code) => {
+    if (code !== 0) {
+      process.exitCode = code;
+    }
+  })
+  .catch((err) => {
+    const asJson = process.argv.includes("--json");
+    const message = err instanceof Error ? err.message : String(err);
+    if (asJson) {
+      process.stderr.write(`${JSON.stringify({ error: message })}\n`);
+    } else {
+      process.stderr.write(`Error: ${message}\n`);
+    }
+    process.exitCode = 2;
+  });

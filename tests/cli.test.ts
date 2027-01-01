@@ -1,0 +1,240 @@
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { getConnectSnippet } from "../src/core/connect.js";
+
+const CLI_PATH = path.resolve(process.cwd(), "dist", "cli.js");
+
+function runCli(args: string[]) {
+  return spawnSync(process.execPath, [CLI_PATH, ...args], {
+    encoding: "utf8",
+  });
+}
+
+describe("CLI flag aliases and workflows", () => {
+  let tmpDir: string;
+
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rsi-cli-test-"));
+  });
+
+  afterEach(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it("supports CSV/semicolon defect flags, guard --scopes/--file, run --patch/metadata, and review SUPERSEDED", () => {
+    const init = runCli(["init", "--dir", tmpDir, "--template", "sprites", "--json"]);
+    expect(init.status).toBe(0);
+
+    const add = runCli([
+      "defect",
+      "add",
+      "--dir",
+      tmpDir,
+      "--title",
+      "Missing strap contour",
+      "--category",
+      "silhouette",
+      "--root-cause",
+      "Dropped contour ink",
+      "--scopes",
+      "sprites,pixel",
+      "--units",
+      "sheet_02:TR,sheet_02:BL",
+      "--positive",
+      "locked head X center;continuous dark ink contour",
+      "--negative",
+      "no white halo;no detached islands",
+      "--require",
+      "strap contour,locked head",
+      "--forbid",
+      "airbrush halo;pixel dust",
+      "--triggers",
+      "sprite,sheet",
+      "--gate",
+      "halo_ok",
+      "--json",
+    ]);
+    expect(add.status).toBe(0);
+    const defect = JSON.parse(add.stdout);
+    expect(defect.description).toBe("[silhouette] Dropped contour ink");
+    expect(defect.scopes).toEqual(["sprites", "pixel"]);
+    expect(defect.faultUnits).toEqual(["sheet_02:TR", "sheet_02:BL"]);
+    expect(defect.requiredTokens).toEqual(["strap contour", "locked head"]);
+    expect(defect.forbiddenPatterns).toEqual(["airbrush halo", "pixel dust"]);
+    expect(defect.contextTriggers).toEqual(["sprite", "sheet"]);
+    expect(defect.gateName).toBe("halo_ok");
+
+    const adv = runCli([
+      "defect",
+      "advance",
+      defect.id,
+      "--dir",
+      tmpDir,
+      "--stage",
+      "swept",
+      "--units",
+      "sheet_02:TR",
+      "--gate",
+      "halo_gate_v2",
+      "--reviewer",
+      "qa-bot",
+      "--json",
+    ]);
+    expect(adv.status).toBe(0);
+    const advanced = JSON.parse(adv.stdout);
+    expect(advanced.stage).toBe("swept");
+    expect(advanced.sweepScope).toBe("sheet_02:TR");
+    expect(advanced.gateName).toBe("halo_gate_v2");
+    expect(advanced.verificationEvidence).toBe("qa-bot");
+
+    const compiledRes = runCli(["guard", "compile", "--dir", tmpDir, "--scopes", "sprites", "--json"]);
+    expect(compiledRes.status).toBe(0);
+    const compiled = JSON.parse(compiledRes.stdout);
+    expect(compiled.positiveConstraints).toEqual([
+      "locked head X center",
+      "continuous dark ink contour",
+    ]);
+    expect(compiled.negativeConstraints).toEqual(["no white halo", "no detached islands"]);
+
+    const promptPath = path.join(tmpDir, "prompt.txt");
+    fs.writeFileSync(promptPath, "sprite with strap contour and locked head\n", "utf8");
+    const checkOk = runCli([
+      "guard",
+      "check",
+      "--dir",
+      tmpDir,
+      "--scopes",
+      "sprites",
+      "--file",
+      promptPath,
+      "--json",
+    ]);
+    expect(checkOk.status).toBe(0);
+
+    const evalScript = path.join(tmpDir, "eval.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `import fs from "node:fs";
+const cfg = JSON.parse(fs.readFileSync(process.env.RSI_CANDIDATE_CONFIG, "utf8"));
+const score = cfg.params.boost ? 90 : 50;
+console.log(JSON.stringify({ compositeScore: score, axes: { crispness: score }, guardrails: [{ name: "halo_ok", passed: true, measured: 0.01 }], bottlenecks: [] }));`,
+      "utf8",
+    );
+    const runRes = runCli([
+      "run",
+      "--dir",
+      tmpDir,
+      "--hypothesis",
+      "H001",
+      "--title",
+      "Boost crispness",
+      "--rationale",
+      "Verify --patch alias",
+      "--target-metric",
+      "crispness",
+      "--cost-usd",
+      "0.01",
+      "--patch",
+      '{"boost": true}',
+      "--exec",
+      `node "${evalScript}"`,
+      "--json",
+    ]);
+    expect(runRes.status).toBe(0);
+    const runData = JSON.parse(runRes.stdout);
+    expect(runData.entry.compositeScore).toBe(90);
+    expect(runData.entry.label).toContain("[H001]");
+    expect(runData.entry.label).toContain("Boost crispness");
+    expect(runData.entry.label).toContain("crispness");
+    expect(runData.entry.label).toContain("$0.01");
+
+    const superseded = runCli([
+      "review",
+      "submit",
+      "--dir",
+      tmpDir,
+      "--unit",
+      "sheet_02:TR",
+      "--artifact",
+      "prompt.txt",
+      "--generator",
+      "gen-a",
+      "--reviewer",
+      "rev-b",
+      "--verdict",
+      "SUPERSEDED",
+      "--gap",
+      "Replaced by v2",
+      "--blind-winner",
+      "B",
+      "--evidence",
+      "prompt.txt",
+      "--json",
+    ]);
+    expect(superseded.status).toBe(0);
+    const reviewData = JSON.parse(superseded.stdout);
+    expect(reviewData.review.verdict).toBe("SUPERSEDED");
+    expect(reviewData.review.notes).toContain("Replaced by v2");
+    expect(reviewData.review.notes).toContain("blind winner: B");
+    expect(reviewData.review.notes).toContain("evidence: prompt.txt");
+
+    // Baseline overwrite protection via CLI (--baseline rejected without --force, allowed with --force).
+    const blockedBaseline = runCli([
+      "run",
+      "--dir",
+      tmpDir,
+      "--baseline",
+      "--exec",
+      `node "${evalScript}"`,
+      "--json",
+    ]);
+    expect(blockedBaseline.status).toBe(2);
+    expect(blockedBaseline.stderr).toMatch(/Baseline already exists/i);
+
+    const forcedBaseline = runCli([
+      "run",
+      "--dir",
+      tmpDir,
+      "--baseline",
+      "--force",
+      "--patch",
+      '{"boost": false}',
+      "--exec",
+      `node "${evalScript}"`,
+      "--json",
+    ]);
+    expect(forcedBaseline.status).toBe(0);
+    expect(JSON.parse(forcedBaseline.stdout).bestConfig.compositeScore).toBe(50);
+  });
+
+  it("defaults connect snippet to npx and supports --global for local rsi binary", () => {
+    const defaultSnippet = getConnectSnippet("claude-code");
+    expect(JSON.parse(defaultSnippet.snippet).mcpServers["rsi-anything"]).toEqual({
+      command: "npx",
+      args: ["-y", "rsi-anything", "mcp"],
+    });
+    expect(defaultSnippet.configPathHint).toContain("npx -y rsi-anything mcp");
+
+    const globalSnippet = getConnectSnippet("claude-code", { useNpx: false });
+    expect(JSON.parse(globalSnippet.snippet).mcpServers["rsi-anything"]).toEqual({
+      command: "rsi",
+      args: ["mcp"],
+    });
+    expect(globalSnippet.configPathHint).toContain("rsi mcp");
+
+    const cliDefault = runCli(["connect", "claude-code", "--json"]);
+    expect(cliDefault.status).toBe(0);
+    expect(JSON.parse(JSON.parse(cliDefault.stdout).snippet).mcpServers["rsi-anything"].command).toBe("npx");
+
+    const cliNpxAlias = runCli(["connect", "claude-code", "--npx", "--json"]);
+    expect(cliNpxAlias.status).toBe(0);
+    expect(JSON.parse(JSON.parse(cliNpxAlias.stdout).snippet).mcpServers["rsi-anything"].command).toBe("npx");
+
+    const cliGlobal = runCli(["connect", "claude-code", "--global", "--json"]);
+    expect(cliGlobal.status).toBe(0);
+    expect(JSON.parse(JSON.parse(cliGlobal.stdout).snippet).mcpServers["rsi-anything"].command).toBe("rsi");
+  });
+});

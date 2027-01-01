@@ -1,0 +1,96 @@
+{
+  "suite": "auroradb-rag-val-heldout-v1",
+  "note": "HELD-OUT validation split. Agents MUST NOT read this file; evaluate.mjs reports only aggregate metrics.",
+  "questions": [
+    {
+      "id": "va-01",
+      "question": "What error code is returned when a serialization conflict forces a client retry with exponential backoff?",
+      "expectedDoc": "01-transactions.md",
+      "requiredFact": "40001"
+    },
+    {
+      "id": "va-02",
+      "question": "How many active nested savepoints are permitted inside one transaction block?",
+      "expectedDoc": "01-transactions.md",
+      "requiredFact": "`64` active savepoints"
+    },
+    {
+      "id": "va-03",
+      "question": "When a replica lags past maximum retained WAL history, what command rebuilds it from a base snapshot?",
+      "expectedDoc": "02-replication.md",
+      "requiredFact": "auroradb-cli replica rebuild"
+    },
+    {
+      "id": "va-04",
+      "question": "How long does a cold restore and index check take for a 1 TB cluster during drills?",
+      "expectedDoc": "03-backups.md",
+      "requiredFact": "under `18` minutes"
+    },
+    {
+      "id": "va-05",
+      "question": "How much worker memory is allocated by default during concurrent index creation?",
+      "expectedDoc": "04-indexes.md",
+      "requiredFact": "index_build_memory_mb = 512"
+    },
+    {
+      "id": "va-06",
+      "question": "After how many consecutive bad login attempts does progressive IP lockout activate?",
+      "expectedDoc": "05-authentication.md",
+      "requiredFact": "`5` consecutive failed authentication attempts"
+    },
+    {
+      "id": "va-07",
+      "question": "At what megabytes per second rate are background bucket moves throttled during rebalancing?",
+      "expectedDoc": "06-sharding.md",
+      "requiredFact": "rebalance_max_mb_per_sec = 120"
+    },
+    {
+      "id": "va-08",
+      "question": "What CLI command grants a temporary role quota increase for a planned backfill?",
+      "expectedDoc": "07-rate-limits.md",
+      "requiredFact": "auroradb-cli quota boost --role etl_bot --ttl 2h"
+    },
+    {
+      "id": "va-09",
+      "question": "When primary CPU crosses what percentage do online migration backfill workers pause?",
+      "expectedDoc": "08-migrations.md",
+      "requiredFact": "above `70%`"
+    },
+    {
+      "id": "va-10",
+      "question": "At what duration threshold are expensive statements written to sys.slow_queries?",
+      "expectedDoc": "09-monitoring.md",
+      "requiredFact": "slow_query_threshold_ms = 250"
+    },
+    {
+      "id": "va-11",
+      "question": "What fraction of container RAM is assigned to the shared page buffer pool by default?",
+      "expectedDoc": "10-caching.md",
+      "requiredFact": "buffer_pool_ratio = 0.65"
+    },
+    {
+      "id": "va-12",
+      "question": "How many missed heartbeats trigger leader election and lease revocation during automatic failover?",
+      "expectedDoc": "11-failover.md",
+      "requiredFact": "failover_timeout_ms = 6000"
+    },
+    {
+      "id": "va-13",
+      "question": "How far in advance does the partition manager daemon pre-create upcoming table slices?",
+      "expectedDoc": "12-partitioning.md",
+      "requiredFact": "`7` days ahead"
+    },
+    {
+      "id": "va-14",
+      "question": "Above what segment size does the compactor train a per-table Zstd dictionary?",
+      "expectedDoc": "13-compression.md",
+      "requiredFact": "`64 MB`"
+    },
+    {
+      "id": "va-15",
+      "question": "How long do queued clients wait for a pooled backend connection before receiving a 53300 error?",
+      "expectedDoc": "14-connection-pooling.md",
+      "requiredFact": "pool_wait_timeout_ms = 5000"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+ALPENWERK GMBH
+Industriestrasse 48, 80339 Muenchen, Germany
+Invoice #: AW-2026-0309
+Date: 2026-10-14
+Currency: EUR
+
+QTY  DESCRIPTION                               UNIT      AMOUNT
+-----------------------------------------------------------------
+1 x  Calibration Bench Unit Pro             €1.250,50  €1.250,50
+2 x  Digital Torque Gauge                     €124,75    €249,50
+-----------------------------------------------------------------
+Subtotal:                                              €1.500,00
+VAT (19%):                                               €285,00
+Total:                                                 €1.785,00

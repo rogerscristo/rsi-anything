@@ -1,0 +1,15 @@
+NORTHSTAR SUPPLY CO.
+412 Harbor Industrial Way, Seattle, WA 98108
+Invoice #: NS-2026-1041
+Date: 2026-10-04
+Currency: USD
+
+QTY  DESCRIPTION                               UNIT      AMOUNT
+-----------------------------------------------------------------
+2 x  Thermal Label Printer 4x6                $420.00    $840.00
+5 x  Shipping Label Roll (1000ct)              $32.50    $162.50
+1 x  USB-C Barcode Scanner                    $248.00    $248.00
+-----------------------------------------------------------------
+Subtotal:                                              $1,250.50
+Sales Tax (8%):                                          $100.04
+Total:                                                 $1,350.54

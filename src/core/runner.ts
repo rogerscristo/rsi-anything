@@ -1,0 +1,261 @@
+import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import type {
+  BestConfigFile,
+  DecisionOutcome,
+  EvaluationReport,
+  ExperimentEntry,
+  NextGenPatchesFile,
+  RsiConfig,
+} from "../types.js";
+import { evaluateDecision } from "./decision.js";
+import { EvaluationReportSchema } from "./schemas.js";
+import {
+  appendJsonl,
+  assertWorkspaceInitialized,
+  atomicWriteJson,
+  computeSourceFingerprint,
+  deepMerge,
+  getWorkspacePaths,
+  nowIso,
+  readJson,
+  readJsonIfExists,
+  readJsonl,
+} from "./storage.js";
+
+export const DEFAULT_EVAL_TIMEOUT_MS = 60_000;
+
+export interface RunIterationOptions {
+  dir?: string;
+  exec?: string;
+  scoreFile?: string;
+  paramPatch?: Record<string, unknown>;
+  label?: string;
+  isBaseline?: boolean;
+  force?: boolean;
+  timeoutMs?: number;
+}
+
+export interface RunIterationResult {
+  entry: ExperimentEntry;
+  outcome: DecisionOutcome;
+  bestConfig: BestConfigFile | null;
+  nextGenPatchesPath: string | null;
+}
+
+function parseReportJson(raw: string, sourceDescription: string): EvaluationReport {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    throw new Error(`Empty evaluation report from ${sourceDescription}.`);
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    // Allow eval commands to print diagnostic lines before the final JSON object.
+    const lines = trimmed.split(/\r?\n/);
+    let found: unknown = undefined;
+    for (let i = lines.length - 1; i >= 0; i -= 1) {
+      const candidate = lines.slice(i).join("\n").trim();
+      if (!candidate.startsWith("{")) {
+        continue;
+      }
+      try {
+        found = JSON.parse(candidate);
+        break;
+      } catch {
+        continue;
+      }
+    }
+    if (found === undefined) {
+      throw new Error(
+        `Could not parse EvaluationReport JSON from ${sourceDescription}.`,
+      );
+    }
+    parsed = found;
+  }
+
+  const result = EvaluationReportSchema.safeParse(parsed);
+  if (!result.success) {
+    throw new Error(
+      `Invalid EvaluationReport schema from ${sourceDescription}: ${result.error.issues
+        .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`)
+        .join("; ")}`,
+    );
+  }
+  return result.data;
+}
+
+export function runIteration(options: RunIterationOptions): RunIterationResult {
+  const paths = getWorkspacePaths(options.dir);
+  assertWorkspaceInitialized(paths);
+
+  const config = readJson<RsiConfig>(paths.configPath);
+  const existingBest = readJsonIfExists<BestConfigFile>(paths.bestConfigPath);
+  const ledger = readJsonl<ExperimentEntry>(paths.ledgerPath);
+
+  const iteration = ledger.length + 1;
+  const isBaseline = options.isBaseline ?? (existingBest === null && ledger.length === 0);
+  if (options.isBaseline === true && existingBest !== null && !options.force) {
+    throw new Error(
+      `Baseline already exists (best score ${existingBest.compositeScore}). Pass --force (or force: true) to overwrite the recorded best_config.`,
+    );
+  }
+  const timeoutMs = options.timeoutMs ?? DEFAULT_EVAL_TIMEOUT_MS;
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new Error(
+      `Invalid timeoutMs: ${timeoutMs}. Expected a positive number of milliseconds.`,
+    );
+  }
+  const paramPatch = options.paramPatch ?? {};
+  const baseParams = existingBest?.params ?? config.defaultParams;
+  const candidateParams = deepMerge(baseParams, paramPatch);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rsi-candidate-"));
+  const candidateConfigPath = path.join(
+    tmpDir,
+    `candidate-${iteration}-${crypto.randomUUID()}.json`,
+  );
+  let report: EvaluationReport;
+
+  try {
+    fs.writeFileSync(
+      candidateConfigPath,
+      `${JSON.stringify({ iteration, params: candidateParams, paramPatch }, null, 2)}\n`,
+      "utf8",
+    );
+
+    const execCommand = options.exec?.trim() || config.evalCommand?.trim();
+    const scoreFileOption = options.scoreFile?.trim() || config.scoreFile?.trim();
+    const resolvedScoreFile = scoreFileOption
+      ? path.isAbsolute(scoreFileOption)
+        ? scoreFileOption
+        : path.resolve(paths.rootDir, scoreFileOption)
+      : undefined;
+
+    if (execCommand) {
+      const proc = spawnSync(execCommand, {
+        shell: true,
+        cwd: paths.rootDir,
+        encoding: "utf8",
+        timeout: timeoutMs,
+        env: {
+          ...process.env,
+          RSI_CANDIDATE_CONFIG: candidateConfigPath,
+          RSI_WORKSPACE: paths.rsiDir,
+          RSI_ITERATION: String(iteration),
+        },
+        maxBuffer: 10 * 1024 * 1024,
+      });
+
+      if (proc.error) {
+        const errWithCode = proc.error as NodeJS.ErrnoException;
+        if (errWithCode.code === "ETIMEDOUT" || proc.signal === "SIGTERM") {
+          throw new Error(
+            `Evaluation command timed out after ${timeoutMs}ms: "${execCommand}"`,
+          );
+        }
+        throw new Error(`Failed to execute evaluation command: ${proc.error.message}`);
+      }
+      if (proc.status !== 0) {
+        const stderr = (proc.stderr ?? "").trim();
+        throw new Error(
+          `Evaluation command exited with status ${proc.status ?? "unknown"}${stderr ? `: ${stderr}` : ""}`,
+        );
+      }
+
+      if (options.scoreFile && resolvedScoreFile) {
+        const raw = fs.readFileSync(resolvedScoreFile, "utf8");
+        report = parseReportJson(raw, resolvedScoreFile);
+      } else {
+        report = parseReportJson(proc.stdout ?? "", `command "${execCommand}"`);
+      }
+    } else if (resolvedScoreFile) {
+      if (!fs.existsSync(resolvedScoreFile)) {
+        throw new Error(`Score file not found: ${resolvedScoreFile}`);
+      }
+      const raw = fs.readFileSync(resolvedScoreFile, "utf8");
+      report = parseReportJson(raw, resolvedScoreFile);
+    } else {
+      throw new Error(
+        "No evaluation source provided. Pass --exec <cmd> or --score-file <path>, or configure evalCommand/scoreFile in .rsi/config.json.",
+      );
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  const sourceFingerprint = computeSourceFingerprint(
+    paths.rootDir,
+    config.fingerprintPaths,
+  );
+
+  const outcome = evaluateDecision({
+    report,
+    baselineOrBest: existingBest,
+    minImprovementDelta: config.minImprovementDelta,
+    isBaseline,
+  });
+
+  const timestamp = nowIso();
+  let updatedBest = existingBest;
+  if (
+    outcome.decision === "KEEP" ||
+    (outcome.decision === "BASELINE" && outcome.failedGuardrails.length === 0)
+  ) {
+    updatedBest = {
+      version: 1,
+      iteration,
+      compositeScore: report.compositeScore,
+      params: candidateParams,
+      sourceFingerprint,
+      updatedAt: timestamp,
+    };
+    atomicWriteJson(paths.bestConfigPath, updatedBest);
+  }
+
+  const entry: ExperimentEntry = {
+    iteration,
+    timestamp,
+    label: options.label?.trim() || undefined,
+    decision: outcome.decision,
+    reason: outcome.reason,
+    compositeScore: report.compositeScore,
+    bestScoreBefore: existingBest?.compositeScore ?? null,
+    bestScoreAfter: updatedBest?.compositeScore ?? report.compositeScore,
+    scoreDelta: outcome.scoreDelta,
+    paramPatch,
+    paramsSnapshot: candidateParams,
+    metrics: report.metrics,
+    guardrails: report.guardrails,
+    failedGuardrails: outcome.failedGuardrails.map((g) => g.name),
+    outerLoopPatches: outcome.outerLoopPatches,
+    sourceFingerprint,
+  };
+
+  appendJsonl(paths.ledgerPath, entry);
+
+  let nextGenPatchesPath: string | null = null;
+  if (outcome.outerLoopPatches.length > 0) {
+    const patchesFile: NextGenPatchesFile = {
+      version: 1,
+      iteration,
+      sourceFingerprint,
+      updatedAt: timestamp,
+      patches: outcome.outerLoopPatches,
+    };
+    atomicWriteJson(paths.nextGenPatchesPath, patchesFile);
+    nextGenPatchesPath = paths.nextGenPatchesPath;
+  }
+
+  return {
+    entry,
+    outcome,
+    bestConfig: updatedBest,
+    nextGenPatchesPath,
+  };
+}

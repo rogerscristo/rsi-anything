@@ -1,0 +1,76 @@
+{
+  "invoices": [
+    {
+      "id": "inv_01",
+      "file": "invoices/inv_01.txt",
+      "locale": "US",
+      "vendor": "NORTHSTAR SUPPLY CO.",
+      "invoiceNumber": "NS-2026-1041",
+      "currency": "USD",
+      "subtotal": 1250.5,
+      "tax": 100.04,
+      "total": 1350.54,
+      "lineItemCount": 3
+    },
+    {
+      "id": "inv_02",
+      "file": "invoices/inv_02.txt",
+      "locale": "US",
+      "vendor": "CEDAR RIDGE OFFICE GEAR",
+      "invoiceNumber": "CR-88412",
+      "currency": "USD",
+      "subtotal": 2075.0,
+      "tax": 124.5,
+      "total": 2199.5,
+      "lineItemCount": 3
+    },
+    {
+      "id": "inv_03",
+      "file": "invoices/inv_03.txt",
+      "locale": "EU",
+      "vendor": "ALPENWERK GMBH",
+      "invoiceNumber": "AW-2026-0309",
+      "currency": "EUR",
+      "subtotal": 1500.0,
+      "tax": 285.0,
+      "total": 1785.0,
+      "lineItemCount": 2
+    },
+    {
+      "id": "inv_04",
+      "file": "invoices/inv_04.txt",
+      "locale": "EU",
+      "vendor": "HELIOS TECHNIK AG",
+      "invoiceNumber": "HT-77105",
+      "currency": "EUR",
+      "subtotal": 900.0,
+      "tax": 171.0,
+      "total": 1071.0,
+      "lineItemCount": 3
+    },
+    {
+      "id": "inv_05",
+      "file": "invoices/inv_05.txt",
+      "locale": "US",
+      "vendor": "SOLIS HARDWARE LTD.",
+      "invoiceNumber": "SH-2026-4418",
+      "currency": "USD",
+      "subtotal": 380.0,
+      "tax": 28.5,
+      "total": 408.5,
+      "lineItemCount": 3
+    },
+    {
+      "id": "inv_06",
+      "file": "invoices/inv_06.txt",
+      "locale": "EU",
+      "vendor": "VERBUND LOGISTICS GMBH",
+      "invoiceNumber": "VL-2026-902",
+      "currency": "EUR",
+      "subtotal": 1200.0,
+      "tax": 228.0,
+      "total": 1428.0,
+      "lineItemCount": 3
+    }
+  ]
+}

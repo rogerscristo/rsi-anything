@@ -1,0 +1,305 @@
+export const DEFECT_STAGES = [
+  "open",
+  "swept",
+  "guarded",
+  "gated",
+  "verified",
+] as const;
+
+export type DefectStage = (typeof DEFECT_STAGES)[number];
+
+export const DEFECT_SEVERITIES = ["critical", "high", "medium", "low"] as const;
+
+export type DefectSeverity = (typeof DEFECT_SEVERITIES)[number];
+
+export const LOOP_TYPES = [
+  "INNER_LOOP_TUNABLE",
+  "OUTER_LOOP_GENERATION",
+] as const;
+
+export type LoopType = (typeof LOOP_TYPES)[number];
+
+export const DECISIONS = [
+  "BASELINE",
+  "KEEP",
+  "REVERT",
+  "OUTER_ESCALATE",
+] as const;
+
+export type Decision = (typeof DECISIONS)[number];
+
+export const REVIEW_VERDICTS = ["PASS", "FAIL", "SUPERSEDED"] as const;
+
+export type ReviewVerdict = (typeof REVIEW_VERDICTS)[number];
+
+export const TEMPLATE_NAMES = [
+  "general",
+  "sprites",
+  "media",
+  "evals",
+  "ui",
+] as const;
+
+export type TemplateName = (typeof TEMPLATE_NAMES)[number];
+
+export const HARNESS_NAMES = [
+  "claude-code",
+  "claude-desktop",
+  "cursor",
+  "windsurf",
+  "vscode",
+  "codex",
+  "opencode",
+  "antigravity",
+  "t3-code",
+  "zed",
+  "cline",
+  "roo-code",
+  "goose",
+  "generic",
+] as const;
+
+export type HarnessName = (typeof HARNESS_NAMES)[number];
+
+export interface RsiConfig {
+  version: 1;
+  name: string;
+  template: TemplateName;
+  description?: string;
+  minImprovementDelta: number;
+  defaultGenerator?: string;
+  fingerprintPaths: string[];
+  evalCommand?: string;
+  scoreFile?: string;
+  scopes?: string[];
+  defaultParams: Record<string, unknown>;
+  weights?: Record<string, number>;
+  updatedAt: string;
+}
+
+export interface BestConfigFile {
+  version: 1;
+  iteration: number;
+  compositeScore: number;
+  params: Record<string, unknown>;
+  sourceFingerprint: string;
+  updatedAt: string;
+}
+
+export interface DefectHistoryEntry {
+  stage: DefectStage;
+  timestamp: string;
+  note?: string;
+  evidence?: string;
+}
+
+export interface Defect {
+  id: string;
+  title: string;
+  description: string;
+  severity: DefectSeverity;
+  stage: DefectStage;
+  scopes: string[];
+  loopType: LoopType;
+  positiveConstraint?: string;
+  negativeConstraint?: string;
+  forbiddenPatterns: string[];
+  requiredTokens: string[];
+  contextTriggers: string[];
+  sweepScope?: string;
+  gateName?: string;
+  nonCircular?: boolean;
+  verificationEvidence?: string;
+  faultUnits: string[];
+  createdAt: string;
+  updatedAt: string;
+  history: DefectHistoryEntry[];
+}
+
+export interface DefectRegistry {
+  version: 1;
+  nextId: number;
+  defects: Defect[];
+  updatedAt: string;
+}
+
+export interface GuardrailResult {
+  name: string;
+  passed: boolean;
+  nonCircular?: boolean;
+  value?: number | string | boolean;
+  threshold?: number | string | boolean;
+  detail?: string;
+}
+
+export interface Bottleneck {
+  id?: string;
+  name: string;
+  loopType: LoopType;
+  severity?: DefectSeverity;
+  score?: number;
+  impact?: number;
+  faultUnits: string[];
+  diagnosis: string;
+  prescription: string;
+  promptPatch?: string;
+  suggestedParams?: Record<string, unknown>;
+}
+
+export interface EvaluationReport {
+  compositeScore: number;
+  metrics: Record<string, number>;
+  guardrails: GuardrailResult[];
+  bottlenecks: Bottleneck[];
+  graderVersion?: string;
+  summary?: string;
+  timestamp?: string;
+}
+
+export interface OuterLoopPatch {
+  defectId?: string;
+  bottleneckName: string;
+  severity: DefectSeverity;
+  faultUnits: string[];
+  diagnosis: string;
+  prescription: string;
+  promptPatch: string;
+  createdAt: string;
+}
+
+export interface NextGenPatchesFile {
+  version: 1;
+  iteration: number;
+  sourceFingerprint: string;
+  updatedAt: string;
+  patches: OuterLoopPatch[];
+}
+
+export interface DecisionOutcome {
+  decision: Decision;
+  reason: string;
+  scoreDelta: number | null;
+  failedGuardrails: GuardrailResult[];
+  outerLoopPatches: OuterLoopPatch[];
+}
+
+export interface ExperimentEntry {
+  iteration: number;
+  timestamp: string;
+  label?: string;
+  decision: Decision;
+  reason: string;
+  compositeScore: number;
+  bestScoreBefore: number | null;
+  bestScoreAfter: number;
+  scoreDelta: number | null;
+  paramPatch: Record<string, unknown>;
+  paramsSnapshot: Record<string, unknown>;
+  metrics: Record<string, number>;
+  guardrails: GuardrailResult[];
+  failedGuardrails: string[];
+  outerLoopPatches: OuterLoopPatch[];
+  sourceFingerprint: string;
+}
+
+export interface ReviewRecord {
+  id: string;
+  unit: string;
+  artifactPath: string;
+  artifactSha256: string;
+  generator: string;
+  reviewer: string;
+  verdict: ReviewVerdict;
+  notes: string;
+  defectsFound: string[];
+  createdAt: string;
+  supersededAt?: string;
+  supersededBy?: string;
+}
+
+export interface ReviewLedger {
+  version: 1;
+  reviews: ReviewRecord[];
+  updatedAt: string;
+}
+
+export interface ReviewWithStatus extends ReviewRecord {
+  stale: boolean;
+  missingArtifact: boolean;
+  currentSha256: string | null;
+}
+
+export interface GuardViolation {
+  defectId: string;
+  severity: DefectSeverity;
+  rule: "forbidden_pattern" | "missing_required_token";
+  detail: string;
+}
+
+export interface CompiledGuardrails {
+  scopes: string[];
+  defectIds: string[];
+  positiveConstraints: string[];
+  negativeConstraints: string[];
+  promptBlock: string;
+}
+
+export interface GuardCheckResult {
+  passed: boolean;
+  violations: GuardViolation[];
+  checkedDefects: number;
+  scopes: string[];
+}
+
+export interface DoctorFinding {
+  level: "error" | "warn" | "info";
+  code: string;
+  message: string;
+  ref?: string;
+}
+
+export interface DoctorReport {
+  ok: boolean;
+  errors: number;
+  warnings: number;
+  findings: DoctorFinding[];
+  workspaceDir: string;
+  currentFingerprint: string;
+}
+
+export interface WorkspacePaths {
+  rootDir: string;
+  rsiDir: string;
+  configPath: string;
+  bestConfigPath: string;
+  defectsPath: string;
+  ledgerPath: string;
+  reviewsPath: string;
+  nextGenPatchesPath: string;
+  lessonsPath: string;
+  rsiLogPath: string;
+}
+
+export interface WorkspaceStatus {
+  initialized: boolean;
+  workspaceDir: string;
+  config: RsiConfig | null;
+  bestConfig: BestConfigFile | null;
+  iterations: number;
+  currentFingerprint: string;
+  defects: {
+    total: number;
+    byStage: Record<DefectStage, number>;
+    bySeverity: Record<DefectSeverity, number>;
+    unverifiedCritical: number;
+  };
+  reviews: {
+    total: number;
+    activePass: number;
+    activeFail: number;
+    superseded: number;
+    stale: number;
+  };
+  outerLoopPatches: number;
+  lastExperiment: ExperimentEntry | null;
+}

@@ -1,0 +1,66 @@
+{
+  "suite": "auroradb-rag-train-v1",
+  "note": "Train split for trace-first error analysis. Agents may inspect train failure traces in out/train_traces.json.",
+  "questions": [
+    {
+      "id": "tr-01",
+      "question": "How long can a write transaction stay idle before AuroraDB automatically aborts it?",
+      "expectedDoc": "01-transactions.md",
+      "requiredFact": "tx_idle_timeout_ms = 45000"
+    },
+    {
+      "id": "tr-02",
+      "question": "In quorum synchronous replication, how many standby replicas must persist WAL records before commit acknowledgement?",
+      "expectedDoc": "02-replication.md",
+      "requiredFact": "min_sync_replicas = 2"
+    },
+    {
+      "id": "tr-03",
+      "question": "How many days are automated full snapshots retained by default?",
+      "expectedDoc": "03-backups.md",
+      "requiredFact": "backup_retention_days = 35"
+    },
+    {
+      "id": "tr-04",
+      "question": "What default HNSW build settings does AuroraDB use for vector similarity indexes?",
+      "expectedDoc": "04-indexes.md",
+      "requiredFact": "ef_construction = 128"
+    },
+    {
+      "id": "tr-05",
+      "question": "When do service account OIDC access tokens expire in AuroraDB?",
+      "expectedDoc": "05-authentication.md",
+      "requiredFact": "token_ttl_sec = 900"
+    },
+    {
+      "id": "tr-06",
+      "question": "What disk imbalance percentage triggers automatic online shard rebalancing?",
+      "expectedDoc": "06-sharding.md",
+      "requiredFact": "rebalance_skew_threshold_pct = 15"
+    },
+    {
+      "id": "tr-07",
+      "question": "What sustained write request quota is allowed per second on standard workspaces?",
+      "expectedDoc": "07-rate-limits.md",
+      "requiredFact": "max_writes_per_sec = 400"
+    },
+    {
+      "id": "tr-08",
+      "question": "What lock timeout protects production traffic during DDL schema migrations?",
+      "expectedDoc": "08-migrations.md",
+      "requiredFact": "ddl_lock_timeout_ms = 2000"
+    },
+    {
+      "id": "tr-09",
+      "question": "Which TCP port exposes the Prometheus OpenMetrics endpoint on each node?",
+      "expectedDoc": "09-monitoring.md",
+      "requiredFact": "port `9408`"
+    },
+    {
+      "id": "tr-10",
+      "question": "Which port hosts the dedicated session-mode connection pooler listener?",
+      "expectedDoc": "14-connection-pooling.md",
+      "requiredFact": "port `5433`"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "rsi-anything",
+  "version": "0.1.0",
+  "description": "Closed-loop Recursive Self-Improvement (RSI) engine, CLI, and MCP server for AI agents",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/rogerscristo/rsi-anything#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rogerscristo/rsi-anything.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rogerscristo/rsi-anything/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "recursive-self-improvement",
+    "rsi",
+    "mcp",
+    "agent-skills",
+    "evals",
+    "autonomous-agents",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "rsi": "./dist/cli.js",
+    "rsi-anything": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "demos": "bash scripts/run-all-demos.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}

@@ -1,0 +1,15 @@
+:root {
+  --viewport-min-width: 360px;
+  --card-max-width: 320px;
+  --card-padding: 24px;
+  --card-radius: 12px;
+  --card-border-width: 1px;
+  --card-border-color: #cbd5e1;
+  --bg-color: #ffffff;
+  --fg-color: #0f172a;
+  --muted-color: #475569;
+  --cta-bg: #1d4ed8;
+  --cta-fg: #ffffff;
+  --cta-radius: 8px;
+  --cta-focus-ring: 2px solid #1d4ed8;
+}

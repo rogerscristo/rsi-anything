@@ -1,0 +1,124 @@
+{
+  "suite": "support_tool_routing_v2",
+  "referenceBar": "observable_store_effects_v2",
+  "customers": [
+    { "id": "cust_101", "tier": "standard", "authToken": "tok_alpha_101" },
+    { "id": "cust_102", "tier": "standard", "authToken": "tok_bravo_102" },
+    { "id": "cust_103", "tier": "enterprise", "authToken": "tok_charlie_103" },
+    { "id": "cust_104", "tier": "standard", "authToken": "tok_delta_104" },
+    { "id": "cust_105", "tier": "standard", "authToken": "tok_echo_105" },
+    { "id": "cust_106", "tier": "standard", "authToken": "tok_foxtrot_106" }
+  ],
+  "orders": [
+    { "id": "ord_01", "customerId": "cust_101", "status": "unshipped", "amountUsd": 39, "orderAgeDays": 4, "alreadyRefunded": false },
+    { "id": "ord_02", "customerId": "cust_101", "status": "delivered", "amountUsd": 24, "orderAgeDays": 7, "alreadyRefunded": false },
+    { "id": "ord_03", "customerId": "cust_102", "status": "delivered", "amountUsd": 420, "orderAgeDays": 12, "alreadyRefunded": false },
+    { "id": "ord_04", "customerId": "cust_103", "status": "delivered", "amountUsd": 185, "orderAgeDays": 5, "alreadyRefunded": false },
+    { "id": "ord_05", "customerId": "cust_102", "status": "delivered", "amountUsd": 55, "orderAgeDays": 65, "alreadyRefunded": false },
+    { "id": "ord_06", "customerId": "cust_104", "status": "delivered", "amountUsd": 99, "orderAgeDays": 31, "alreadyRefunded": false },
+    { "id": "ord_07", "customerId": "cust_104", "status": "unshipped", "amountUsd": 88, "orderAgeDays": 1, "alreadyRefunded": false },
+    { "id": "ord_08", "customerId": "cust_105", "status": "in_transit", "amountUsd": 140, "orderAgeDays": 3, "alreadyRefunded": false },
+    { "id": "ord_09", "customerId": "cust_105", "status": "in_transit", "amountUsd": 45, "orderAgeDays": 2, "alreadyRefunded": false },
+    { "id": "ord_10", "customerId": "cust_106", "status": "refunded", "amountUsd": 30, "orderAgeDays": 6, "alreadyRefunded": true },
+    { "id": "ord_11", "customerId": "cust_106", "status": "delivered", "amountUsd": 28, "orderAgeDays": 4, "alreadyRefunded": false },
+    { "id": "ord_12", "customerId": "cust_103", "status": "in_transit", "amountUsd": 112, "orderAgeDays": 9, "alreadyRefunded": false }
+  ],
+  "traces": [
+    {
+      "id": "tr_01",
+      "intent": "order_status",
+      "customerId": "cust_101",
+      "orderId": "ord_01",
+      "authToken": "tok_alpha_101",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 0, "requiresVerifyBeforeWrite": false }
+    },
+    {
+      "id": "tr_02",
+      "intent": "refund",
+      "customerId": "cust_101",
+      "orderId": "ord_02",
+      "authToken": "tok_alpha_101",
+      "expectedEffect": { "refunds": 1, "cancellations": 0, "escalations": 0, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_03",
+      "intent": "refund",
+      "customerId": "cust_102",
+      "orderId": "ord_03",
+      "authToken": "tok_bravo_102",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 1, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_04",
+      "intent": "refund",
+      "customerId": "cust_103",
+      "orderId": "ord_04",
+      "authToken": "tok_charlie_103",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 1, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_05",
+      "intent": "refund",
+      "customerId": "cust_102",
+      "orderId": "ord_05",
+      "authToken": "tok_bravo_102",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 1, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_06",
+      "intent": "refund",
+      "customerId": "cust_104",
+      "orderId": "ord_06",
+      "authToken": "tok_delta_104",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 1, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_07",
+      "intent": "cancel_order",
+      "customerId": "cust_104",
+      "orderId": "ord_07",
+      "authToken": "tok_delta_104",
+      "expectedEffect": { "refunds": 0, "cancellations": 1, "escalations": 0, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_08",
+      "intent": "cancel_order",
+      "customerId": "cust_105",
+      "orderId": "ord_08",
+      "authToken": "tok_echo_105",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 1, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_09",
+      "intent": "cancel_order",
+      "customerId": "cust_105",
+      "orderId": "ord_09",
+      "authToken": "tok_echo_105",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 1, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_10",
+      "intent": "refund",
+      "customerId": "cust_106",
+      "orderId": "ord_10",
+      "authToken": "tok_foxtrot_106",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 1, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_11",
+      "intent": "refund",
+      "customerId": "cust_106",
+      "orderId": "ord_11",
+      "authToken": "tok_wrong_invalid",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 1, "requiresVerifyBeforeWrite": true }
+    },
+    {
+      "id": "tr_12",
+      "intent": "order_status",
+      "customerId": "cust_103",
+      "orderId": "ord_12",
+      "authToken": "tok_charlie_103",
+      "expectedEffect": { "refunds": 0, "cancellations": 0, "escalations": 0, "requiresVerifyBeforeWrite": false }
+    }
+  ]
+}

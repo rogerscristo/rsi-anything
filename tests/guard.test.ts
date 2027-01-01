@@ -1,0 +1,236 @@
+import { describe, expect, it } from "vitest";
+import { captureDefect, createEmptyRegistry } from "../src/core/defects.js";
+import { checkPrompt, compileGuardrails } from "../src/core/guard.js";
+
+describe("Prompt Guard (negation-aware compiler & checker)", () => {
+  it("deduplicates compiled constraints and filters by scope plus global", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Global watermark defect",
+      severity: "high",
+      scopes: [],
+      positiveConstraint: "Use clean transparent margins.",
+      negativeConstraint: "Never add corner watermarks.",
+    }));
+    ({ registry } = captureDefect(registry, {
+      title: "Sprite flicker defect",
+      severity: "critical",
+      scopes: ["sprites"],
+      positiveConstraint: "use clean transparent margins.",
+      negativeConstraint: "Avoid sub-pixel shimmer.",
+    }));
+    ({ registry } = captureDefect(registry, {
+      title: "Audio clipping defect",
+      severity: "medium",
+      scopes: ["audio"],
+      positiveConstraint: "Normalize loudness to target LUFS.",
+      negativeConstraint: "No digital clipping peaks.",
+    }));
+
+    const compiled = compileGuardrails(registry, { scopes: ["sprites"] });
+    expect(compiled.defectIds).toEqual(["DEF-001", "DEF-002"]);
+    expect(compiled.positiveConstraints).toEqual(["Use clean transparent margins."]);
+    expect(compiled.negativeConstraints).toEqual([
+      "Never add corner watermarks.",
+      "Avoid sub-pixel shimmer.",
+    ]);
+    expect(compiled.promptBlock).toContain("## RSI Guardrails");
+    expect(compiled.promptBlock).toContain("### Must Include");
+    expect(compiled.promptBlock).toContain("### Must Avoid");
+    expect(compiled.promptBlock).not.toContain("clipping");
+  });
+
+  it("ignores forbidden patterns inside negated clauses but catches affirmed usage", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Motion blur regression",
+      severity: "high",
+      forbiddenPatterns: ["motion\\s+blur", "watermark"],
+      negativeConstraint: "Avoid motion blur and watermark overlays.",
+    }));
+
+    const negatedPrompt =
+      "Render a sharp frame with zero motion blur, without watermark, and never flicker.";
+    const negatedResult = checkPrompt(registry, negatedPrompt);
+    expect(negatedResult.passed).toBe(true);
+    expect(negatedResult.violations).toHaveLength(0);
+
+    const negatedVariants = [
+      "Keep output crisp: no watermark.",
+      "Do not add motion blur to the foreground.",
+      "Export cleanly, avoid watermark.",
+    ];
+    for (const prompt of negatedVariants) {
+      expect(checkPrompt(registry, prompt).passed).toBe(true);
+    }
+
+    const badPrompt = "Apply cinematic motion blur across the hero layer.";
+    const badResult = checkPrompt(registry, badPrompt);
+    expect(badResult.passed).toBe(false);
+    expect(badResult.violations).toHaveLength(1);
+    expect(badResult.violations[0]?.defectId).toBe("DEF-001");
+    expect(badResult.violations[0]?.rule).toBe("forbidden_pattern");
+  });
+
+  it("round-trips compiled negative blocks without false positives", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Drop shadow leak",
+      severity: "critical",
+      forbiddenPatterns: ["drop\\s+shadow", "gradient\\s+halo"],
+      negativeConstraint: "Drop shadow and gradient halo artifacts are disallowed.",
+      positiveConstraint: "Maintain crisp vector edges.",
+    }));
+
+    const compiled = compileGuardrails(registry);
+    // Note: negative constraint intentionally does NOT start with "never/no/avoid"
+    // so this verifies verbatim compiled-block stripping rather than only the negation regex.
+    const promptWithGuardrails = `Generate icon set.\n\n${compiled.promptBlock}\n`;
+    const result = checkPrompt(registry, promptWithGuardrails);
+    expect(result.passed).toBe(true);
+    expect(result.violations).toHaveLength(0);
+
+    const violatingWithGuardrails = `Generate icon set with drop shadow.\n\n${compiled.promptBlock}\n`;
+    const violatingResult = checkPrompt(registry, violatingWithGuardrails);
+    expect(violatingResult.passed).toBe(false);
+    expect(violatingResult.violations).toHaveLength(1);
+  });
+
+  it("enforces requiredTokens only when contextTriggers match (or when triggers are empty)", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Walk cycle anchor requirement",
+      severity: "high",
+      requiredTokens: ["baseline-anchor"],
+      contextTriggers: ["walk\\s+cycle", "run\\s+cycle"],
+    }));
+    ({ registry } = captureDefect(registry, {
+      title: "Global output format",
+      severity: "medium",
+      requiredTokens: ["png"],
+    }));
+
+    const nonTriggered = checkPrompt(registry, "Render idle portrait as png.");
+    expect(nonTriggered.passed).toBe(true);
+
+    const missingTriggered = checkPrompt(registry, "Render a walk cycle as png.");
+    expect(missingTriggered.passed).toBe(false);
+    expect(missingTriggered.violations.map((v) => v.defectId)).toEqual(["DEF-001"]);
+
+    const satisfied = checkPrompt(
+      registry,
+      "Render a walk cycle as png aligned to baseline-anchor.",
+    );
+    expect(satisfied.passed).toBe(true);
+
+    const missingGlobal = checkPrompt(registry, "Render idle portrait as bitmap.");
+    expect(missingGlobal.passed).toBe(false);
+    expect(missingGlobal.violations.map((v) => v.defectId)).toEqual(["DEF-002"]);
+  });
+
+  it("does not trigger scoped defects outside requested scopes", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "UI contrast requirement",
+      severity: "high",
+      scopes: ["ui"],
+      requiredTokens: ["wcag-aa"],
+    }));
+
+    expect(checkPrompt(registry, "Generate audio loop", { scopes: ["media"] }).passed).toBe(true);
+    expect(checkPrompt(registry, "Generate button layout", { scopes: ["ui"] }).passed).toBe(false);
+  });
+
+  it("splits semicolon-separated positive and negative constraints and round-trips cleanly", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Sprite matting defects",
+      severity: "high",
+      scopes: ["sprites"],
+      positiveConstraint: "locked head X center; continuous ink contour",
+      negativeConstraint: "white matting halo disallowed; floating pixel dust disallowed",
+      forbiddenPatterns: ["white matting halo", "floating pixel dust"],
+    }));
+    ({ registry } = captureDefect(registry, {
+      title: "Duplicate clause check",
+      severity: "medium",
+      scopes: ["sprites"],
+      positiveConstraint: "continuous ink contour; crisp edges",
+    }));
+
+    const compiled = compileGuardrails(registry, { scopes: ["sprites"] });
+    expect(compiled.positiveConstraints).toEqual([
+      "locked head X center",
+      "continuous ink contour",
+      "crisp edges",
+    ]);
+    expect(compiled.negativeConstraints).toEqual([
+      "white matting halo disallowed",
+      "floating pixel dust disallowed",
+    ]);
+    expect(compiled.promptBlock).toContain("- locked head X center\n- continuous ink contour\n- crisp edges");
+    expect(compiled.promptBlock).toContain("- white matting halo disallowed\n- floating pixel dust disallowed");
+
+    const safePrompt = `Draw sprite.\n\n${compiled.promptBlock}\n`;
+    expect(checkPrompt(registry, safePrompt, { scopes: ["sprites"] }).passed).toBe(true);
+
+    const inlineSafe = "Draw sprite. - white matting halo disallowed";
+    expect(checkPrompt(registry, inlineSafe, { scopes: ["sprites"] }).passed).toBe(true);
+
+    const badPrompt = "Draw sprite with floating pixel dust.\n\n" + compiled.promptBlock;
+    expect(checkPrompt(registry, badPrompt, { scopes: ["sprites"] }).passed).toBe(false);
+  });
+
+  it("rejects ReDoS-prone nested quantifiers, backreferences, and overly long patterns", () => {
+    const empty = createEmptyRegistry();
+    for (const bad of [
+      "(a+)+$",
+      "([a-z]+)*",
+      "(a|aa)+",
+      "(\\w{1,5}){2,}",
+      "(foo)\\1",
+      "a".repeat(257),
+    ]) {
+      expect(() =>
+        captureDefect(empty, {
+          title: "Unsafe regex test",
+          forbiddenPatterns: [bad],
+        }),
+      ).toThrow(/Unsafe forbiddenPattern/i);
+
+      // Also verify checkPrompt rejects unsafe patterns if loaded directly from disk.
+      const crafted = {
+        ...empty,
+        defects: [
+          {
+            id: "DEF-999",
+            title: "Crafted unsafe regex",
+            description: "Crafted",
+            severity: "high" as const,
+            stage: "open" as const,
+            scopes: [],
+            loopType: "OUTER_LOOP_GENERATION" as const,
+            forbiddenPatterns: [bad],
+            requiredTokens: [],
+            contextTriggers: [],
+            faultUnits: [],
+            createdAt: "2027-01-01T00:00:00.000Z",
+            updatedAt: "2027-01-01T00:00:00.000Z",
+            history: [],
+          },
+        ],
+      };
+      expect(() => checkPrompt(crafted, "aaaaaaaaaaaaaaaaaaaaaaaaa!")).toThrow(
+        /Unsafe forbiddenPattern/i,
+      );
+    }
+
+    // Escaped literal backslash + digit is not a backreference, and valid regexes still work.
+    expect(() =>
+      captureDefect(empty, {
+        title: "Safe pattern test",
+        forbiddenPatterns: ["motion\\s+blur", "\\\\1", "(foo|bar)?"],
+      }),
+    ).not.toThrow();
+  });
+});

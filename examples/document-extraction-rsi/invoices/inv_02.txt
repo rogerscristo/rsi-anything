@@ -1,0 +1,15 @@
+CEDAR RIDGE OFFICE GEAR
+905 Timberline Blvd, Portland, OR 97209
+Invoice #: CR-88412
+Date: 2026-10-11
+Currency: USD
+
+QTY  DESCRIPTION                               UNIT      AMOUNT
+-----------------------------------------------------------------
+4 x  Ergonomic Task Chair Mesh                $385.00  $1,540.00
+2 x  Dual Monitor Arm Mount                   $145.00    $290.00
+10 x Cable Management Tray                     $24.50    $245.00
+-----------------------------------------------------------------
+Subtotal:                                              $2,075.00
+Sales Tax (6%):                                          $124.50
+Total:                                                 $2,199.50

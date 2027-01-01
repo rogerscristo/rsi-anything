@@ -1,0 +1,44 @@
+{
+  "series": "Astro Bot Science Shorts",
+  "episode": "ep01_gravity_drop",
+  "referenceBar": "scene_01",
+  "maxSpokenWordsPerScene": 12,
+  "scenes": [
+    {
+      "id": "scene_01",
+      "title": "Hook: What is Gravity?",
+      "speaker": "Astro Bot",
+      "startMs": 200,
+      "endMs": 3800,
+      "promptFile": "prompts/scene_01.txt",
+      "locked": true
+    },
+    {
+      "id": "scene_02",
+      "title": "Dropping a Beaker and a Feather",
+      "speaker": "Astro Bot",
+      "startMs": 3400,
+      "endMs": 8200,
+      "promptFile": "prompts/scene_02_v1.txt",
+      "locked": false
+    },
+    {
+      "id": "scene_03",
+      "title": "Air Resistance Explained",
+      "speaker": "Astro Bot",
+      "startMs": 8800,
+      "endMs": 13200,
+      "promptFile": "prompts/scene_03.txt",
+      "locked": true
+    },
+    {
+      "id": "scene_04",
+      "title": "Try It at Home",
+      "speaker": "Astro Bot",
+      "startMs": 13600,
+      "endMs": 17800,
+      "promptFile": "prompts/scene_04.txt",
+      "locked": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+SOLIS HARDWARE LTD.
+740 Foundry Court, Austin, TX 78702
+Invoice #: SH-2026-4418
+Date: 2026-10-22
+Currency: USD
+
+QTY  DESCRIPTION                               UNIT      AMOUNT
+-----------------------------------------------------------------
+2 x  Heavy-Duty Aluminum Mounting Rail
+     60-Inch Anodized Slotted Channel         $115.00    $230.00
+3 x  Precision Bearing Kit (Sealed)            $65.00    $195.00
+1 x  Loyalty Volume Discount Credit
+     Applied per Q4 Partner Agreement         -$45.00    -$45.00
+-----------------------------------------------------------------
+Subtotal:                                                $380.00
+Sales Tax (7.5%):                                         $28.50
+Total:                                                   $408.50

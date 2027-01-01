@@ -1,0 +1,95 @@
+{
+  "suite": "auroradb_rag_gold_v1",
+  "questions": [
+    {
+      "id": "qa_01",
+      "question": "What is the default lock wait timeout before AuroraDB aborts a write transaction?",
+      "expectedDoc": "01_transactions.md",
+      "requiredFact": "lock_wait_timeout_ms = 2500"
+    },
+    {
+      "id": "qa_02",
+      "question": "Which error code fires when a transaction exceeds max_txn_rows?",
+      "expectedDoc": "01_transactions.md",
+      "requiredFact": "ADB_ERR_TXN_TOO_LARGE"
+    },
+    {
+      "id": "qa_03",
+      "question": "How many standby acknowledgements are required for synchronous quorum replication?",
+      "expectedDoc": "02_replication.md",
+      "requiredFact": "replication_quorum_ack = 2"
+    },
+    {
+      "id": "qa_04",
+      "question": "What is the maximum replication lag before a standby is disqualified during failover?",
+      "expectedDoc": "02_replication.md",
+      "requiredFact": "max_failover_lag_bytes = 16777216"
+    },
+    {
+      "id": "qa_05",
+      "question": "How many days are production backups retained by default?",
+      "expectedDoc": "03_backups.md",
+      "requiredFact": "backup_retention_days = 35"
+    },
+    {
+      "id": "qa_06",
+      "question": "What error code does point-in-time recovery return if a WAL segment is missing?",
+      "expectedDoc": "03_backups.md",
+      "requiredFact": "ADB_ERR_WAL_GAP"
+    },
+    {
+      "id": "qa_07",
+      "question": "What are the default HNSW ef_construction and ef_search settings?",
+      "expectedDoc": "04_indexes.md",
+      "requiredFact": "hnsw_ef_construction = 128"
+    },
+    {
+      "id": "qa_08",
+      "question": "When does index auto-compaction trigger based on dead tuple ratio?",
+      "expectedDoc": "04_indexes.md",
+      "requiredFact": "index_bloat_rebuild_ratio = 0.28"
+    },
+    {
+      "id": "qa_09",
+      "question": "How long do client JWT tokens stay valid before expiration?",
+      "expectedDoc": "05_auth.md",
+      "requiredFact": "auth_jwt_ttl_seconds = 900"
+    },
+    {
+      "id": "qa_10",
+      "question": "How many failed logins trigger a temporary lockout and for how many seconds?",
+      "expectedDoc": "05_auth.md",
+      "requiredFact": "auth_lockout_duration_sec = 300"
+    },
+    {
+      "id": "qa_11",
+      "question": "What shard size threshold triggers an automated split?",
+      "expectedDoc": "06_sharding.md",
+      "requiredFact": "shard_split_size_gb = 32"
+    },
+    {
+      "id": "qa_12",
+      "question": "What is the default concurrent connection quota per tenant?",
+      "expectedDoc": "07_rate_limits.md",
+      "requiredFact": "max_concurrent_conns_per_tenant = 120"
+    },
+    {
+      "id": "qa_13",
+      "question": "What batch size does the online schema migration backfill worker use?",
+      "expectedDoc": "08_migrations.md",
+      "requiredFact": "migration_batch_size = 2000"
+    },
+    {
+      "id": "qa_14",
+      "question": "What internal port exposes AuroraDB OpenTelemetry and Prometheus metrics?",
+      "expectedDoc": "09_monitoring.md",
+      "requiredFact": "telemetry_listen_port = 9188"
+    },
+    {
+      "id": "qa_15",
+      "question": "What TTL does the prepared-statement result cache use for idempotent reads?",
+      "expectedDoc": "10_caching.md",
+      "requiredFact": "result_cache_ttl_sec = 45"
+    }
+  ]
+}

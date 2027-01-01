@@ -1,0 +1,17 @@
+HELIOS TECHNIK AG
+Bahnhofallee 19, 70173 Stuttgart, Germany
+Invoice #: HT-77105
+Date: 2026-10-19
+Currency: EUR
+
+QTY  DESCRIPTION                               UNIT      AMOUNT
+-----------------------------------------------------------------
+2 x  Industrial Optical Sensor Module
+     IP68 Waterproof Housing w/ M12 Cable     €325,00    €650,00
+1 x  DIN Rail Power Supply 24V DC
+     480W Regulated Switching Adapter         €191,00    €191,00
+4 x  Shielded Ethernet Patch Cord 5m           €14,75     €59,00
+-----------------------------------------------------------------
+Subtotal:                                                €900,00
+VAT (19%):                                               €171,00
+Total:                                                 €1.071,00

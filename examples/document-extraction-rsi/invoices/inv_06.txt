@@ -1,0 +1,17 @@
+VERBUND LOGISTICS GMBH
+Hafenplatz 12, 20457 Hamburg, Germany
+Invoice #: VL-2026-902
+Date: 2026-10-27
+Currency: EUR
+
+QTY  DESCRIPTION                               UNIT      AMOUNT
+-----------------------------------------------------------------
+5 x  Euro-Pallet Reinforced Steel Frame
+     1200x800mm Stackable Galvanized          €220,00  €1.100,00
+2 x  Stretch Film Dispenser Heavy-Duty        €110,00    €220,00
+1 x  Damaged Crate Return Credit
+     Ref RMA-2026-118 Approved Refund        -€120,00   -€120,00
+-----------------------------------------------------------------
+Subtotal:                                              €1.200,00
+VAT (19%):                                               €228,00
+Total:                                                 €1.428,00
