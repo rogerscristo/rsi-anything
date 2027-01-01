@@ -91,8 +91,8 @@ const qps = totalQueryMs > 0 ? (totalQueries / totalQueryMs) * 1000 : 0;
 const speedupVsLinear = avgRoundMs > 0 ? refQueryMs / avgRoundMs : 1;
 const exactMatchPct = ((queries.length - mismatchedIds.length) / queries.length) * 100;
 
-// Throughput score rewards real measured speedup (log-scaled so 1x -> 0, 10x -> ~42, 40x -> ~60).
-const speedScore = Math.min(60, Math.max(0, Math.log2(1 + Math.max(0, speedupVsLinear - 0.5)) * 12));
+// Throughput score rewards real measured speedup (log-scaled across 1x..1024x: 1x -> 0, 32x -> 30, 256x -> 48, 1024x -> 60).
+const speedScore = Math.min(60, Math.max(0, Math.log2(Math.max(1, speedupVsLinear)) * 6));
 const buildOverheadPenalty = Math.min(5, buildMs / 200);
 const compositeScore = Number(
   Math.max(0, Math.min(100, exactMatchPct * 0.4 + speedScore - buildOverheadPenalty)).toFixed(2),
