@@ -54,33 +54,52 @@ It works for **anything you can check with a script or a reviewer**: game sprite
 ## Architecture: The Dual Loop
 
 ```mermaid
-flowchart LR
-  subgraph State[".rsi/ File-Backed Memory"]
-    CFG["config.json & best_config.json"]
-    DEF["defects.json & next_gen_patches.json"]
-    LED["ledger.jsonl & reviews.json"]
-    LES["RSI_LOG.md & LESSONS.md"]
+flowchart TB
+  subgraph Inner["Inner Loop (Parameter & Code Tuning)"]
+    H(["One Hypothesis"]) --> E["Deterministic Evaluator"]
+    E --> G{"Hard Guardrails Pass?"}
+    G -- "No (Veto)" --> R["Revert"]
+    G -- "Yes & Score Up" --> K["Promote Best"]
   end
 
-  subgraph Inner["Inner Loop (INNER_LOOP_TUNABLE)"]
-    H["One Hypothesis Patch"] --> E["Deterministic Evaluator (EvaluationReport)"]
-    E --> G{"All Hard Guardrails Pass?"}
-    G -- "No (Veto)" --> R["Revert Immediately"]
-    G -- "Yes & Score Up" --> K["Promote to best_config.json"]
+  subgraph Outer["Outer Loop (Defect Memory)"]
+    D["Capture Defect"] --> P["Compile & Check Guard"]
+    P --> S["Repair faultUnits Only"]
+    S --> V["Independent Review"]
   end
 
-  subgraph Outer["Outer Loop (OUTER_LOOP_GENERATION)"]
-    D["Capture Structural Defect"] --> P["Compile Negation-Aware Guard"]
-    P --> S["Surgical Unit Repair (faultUnits only)"]
-    S --> V["Independent Review (generator != reviewer)"]
+  subgraph State[".rsi/ Durable State"]
+    CFG[("best_config.json")]
+    DEF[("defects.json")]
+    LED[("ledger.jsonl & reviews.json")]
+    LES[("LESSONS.md & progression.svg")]
   end
 
-  E -- "OUTER_LOOP_GENERATION" --> D
+  E -. "Outer flaw" .-> D
+  K --> CFG
   K --> LED
   R --> LED
-  V --> LED
   P --> DEF
+  V --> LED
   LED --> LES
+
+  style Inner fill:#0d1b2a,stroke:#38bdf8,stroke-width:1.5px,color:#bae6fd
+  style Outer fill:#1a1333,stroke:#a78bfa,stroke-width:1.5px,color:#ddd6fe
+  style State fill:#111827,stroke:#475569,stroke-width:1.5px,color:#cbd5e1
+
+  classDef inner fill:#0f2942,stroke:#38bdf8,stroke-width:1.5px,color:#e0f2fe
+  classDef outer fill:#241942,stroke:#a78bfa,stroke-width:1.5px,color:#ede9fe
+  classDef state fill:#162033,stroke:#64748b,stroke-width:1.5px,color:#e2e8f0
+  classDef good fill:#063b2d,stroke:#10b981,stroke-width:1.8px,color:#d1fae5
+  classDef veto fill:#3f131a,stroke:#f87171,stroke-width:1.8px,color:#fee2e2
+  classDef gate fill:#33240c,stroke:#f59e0b,stroke-width:1.5px,color:#fef3c7
+
+  class H,E inner
+  class G gate
+  class K,V good
+  class R veto
+  class D,P,S outer
+  class CFG,DEF,LED,LES state
 ```
 
 - **Inner loop** tunes numeric parameters (`guided_r`, thresholds, weights, policy caps) one hypothesis at a time and promotes only when **every** hard guardrail passes.
@@ -94,10 +113,22 @@ Every recurring failure moves strictly forward through a one-way ratchet in `.rs
 
 ```mermaid
 flowchart LR
-  S1["1. Capture (open)"] --> S2["2. Retroactive Sweep (swept)"]
-  S2 --> S3["3. Seal Guardrail (guarded)"]
-  S3 --> S4["4. Upgrade Gate (gated)"]
-  S4 --> S5["5. Targeted Fix & Independent Review (verified)"]
+  S1(["1. Capture · open"]) --> S2(["2. Sweep · swept"])
+  S2 --> S3(["3. Guard · guarded"])
+  S3 --> S4(["4. Gate · gated"])
+  S4 --> S5(["5. Fix & Review · verified"])
+
+  classDef s1 fill:#3f131a,stroke:#f87171,stroke-width:1.6px,color:#fee2e2
+  classDef s2 fill:#33240c,stroke:#f59e0b,stroke-width:1.6px,color:#fef3c7
+  classDef s3 fill:#241942,stroke:#a78bfa,stroke-width:1.6px,color:#ede9fe
+  classDef s4 fill:#0f2942,stroke:#38bdf8,stroke-width:1.6px,color:#e0f2fe
+  classDef s5 fill:#063b2d,stroke:#10b981,stroke-width:2px,color:#d1fae5
+
+  class S1 s1
+  class S2 s2
+  class S3 s3
+  class S4 s4
+  class S5 s5
 ```
 
 1. **Capture (`open`):** Log exact root cause, severity, affected units, and positive/negative guard rules.
@@ -282,19 +313,46 @@ Your evaluator prints JSON to stdout (or writes `--score-file <path>`):
 
 ```mermaid
 flowchart TD
-  Engine["rsi-anything Engine (.rsi/ state)"]
-  Engine --> CLI["CLI (--json) — Universal Shell"]
-  Engine --> MCP["MCP Server (9 stdio tools)"]
-  Engine --> Skill["Agent Skill (skills/rsi-anything/SKILL.md)"]
+  Engine(["rsi-anything Core Engine (.rsi/ state)"])
 
-  CLI --> Generic["Custom Agents / CI / Python / TS / Go / Rust"]
-  CLI --> Minimal["Aider / Pi / OMP / Codex CLI"]
-  MCP --> Prop["Claude Code / Desktop / Cursor / Windsurf / VS Code / Antigravity / T3 Code"]
-  MCP --> OSS["OpenCode / Cline / Roo Code / Goose / Zed / OpenHands"]
-  Skill --> Prop
-  Skill --> OSS
-  Skill --> Minimal
-  Skill --> Generic
+  subgraph Surfaces["Interfaces"]
+    CLI["CLI (--json) · Universal Shell"]
+    MCP["MCP Server · 9 Stdio Tools"]
+    Skill["Agent Skill · SKILL.md + Refs"]
+  end
+
+  subgraph Harnesses["Agent Harnesses"]
+    Prop["Proprietary: Claude Code, Cursor, Windsurf, VS Code, Codex, Antigravity, T3 Code"]
+    OSS["Open-Source: OpenCode, Cline, Roo Code, Goose, Zed, Aider, OpenHands, Pi"]
+    Custom["Generic & CI: Python, TypeScript, Go, Rust, LangGraph, GitHub Actions"]
+  end
+
+  Engine --> CLI
+  Engine --> MCP
+  Engine --> Skill
+
+  CLI --> Custom
+  CLI --> OSS
+  MCP --> Prop
+  MCP --> OSS
+  Skill -.-> Prop
+  Skill -.-> OSS
+  Skill -.-> Custom
+
+  style Surfaces fill:#0f172a,stroke:#334155,stroke-width:1.5px,color:#cbd5e1
+  style Harnesses fill:#0f172a,stroke:#334155,stroke-width:1.5px,color:#cbd5e1
+
+  classDef core fill:#063b2d,stroke:#10b981,stroke-width:2px,color:#d1fae5
+  classDef cli fill:#0f2942,stroke:#38bdf8,stroke-width:1.6px,color:#e0f2fe
+  classDef mcp fill:#241942,stroke:#a78bfa,stroke-width:1.6px,color:#ede9fe
+  classDef skill fill:#33240c,stroke:#f59e0b,stroke-width:1.6px,color:#fef3c7
+  classDef target fill:#162033,stroke:#64748b,stroke-width:1.5px,color:#e2e8f0
+
+  class Engine core
+  class CLI cli
+  class MCP mcp
+  class Skill skill
+  class Prop,OSS,Custom target
 ```
 
 Generate a ready-to-paste config snippet for your harness with one command:
