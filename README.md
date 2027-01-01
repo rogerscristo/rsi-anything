@@ -53,35 +53,43 @@ It works for **anything you can check with a script or a reviewer**: game sprite
 
 ## Architecture: The Dual Loop
 
+<p align="center">
+  <img src="./assets/diagrams/dual-loop.png" alt="Dual-Loop RSI Architecture: Inner Loop parameter and code tuning alongside Outer Loop defect memory feeding .rsi/ durable state" width="680" />
+</p>
+
+<details>
+<summary>View Mermaid source</summary>
+
 ```mermaid
 flowchart TB
-  subgraph Inner["Inner Loop (Parameter & Code Tuning)"]
-    H(["One Hypothesis"]) --> E["Deterministic Evaluator"]
-    E --> G{"Hard Guardrails Pass?"}
+  H(["One Hypothesis"]) --> E["Deterministic Evaluator"]
+
+  subgraph Inner["Inner Loop · Parameter & Code Tuning"]
+    G{"Hard Guardrails<br/>Pass?"}
     G -- "No (Veto)" --> R["Revert"]
     G -- "Yes & Score Up" --> K["Promote Best"]
   end
 
-  subgraph Outer["Outer Loop (Defect Memory)"]
-    D["Capture Defect"] --> P["Compile & Check Guard"]
-    P --> S["Repair faultUnits Only"]
+  subgraph Outer["Outer Loop · Defect Memory"]
+    D["Capture Defect &<br/>Compile Guard"]
+    D --> S["Repair faultUnits Only"]
     S --> V["Independent Review"]
   end
 
   subgraph State[".rsi/ Durable State"]
     CFG[("best_config.json")]
-    DEF[("defects.json")]
-    LED[("ledger.jsonl & reviews.json")]
-    LES[("LESSONS.md & progression.svg")]
+    LED[("ledger.jsonl &<br/>reviews.json")]
+    DEF[("defects.json &<br/>LESSONS.md")]
   end
 
+  E --> G
   E -. "Outer flaw" .-> D
   K --> CFG
   K --> LED
   R --> LED
-  P --> DEF
+  D --> DEF
   V --> LED
-  LED --> LES
+  V --> DEF
 
   style Inner fill:#0d1b2a,stroke:#38bdf8,stroke-width:1.5px,color:#bae6fd
   style Outer fill:#1a1333,stroke:#a78bfa,stroke-width:1.5px,color:#ddd6fe
@@ -98,9 +106,11 @@ flowchart TB
   class G gate
   class K,V good
   class R veto
-  class D,P,S outer
-  class CFG,DEF,LED,LES state
+  class D,S outer
+  class CFG,DEF,LED state
 ```
+
+</details>
 
 - **Inner loop** tunes numeric parameters (`guided_r`, thresholds, weights, policy caps) one hypothesis at a time and promotes only when **every** hard guardrail passes.
 - **Outer loop** handles structural flaws that knobs cannot fix—locking the root cause into compiled guards, patching **only** the failing units, and requiring an independent reviewer (`generator != reviewer`).
@@ -111,12 +121,19 @@ flowchart TB
 
 Every recurring failure moves strictly forward through a one-way ratchet in `.rsi/defects.json`:
 
+<p align="center">
+  <img src="./assets/diagrams/defect-ratchet.png" alt="5-Step Closed-Loop Defect Ratchet: Capture open, Sweep swept, Guard guarded, Gate gated, Fix and Review verified" width="100%" />
+</p>
+
+<details>
+<summary>View Mermaid source</summary>
+
 ```mermaid
 flowchart LR
-  S1(["1. Capture · open"]) --> S2(["2. Sweep · swept"])
-  S2 --> S3(["3. Guard · guarded"])
-  S3 --> S4(["4. Gate · gated"])
-  S4 --> S5(["5. Fix & Review · verified"])
+  S1(["1. Capture<br/>open"]) --> S2(["2. Sweep<br/>swept"])
+  S2 --> S3(["3. Guard<br/>guarded"])
+  S3 --> S4(["4. Gate<br/>gated"])
+  S4 --> S5(["5. Fix & Review<br/>verified"])
 
   classDef s1 fill:#3f131a,stroke:#f87171,stroke-width:1.6px,color:#fee2e2
   classDef s2 fill:#33240c,stroke:#f59e0b,stroke-width:1.6px,color:#fef3c7
@@ -130,6 +147,8 @@ flowchart LR
   class S4 s4
   class S5 s5
 ```
+
+</details>
 
 1. **Capture (`open`):** Log exact root cause, severity, affected units, and positive/negative guard rules.
 2. **Retroactive Sweep (`swept`):** Check every *existing* sibling unit for the same root cause.
@@ -311,6 +330,13 @@ Your evaluator prints JSON to stdout (or writes `--score-file <path>`):
 
 ## One Engine, Every Harness
 
+<p align="center">
+  <img src="./assets/diagrams/harness-map.png" alt="rsi-anything Core Engine connecting via CLI, 9-tool MCP Server, and Agent Skill to Proprietary, Open-Source, and Generic CI Agent Harnesses" width="620" />
+</p>
+
+<details>
+<summary>View Mermaid source</summary>
+
 ```mermaid
 flowchart TD
   Engine(["rsi-anything Core Engine (.rsi/ state)"])
@@ -354,6 +380,8 @@ flowchart TD
   class Skill skill
   class Prop,OSS,Custom target
 ```
+
+</details>
 
 Generate a ready-to-paste config snippet for your harness with one command:
 
