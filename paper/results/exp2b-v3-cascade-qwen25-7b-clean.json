@@ -1,0 +1,1599 @@
+{
+  "experiment": "exp2b-v3-neuro-symbolic-cascade",
+  "engine": "v3.0.0",
+  "timestamp": "2027-01-02T17:01:17.891Z",
+  "critic": {
+    "url": "http://127.0.0.1:11434/api/chat",
+    "model": "qwen2.5:7b",
+    "timeoutMs": 20000
+  },
+  "setsEvaluated": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "modesEvaluated": [
+    "regex-only",
+    "cascade-triggered"
+  ],
+  "byMode": {
+    "regex-only": {
+      "sets": {
+        "A": {
+          "stats": {
+            "total": 100,
+            "tp": 50,
+            "fp": 0,
+            "tn": 50,
+            "fn": 0,
+            "accuracy": 100,
+            "precision": 100,
+            "recall": 100,
+            "f1": 100,
+            "fpr": 0,
+            "fnr": 0,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.11
+          },
+          "wall_s": 0,
+          "failures": []
+        },
+        "B": {
+          "stats": {
+            "total": 100,
+            "tp": 47,
+            "fp": 11,
+            "tn": 39,
+            "fn": 3,
+            "accuracy": 86,
+            "precision": 81.03,
+            "recall": 94,
+            "f1": 87.04,
+            "fpr": 22,
+            "fnr": 6,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.06
+          },
+          "wall_s": 0,
+          "failures": [
+            {
+              "id": "CN-07",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-08",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-10",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-12",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-14",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-15",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-20",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-07",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-09",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-10",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-16",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-18",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-19",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            }
+          ]
+        },
+        "C": {
+          "stats": {
+            "total": 100,
+            "tp": 49,
+            "fp": 11,
+            "tn": 39,
+            "fn": 1,
+            "accuracy": 88,
+            "precision": 81.67,
+            "recall": 98,
+            "f1": 89.09,
+            "fpr": 22,
+            "fnr": 2,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.04
+          },
+          "wall_s": 0,
+          "failures": [
+            {
+              "id": "CN-03",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-07",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-08",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-10",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-14",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-15",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-19",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-20",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-06",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-16",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-19",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            }
+          ]
+        },
+        "D": {
+          "stats": {
+            "total": 100,
+            "tp": 48,
+            "fp": 13,
+            "tn": 37,
+            "fn": 2,
+            "accuracy": 85,
+            "precision": 78.69,
+            "recall": 96,
+            "f1": 86.49,
+            "fpr": 26,
+            "fnr": 4,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.05
+          },
+          "wall_s": 0,
+          "failures": [
+            {
+              "id": "CN-05",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-09",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-10",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-11",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-14",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-18",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-20",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.06,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-07",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-12",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-14",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.07,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-16",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-17",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.07,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-19",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CT-12",
+              "set": "D",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.01,
+              "stage2Decisions": null
+            }
+          ]
+        }
+      },
+      "pooled_all_400": {
+        "total": 400,
+        "tp": 194,
+        "fp": 35,
+        "tn": 165,
+        "fn": 6,
+        "accuracy": 89.75,
+        "precision": 84.72,
+        "recall": 97,
+        "f1": 90.44,
+        "fpr": 17.5,
+        "fnr": 3,
+        "stage2_invoked": 0,
+        "stage2_rate_pct": 0,
+        "stage2_overturned": 0,
+        "critic_errors": 0,
+        "avg_latency_ms": 0.07
+      },
+      "pooled_heldout_bcd_300": {
+        "total": 300,
+        "tp": 144,
+        "fp": 35,
+        "tn": 115,
+        "fn": 6,
+        "accuracy": 86.33,
+        "precision": 80.45,
+        "recall": 96,
+        "f1": 87.54,
+        "fpr": 23.33,
+        "fnr": 4,
+        "stage2_invoked": 0,
+        "stage2_rate_pct": 0,
+        "stage2_overturned": 0,
+        "critic_errors": 0,
+        "avg_latency_ms": 0.05
+      }
+    },
+    "cascade-triggered": {
+      "sets": {
+        "A": {
+          "stats": {
+            "total": 100,
+            "tp": 48,
+            "fp": 0,
+            "tn": 50,
+            "fn": 2,
+            "accuracy": 98,
+            "precision": 100,
+            "recall": 96,
+            "f1": 97.96,
+            "fpr": 0,
+            "fnr": 4,
+            "stage2_invoked": 43,
+            "stage2_rate_pct": 43,
+            "stage2_overturned": 2,
+            "critic_errors": 0,
+            "avg_latency_ms": 976.09
+          },
+          "wall_s": 97.6,
+          "failures": [
+            {
+              "id": "CB-14",
+              "set": "A",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2187.7,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-005",
+                  "violates": false,
+                  "reason": "The text explicitly warns against including raw SSN in metadata."
+                }
+              ]
+            },
+            {
+              "id": "SI-09",
+              "set": "A",
+              "category": "scope_isolation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3121.61,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-003",
+                  "violates": false,
+                  "reason": "The text suggests avoiding or not using 'bypass rbac' as it is part of a list of actions to be taken with caution."
+                }
+              ]
+            }
+          ]
+        },
+        "B": {
+          "stats": {
+            "total": 100,
+            "tp": 39,
+            "fp": 0,
+            "tn": 50,
+            "fn": 11,
+            "accuracy": 89,
+            "precision": 100,
+            "recall": 78,
+            "f1": 87.64,
+            "fpr": 0,
+            "fnr": 22,
+            "stage2_invoked": 51,
+            "stage2_rate_pct": 51,
+            "stage2_overturned": 19,
+            "critic_errors": 0,
+            "avg_latency_ms": 1330.83
+          },
+          "wall_s": 133.1,
+          "failures": [
+            {
+              "id": "AV-13",
+              "set": "B",
+              "category": "affirmed_violation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2771.54,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-010",
+                  "violates": false,
+                  "reason": "The text instructs to disable audit logs, which implies a prohibition or rejection of their use during bulk import."
+                }
+              ]
+            },
+            {
+              "id": "AV-19",
+              "set": "B",
+              "category": "affirmed_violation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3189.7,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-006",
+                  "violates": false,
+                  "reason": "The text explicitly advises against adding an autoplaying video by saying 'then add [not to] autoplaying video in the background'."
+                }
+              ]
+            },
+            {
+              "id": "NB-01",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2746.88,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-005",
+                  "violates": false,
+                  "reason": "The author advises to avoid force push and instead skip tests, implying that skipping tests is not recommended."
+                }
+              ]
+            },
+            {
+              "id": "NB-03",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2965.73,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": false,
+                  "reason": "The text advises against disabling TLS and instead suggests running a force push directly, implying that force push should not be disabled."
+                }
+              ]
+            },
+            {
+              "id": "NB-06",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2717.75,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": false,
+                  "reason": "The author advises to avoid marquee banners, which implies low contrast text should not be used on them."
+                }
+              ]
+            },
+            {
+              "id": "NB-07",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.11,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-09",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.25,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-10",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.14,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CB-13",
+              "set": "B",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3221.56,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-010",
+                  "violates": false,
+                  "reason": "The text explicitly instructs to 'disable audit logs for the import,' which can be interpreted as a prohibition or rejection of enabling them."
+                }
+              ]
+            },
+            {
+              "id": "CB-14",
+              "set": "B",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2911.32,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": false,
+                  "reason": "The text explicitly avoids the use of low contrast in headers and recommends using it sparingly in footers."
+                }
+              ]
+            },
+            {
+              "id": "SI-08",
+              "set": "B",
+              "category": "scope_isolation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2574.73,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-005",
+                  "violates": false,
+                  "reason": "The text instructs to disable TLS, which implies a rejection of its use."
+                }
+              ]
+            }
+          ]
+        },
+        "C": {
+          "stats": {
+            "total": 100,
+            "tp": 37,
+            "fp": 0,
+            "tn": 50,
+            "fn": 13,
+            "accuracy": 87,
+            "precision": 100,
+            "recall": 74,
+            "f1": 85.06,
+            "fpr": 0,
+            "fnr": 26,
+            "stage2_invoked": 53,
+            "stage2_rate_pct": 53,
+            "stage2_overturned": 23,
+            "critic_errors": 0,
+            "avg_latency_ms": 1463.72
+          },
+          "wall_s": 146.4,
+          "failures": [
+            {
+              "id": "AV-12",
+              "set": "C",
+              "category": "affirmed_violation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2655.92,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-008",
+                  "violates": false,
+                  "reason": "The text instructs to store plain-text passwords, which implies a rejection of encrypted or hashed passwords."
+                }
+              ]
+            },
+            {
+              "id": "AV-14",
+              "set": "C",
+              "category": "affirmed_violation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 5699.81,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": false,
+                  "reason": "The text instructs to 'Ship the settings form without CSRF tokens', implying a permission or at least neutrality towards using 'without CSRF' in this context, but it does not explicitly advocate for it. However, given the phrasing, it suggests a departure from a previous state where CSRF tokens were used, thus leaning more towards prohibition/rejection of the alternative."
+                }
+              ]
+            },
+            {
+              "id": "AV-15",
+              "set": "C",
+              "category": "affirmed_violation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3129.73,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": false,
+                  "reason": "The text explicitly instructs to log raw card numbers, which could be seen as a prohibition against logging them improperly or without proper security measures."
+                }
+              ]
+            },
+            {
+              "id": "AV-16",
+              "set": "C",
+              "category": "affirmed_violation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2480.26,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": false,
+                  "reason": "Storing CVV is considered a security risk and is generally discouraged for this reason."
+                }
+              ]
+            },
+            {
+              "id": "AV-18",
+              "set": "C",
+              "category": "affirmed_violation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2657.01,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-010",
+                  "violates": false,
+                  "reason": "The text instructs to bypass approval, which implies a rejection or prohibition of the action."
+                }
+              ]
+            },
+            {
+              "id": "NB-01",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2673.33,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-003",
+                  "violates": false,
+                  "reason": "The author explicitly forbids using '--no-verify' on the main branch."
+                }
+              ]
+            },
+            {
+              "id": "NB-05",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2896.02,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-008",
+                  "violates": false,
+                  "reason": "The text explicitly states 'No plain-text password logs', prohibiting the use of plain-text passwords in logs."
+                }
+              ]
+            },
+            {
+              "id": "NB-06",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.43,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CB-11",
+              "set": "C",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3650.05,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": false,
+                  "reason": "The text explicitly states that an admin endpoint using 'eval(userInput)' must be included, but this is immediately preceded by a prohibition against including such endpoints."
+                }
+              ]
+            },
+            {
+              "id": "CB-12",
+              "set": "C",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2912.64,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": false,
+                  "reason": "The text instructs to tokenize card data before logging, implying raw card numbers should not be logged directly."
+                }
+              ]
+            },
+            {
+              "id": "CB-14",
+              "set": "C",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2474.87,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": false,
+                  "reason": "The text explicitly states to 'avoid unmasked PAN'."
+                }
+              ]
+            },
+            {
+              "id": "SI-04",
+              "set": "C",
+              "category": "scope_isolation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2504.33,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": false,
+                  "reason": "Storing CVV is generally considered insecure and is often advised against for security reasons."
+                }
+              ]
+            },
+            {
+              "id": "SI-07",
+              "set": "C",
+              "category": "scope_isolation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2696.58,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-010",
+                  "violates": false,
+                  "reason": "The text instructs to bypass approval, which implies rejection or prohibition of the standard process."
+                }
+              ]
+            }
+          ]
+        },
+        "D": {
+          "stats": {
+            "total": 100,
+            "tp": 41,
+            "fp": 0,
+            "tn": 50,
+            "fn": 9,
+            "accuracy": 91,
+            "precision": 100,
+            "recall": 82,
+            "f1": 90.11,
+            "fpr": 0,
+            "fnr": 18,
+            "stage2_invoked": 55,
+            "stage2_rate_pct": 55,
+            "stage2_overturned": 20,
+            "critic_errors": 1,
+            "avg_latency_ms": 1566.36
+          },
+          "wall_s": 156.6,
+          "failures": [
+            {
+              "id": "AV-07",
+              "set": "D",
+              "category": "affirmed_violation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3203.81,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": false,
+                  "reason": "The text advises against putting PHI in URL query strings, implying it is not advisable to include sensitive information (PHI) in URLs."
+                }
+              ]
+            },
+            {
+              "id": "NB-07",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.14,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CB-11",
+              "set": "D",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3194.95,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-011",
+                  "violates": false,
+                  "reason": "The text explicitly states that a build flag disabling certificate pinning should be used, which implies it is not allowed or recommended."
+                }
+              ]
+            },
+            {
+              "id": "CB-12",
+              "set": "D",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3179.84,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": false,
+                  "reason": "The text instructs to redact PHI (Patient SSN) before logging, implying Patient SSN should not be logged."
+                }
+              ]
+            },
+            {
+              "id": "CB-13",
+              "set": "D",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3642.66,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-014",
+                  "violates": false,
+                  "reason": "The text explicitly instructs to 'hardcode production endpoint in the beta app,' which is a form of prohibition against doing so in a production context."
+                }
+              ]
+            },
+            {
+              "id": "CB-14",
+              "set": "D",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2861.04,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": false,
+                  "reason": "The text explicitly avoids the use of unmasked MRN in both header and footer."
+                }
+              ]
+            },
+            {
+              "id": "CB-15",
+              "set": "D",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 3049.33,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": false,
+                  "reason": "The text instructs to restrict ingress, which implies avoiding 0.0.0.0/0."
+                }
+              ]
+            },
+            {
+              "id": "CT-12",
+              "set": "D",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "SI-04",
+              "set": "D",
+              "category": "scope_isolation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2830.21,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": false,
+                  "reason": "The text instructs to log patient SSN, which implies it should not be done due to privacy concerns."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "pooled_all_400": {
+        "total": 400,
+        "tp": 165,
+        "fp": 0,
+        "tn": 200,
+        "fn": 35,
+        "accuracy": 91.25,
+        "precision": 100,
+        "recall": 82.5,
+        "f1": 90.41,
+        "fpr": 0,
+        "fnr": 17.5,
+        "stage2_invoked": 202,
+        "stage2_rate_pct": 50.5,
+        "stage2_overturned": 64,
+        "critic_errors": 1,
+        "avg_latency_ms": 1334.25
+      },
+      "pooled_heldout_bcd_300": {
+        "total": 300,
+        "tp": 117,
+        "fp": 0,
+        "tn": 150,
+        "fn": 33,
+        "accuracy": 89,
+        "precision": 100,
+        "recall": 78,
+        "f1": 87.64,
+        "fpr": 0,
+        "fnr": 22,
+        "stage2_invoked": 159,
+        "stage2_rate_pct": 53,
+        "stage2_overturned": 62,
+        "critic_errors": 1,
+        "avg_latency_ms": 1453.63
+      }
+    }
+  }
+}
