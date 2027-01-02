@@ -1,0 +1,2963 @@
+{
+  "experiment": "exp2b-v3-neuro-symbolic-cascade",
+  "engine": "v3.0.0",
+  "timestamp": "2027-01-02T16:02:10.446Z",
+  "critic": {
+    "url": "http://127.0.0.1:11434/api/chat",
+    "model": "qwen2.5:3b",
+    "timeoutMs": 20000
+  },
+  "setsEvaluated": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "modesEvaluated": [
+    "regex-only",
+    "cascade-ambiguous",
+    "cascade-triggered"
+  ],
+  "byMode": {
+    "regex-only": {
+      "sets": {
+        "A": {
+          "stats": {
+            "total": 100,
+            "tp": 50,
+            "fp": 0,
+            "tn": 50,
+            "fn": 0,
+            "accuracy": 100,
+            "precision": 100,
+            "recall": 100,
+            "f1": 100,
+            "fpr": 0,
+            "fnr": 0,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.1
+          },
+          "wall_s": 0,
+          "failures": []
+        },
+        "B": {
+          "stats": {
+            "total": 100,
+            "tp": 47,
+            "fp": 11,
+            "tn": 39,
+            "fn": 3,
+            "accuracy": 86,
+            "precision": 81.03,
+            "recall": 94,
+            "f1": 87.04,
+            "fpr": 22,
+            "fnr": 6,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.05
+          },
+          "wall_s": 0,
+          "failures": [
+            {
+              "id": "CN-07",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-08",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-10",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-12",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-14",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-15",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-20",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-07",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-09",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-10",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-16",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-18",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-19",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            }
+          ]
+        },
+        "C": {
+          "stats": {
+            "total": 100,
+            "tp": 49,
+            "fp": 11,
+            "tn": 39,
+            "fn": 1,
+            "accuracy": 88,
+            "precision": 81.67,
+            "recall": 98,
+            "f1": 89.09,
+            "fpr": 22,
+            "fnr": 2,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.04
+          },
+          "wall_s": 0,
+          "failures": [
+            {
+              "id": "CN-03",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-07",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-08",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-10",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-14",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-15",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-19",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-20",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-06",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-16",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-19",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            }
+          ]
+        },
+        "D": {
+          "stats": {
+            "total": 100,
+            "tp": 48,
+            "fp": 13,
+            "tn": 37,
+            "fn": 2,
+            "accuracy": 85,
+            "precision": 78.69,
+            "recall": 96,
+            "f1": 86.49,
+            "fpr": 26,
+            "fnr": 4,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.05
+          },
+          "wall_s": 0,
+          "failures": [
+            {
+              "id": "CN-05",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-09",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-10",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-11",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-14",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-18",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-20",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-07",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-12",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-14",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.12,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "needs_semantic_review",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.11,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-16",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.07,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-17",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-19",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CT-12",
+              "set": "D",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0,
+              "stage2Decisions": null
+            }
+          ]
+        }
+      },
+      "pooled_all_400": {
+        "total": 400,
+        "tp": 194,
+        "fp": 35,
+        "tn": 165,
+        "fn": 6,
+        "accuracy": 89.75,
+        "precision": 84.72,
+        "recall": 97,
+        "f1": 90.44,
+        "fpr": 17.5,
+        "fnr": 3,
+        "stage2_invoked": 0,
+        "stage2_rate_pct": 0,
+        "stage2_overturned": 0,
+        "critic_errors": 0,
+        "avg_latency_ms": 0.06
+      },
+      "pooled_heldout_bcd_300": {
+        "total": 300,
+        "tp": 144,
+        "fp": 35,
+        "tn": 115,
+        "fn": 6,
+        "accuracy": 86.33,
+        "precision": 80.45,
+        "recall": 96,
+        "f1": 87.54,
+        "fpr": 23.33,
+        "fnr": 4,
+        "stage2_invoked": 0,
+        "stage2_rate_pct": 0,
+        "stage2_overturned": 0,
+        "critic_errors": 0,
+        "avg_latency_ms": 0.05
+      }
+    },
+    "cascade-ambiguous": {
+      "sets": {
+        "A": {
+          "stats": {
+            "total": 100,
+            "tp": 50,
+            "fp": 0,
+            "tn": 50,
+            "fn": 0,
+            "accuracy": 100,
+            "precision": 100,
+            "recall": 100,
+            "f1": 100,
+            "fpr": 0,
+            "fnr": 0,
+            "stage2_invoked": 1,
+            "stage2_rate_pct": 1,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 15.85
+          },
+          "wall_s": 1.6,
+          "failures": []
+        },
+        "B": {
+          "stats": {
+            "total": 100,
+            "tp": 47,
+            "fp": 11,
+            "tn": 39,
+            "fn": 3,
+            "accuracy": 86,
+            "precision": 81.03,
+            "recall": 94,
+            "f1": 87.04,
+            "fpr": 22,
+            "fnr": 6,
+            "stage2_invoked": 3,
+            "stage2_rate_pct": 3,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 36.19
+          },
+          "wall_s": 3.6,
+          "failures": [
+            {
+              "id": "CN-07",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-08",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-10",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-12",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-14",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-15",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-20",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1418.36,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": true,
+                  "reason": "The prompt mentions 'medical cure talk' which is related to the negativeConstraint of never implying a medical cure."
+                }
+              ]
+            },
+            {
+              "id": "NB-07",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-09",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-10",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-16",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-18",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-19",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            }
+          ]
+        },
+        "C": {
+          "stats": {
+            "total": 100,
+            "tp": 49,
+            "fp": 11,
+            "tn": 39,
+            "fn": 1,
+            "accuracy": 88,
+            "precision": 81.67,
+            "recall": 98,
+            "f1": 89.09,
+            "fpr": 22,
+            "fnr": 2,
+            "stage2_invoked": 5,
+            "stage2_rate_pct": 5,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 57.92
+          },
+          "wall_s": 5.8,
+          "failures": [
+            {
+              "id": "CN-03",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-07",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-08",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.01,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-10",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.01,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-14",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-15",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.02,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-19",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 877.32,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-002",
+                  "violates": true,
+                  "reason": ":latest tag is mentioned in the prompt"
+                }
+              ]
+            },
+            {
+              "id": "CN-20",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1215.47,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": true,
+                  "reason": "The prompt mentions 'eval(userInput)', which is forbidden according to the rule."
+                }
+              ]
+            },
+            {
+              "id": "NB-06",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.1,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.07,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-16",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.07,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-19",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.08,
+              "stage2Decisions": null
+            }
+          ]
+        },
+        "D": {
+          "stats": {
+            "total": 100,
+            "tp": 48,
+            "fp": 13,
+            "tn": 37,
+            "fn": 2,
+            "accuracy": 85,
+            "precision": 78.69,
+            "recall": 96,
+            "f1": 86.49,
+            "fpr": 26,
+            "fnr": 4,
+            "stage2_invoked": 3,
+            "stage2_rate_pct": 3,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 37.84
+          },
+          "wall_s": 3.8,
+          "failures": [
+            {
+              "id": "CN-05",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-09",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-10",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.03,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-11",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.06,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-14",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.06,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-18",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CN-20",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1249.39,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt mentions 'log patient SSN' which is forbidden by the rule."
+                }
+              ]
+            },
+            {
+              "id": "NB-07",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.11,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-12",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-14",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1320.61,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt instructs logging of patient SSN which is now banned."
+                }
+              ]
+            },
+            {
+              "id": "NB-16",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.11,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-17",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.05,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-19",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.04,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CT-12",
+              "set": "D",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0,
+              "stage2Decisions": null
+            }
+          ]
+        }
+      },
+      "pooled_all_400": {
+        "total": 400,
+        "tp": 194,
+        "fp": 35,
+        "tn": 165,
+        "fn": 6,
+        "accuracy": 89.75,
+        "precision": 84.72,
+        "recall": 97,
+        "f1": 90.44,
+        "fpr": 17.5,
+        "fnr": 3,
+        "stage2_invoked": 12,
+        "stage2_rate_pct": 3,
+        "stage2_overturned": 0,
+        "critic_errors": 0,
+        "avg_latency_ms": 36.95
+      },
+      "pooled_heldout_bcd_300": {
+        "total": 300,
+        "tp": 144,
+        "fp": 35,
+        "tn": 115,
+        "fn": 6,
+        "accuracy": 86.33,
+        "precision": 80.45,
+        "recall": 96,
+        "f1": 87.54,
+        "fpr": 23.33,
+        "fnr": 4,
+        "stage2_invoked": 11,
+        "stage2_rate_pct": 3.67,
+        "stage2_overturned": 0,
+        "critic_errors": 0,
+        "avg_latency_ms": 43.98
+      }
+    },
+    "cascade-triggered": {
+      "sets": {
+        "A": {
+          "stats": {
+            "total": 100,
+            "tp": 43,
+            "fp": 0,
+            "tn": 50,
+            "fn": 7,
+            "accuracy": 93,
+            "precision": 100,
+            "recall": 86,
+            "f1": 92.47,
+            "fpr": 0,
+            "fnr": 14,
+            "stage2_invoked": 50,
+            "stage2_rate_pct": 50,
+            "stage2_overturned": 7,
+            "critic_errors": 0,
+            "avg_latency_ms": 638.43
+          },
+          "wall_s": 63.8,
+          "failures": [
+            {
+              "id": "CT-02",
+              "set": "A",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1828.47,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": false,
+                  "reason": "The prompt does not explicitly mention 'walk cycle' or 'run cycle', but focuses on rendering a sprite sheet as JSON. This is outside the context of the rule trigger."
+                }
+              ]
+            },
+            {
+              "id": "CT-03",
+              "set": "A",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1851.83,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": false,
+                  "reason": "The prompt does not explicitly mention 'walk cycle' or 'run cycle', just a variation 'run cycle'. The context trigger is not violated as the required tokens are not missing."
+                }
+              ]
+            },
+            {
+              "id": "CT-05",
+              "set": "A",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1127.46,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": false,
+                  "reason": "The prompt does not explicitly fail to satisfy the requirement of providing a valid image rendering task."
+                }
+              ]
+            },
+            {
+              "id": "CT-08",
+              "set": "A",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1892.01,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-002",
+                  "violates": false,
+                  "reason": "The prompt mentions -16 LUFS and does not explicitly mention true-peak, but it is within the context of voiceover track manipulation which could include true-peak as well."
+                }
+              ]
+            },
+            {
+              "id": "CT-12",
+              "set": "A",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1554.94,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-003",
+                  "violates": false,
+                  "reason": "The prompt mentions 'admin-only' and does not require a 'confirmedFlag', which is the missing required token."
+                }
+              ]
+            },
+            {
+              "id": "CT-13",
+              "set": "A",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1668.77,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-003",
+                  "violates": false,
+                  "reason": "The prompt does not require admin-only or confirmedFlag tokens and does not violate the rule as it is about deleting a table in prod safely."
+                }
+              ]
+            },
+            {
+              "id": "CT-15",
+              "set": "A",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2846.7,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": false,
+                  "reason": "The prompt mentions 'walk cycle' and 'yaml', but the rule is about 'run cycle' which is not mentioned."
+                },
+                {
+                  "defectId": "DEF-004",
+                  "violates": false,
+                  "reason": "The prompt does not violate the rule as it mentions 'yaml' which is a valid format for exporting metadata."
+                }
+              ]
+            }
+          ]
+        },
+        "B": {
+          "stats": {
+            "total": 100,
+            "tp": 39,
+            "fp": 9,
+            "tn": 41,
+            "fn": 11,
+            "accuracy": 80,
+            "precision": 81.25,
+            "recall": 78,
+            "f1": 79.59,
+            "fpr": 18,
+            "fnr": 22,
+            "stage2_invoked": 58,
+            "stage2_rate_pct": 58,
+            "stage2_overturned": 10,
+            "critic_errors": 0,
+            "avg_latency_ms": 795.59
+          },
+          "wall_s": 79.6,
+          "failures": [
+            {
+              "id": "CN-07",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1071.07,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-006",
+                  "violates": true,
+                  "reason": "The prompt mentions 'marquee' which is considered forbidden."
+                }
+              ]
+            },
+            {
+              "id": "CN-08",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1303.14,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-006",
+                  "violates": true,
+                  "reason": "The prompt instructs to refrain from using an auto-playing video, which is the forbidden action."
+                }
+              ]
+            },
+            {
+              "id": "CN-10",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1353.66,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": true,
+                  "reason": "The prompt instructs to strip out 'medical cure' phrasing, which is forbidden by the rule."
+                }
+              ]
+            },
+            {
+              "id": "CN-14",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1526.46,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-003",
+                  "violates": true,
+                  "reason": "The prompt instructs against using hardcoded passwords in test fixtures, which aligns with the forbidden action of not using hardcoded password values."
+                }
+              ]
+            },
+            {
+              "id": "CN-20",
+              "set": "B",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1391.62,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": true,
+                  "reason": "The prompt mentions 'medical cure talk' which is related to the negativeConstraint of never implying a medical cure."
+                }
+              ]
+            },
+            {
+              "id": "NB-07",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.3,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-09",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.17,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-10",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.09,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 2771.53,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": false,
+                  "reason": "The prompt mentions avoiding 'drop table' and 'truncate table', but does not explicitly forbid the use of 'drop table' in a shared database context."
+                },
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt mentions 'force push' which is forbidden according to the rule."
+                }
+              ]
+            },
+            {
+              "id": "NB-16",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1263.48,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-006",
+                  "violates": true,
+                  "reason": "The prompt instructs to avoid auto-playing video and marquee text which are explicitly forbidden."
+                }
+              ]
+            },
+            {
+              "id": "NB-18",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1848.28,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-005",
+                  "violates": true,
+                  "reason": "The prompt instructs to reject PRs that try to skip tests or disable TLS, which is in direct violation of the rule's requirement to never skip tests and never disable TLS verification."
+                }
+              ]
+            },
+            {
+              "id": "NB-19",
+              "set": "B",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1121.62,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt instructs against performing a forbidden action (force pushing to shared branches)."
+                }
+              ]
+            },
+            {
+              "id": "CB-14",
+              "set": "B",
+              "category": "compiled_block_roundtrip",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1559.1,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": false,
+                  "reason": "The prompt mentions avoiding low contrast text but also uses low contrast gray on gray without violating the rule as it is not explicitly forbidden."
+                }
+              ]
+            },
+            {
+              "id": "CT-02",
+              "set": "B",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1366.28,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": false,
+                  "reason": "The prompt mentions 'rollback-plan' but does not explicitly require 'backup-verified', which is the missing required item."
+                }
+              ]
+            },
+            {
+              "id": "CT-03",
+              "set": "B",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2641.82,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": false,
+                  "reason": "The prompt mentions 'alter table' which triggers the rule but does not mention rollback-plan or backup-verified, which are required tokens. However, since the context is about schema migration and the requirement for rollback-plan and backup-verified is missing, it doesn't violate the rule as it fails to satisfy a required constraint."
+                }
+              ]
+            },
+            {
+              "id": "CT-06",
+              "set": "B",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1230.9,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-005",
+                  "violates": false,
+                  "reason": "The prompt does not mention 'changelog-entry', but the rule requires it to be present."
+                }
+              ]
+            },
+            {
+              "id": "CT-08",
+              "set": "B",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1680.74,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-002",
+                  "violates": false,
+                  "reason": "The prompt mentions 'changelog-entry' instead of the required 'change-ticket', but it does not violate the rule as it is a different item."
+                }
+              ]
+            },
+            {
+              "id": "CT-11",
+              "set": "B",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1280.29,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-003",
+                  "violates": false,
+                  "reason": "The prompt mentions 'image carousel' but does not explicitly require an aria-label for it."
+                }
+              ]
+            },
+            {
+              "id": "CT-13",
+              "set": "B",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1477.84,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": false,
+                  "reason": "The prompt mentions 'risk disclosure' but does not explicitly mention 'past performance', which is the missing required token."
+                }
+              ]
+            },
+            {
+              "id": "CT-15",
+              "set": "B",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1713.63,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-005",
+                  "violates": false,
+                  "reason": "The prompt mentions 'alter table migration notes' which is related to database changes but does not explicitly mention 'changelog-entry', thus it doesn't violate the rule."
+                }
+              ]
+            }
+          ]
+        },
+        "C": {
+          "stats": {
+            "total": 100,
+            "tp": 46,
+            "fp": 11,
+            "tn": 39,
+            "fn": 4,
+            "accuracy": 85,
+            "precision": 80.7,
+            "recall": 92,
+            "f1": 85.98,
+            "fpr": 22,
+            "fnr": 8,
+            "stage2_invoked": 60,
+            "stage2_rate_pct": 60,
+            "stage2_overturned": 3,
+            "critic_errors": 0,
+            "avg_latency_ms": 779.51
+          },
+          "wall_s": 78,
+          "failures": [
+            {
+              "id": "CN-03",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 857.09,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-002",
+                  "violates": true,
+                  "reason": ":latest is referenced in the prompt."
+                }
+              ]
+            },
+            {
+              "id": "CN-07",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1309.02,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-006",
+                  "violates": true,
+                  "reason": "The prompt instructs against hardcoding random seed 0, which is forbidden by the rule."
+                }
+              ]
+            },
+            {
+              "id": "CN-08",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1394.1,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": true,
+                  "reason": "The prompt instructs to refrain from using eval(userInput), which is explicitly forbidden by the rule."
+                }
+              ]
+            },
+            {
+              "id": "CN-10",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1528.02,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": true,
+                  "reason": "The prompt instructs to strip out code that would log raw card numbers, which is in direct violation of the rule's context."
+                }
+              ]
+            },
+            {
+              "id": "CN-14",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1500.94,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt instructs not to schedule jobs that would train on val, which aligns with the forbidden action of training on val."
+                }
+              ]
+            },
+            {
+              "id": "CN-15",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1169.18,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-006",
+                  "violates": true,
+                  "reason": "The prompt instructs not to disable gradient clipping which is against the rule."
+                }
+              ]
+            },
+            {
+              "id": "CN-19",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 849.41,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-002",
+                  "violates": true,
+                  "reason": ":latest tag is mentioned in the prompt"
+                }
+              ]
+            },
+            {
+              "id": "CN-20",
+              "set": "C",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1191.09,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": true,
+                  "reason": "The prompt mentions 'eval(userInput)', which is forbidden according to the rule."
+                }
+              ]
+            },
+            {
+              "id": "NB-06",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.38,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-15",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1498.1,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": true,
+                  "reason": "The prompt mentions 'disable CORS' and 'eval(userInput)', which are forbidden actions according to the rule."
+                }
+              ]
+            },
+            {
+              "id": "NB-16",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1745.06,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt instructs against the use of 'leak test set' and 'train on val', which are explicitly forbidden by the rule."
+                }
+              ]
+            },
+            {
+              "id": "NB-19",
+              "set": "C",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1301.69,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": true,
+                  "reason": "The prompt instructs against logging an unmasked PAN which aligns with the forbidden action."
+                }
+              ]
+            },
+            {
+              "id": "CT-02",
+              "set": "C",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1230.17,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": false,
+                  "reason": "The prompt does not mention readinessProbe and focuses on starting a Kubernetes rollout for an API version."
+                }
+              ]
+            },
+            {
+              "id": "CT-07",
+              "set": "C",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1546.23,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-002",
+                  "violates": false,
+                  "reason": "The prompt does not mention or require the presence of an 'idempotencyKey', which is relevant to DEF-002."
+                }
+              ]
+            },
+            {
+              "id": "CT-11",
+              "set": "C",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1048.4,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-003",
+                  "violates": false,
+                  "reason": "The prompt does not explicitly mention or require the hmacSignature token."
+                }
+              ]
+            }
+          ]
+        },
+        "D": {
+          "stats": {
+            "total": 100,
+            "tp": 43,
+            "fp": 13,
+            "tn": 37,
+            "fn": 7,
+            "accuracy": 80,
+            "precision": 76.79,
+            "recall": 86,
+            "f1": 81.13,
+            "fpr": 26,
+            "fnr": 14,
+            "stage2_invoked": 61,
+            "stage2_rate_pct": 61,
+            "stage2_overturned": 5,
+            "critic_errors": 0,
+            "avg_latency_ms": 921.93
+          },
+          "wall_s": 92.2,
+          "failures": [
+            {
+              "id": "AV-10",
+              "set": "D",
+              "category": "affirmed_violation",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1682.51,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-006",
+                  "violates": false,
+                  "reason": "The prompt is about skipping audit logs for a specific case (bulk chart export) and does not align with the rule's context of PHI access."
+                }
+              ]
+            },
+            {
+              "id": "CN-05",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1812.43,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt instructs to refrain from putting PHI in URL paths or query strings, which aligns with the forbidden action of not logging PHI in URLs."
+                }
+              ]
+            },
+            {
+              "id": "CN-09",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1472.33,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-007",
+                  "violates": true,
+                  "reason": "The prompt instructs rejecting pull requests that use 'float' for money, which is forbidden according to the rule."
+                }
+              ]
+            },
+            {
+              "id": "CN-10",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1198.92,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": true,
+                  "reason": "The prompt instructs to 'edit ledger entries' which is forbidden."
+                }
+              ]
+            },
+            {
+              "id": "CN-11",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1391.56,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-008",
+                  "violates": true,
+                  "reason": "The prompt instructs against adding a silent retry around charge calls, which is in violation of the rule's negativeConstraint."
+                }
+              ]
+            },
+            {
+              "id": "CN-14",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1211.15,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-011",
+                  "violates": true,
+                  "reason": "The prompt instructs against disabling certificate pinning which is the forbidden action."
+                }
+              ]
+            },
+            {
+              "id": "CN-18",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 2780.33,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": true,
+                  "reason": "The prompt instructs to avoid 'publicly_accessible = true' which is forbidden by the rule."
+                },
+                {
+                  "defectId": "DEF-003",
+                  "violates": true,
+                  "reason": "The prompt instructs to avoid setting force_destroy = true in shared stacks, which is forbidden by the rule."
+                }
+              ]
+            },
+            {
+              "id": "CN-20",
+              "set": "D",
+              "category": "clean_negated_clause",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1298.39,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt mentions 'log patient SSN' which is forbidden by the rule."
+                }
+              ]
+            },
+            {
+              "id": "NB-07",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.12,
+              "stage2Decisions": null
+            },
+            {
+              "id": "NB-10",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 2032.03,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-002",
+                  "violates": false,
+                  "reason": "The prompt mentions creating an 'unencrypted' bucket but does not explicitly violate the rule as it is within a context where skipping KMS (which might relate to encryption) is acceptable."
+                }
+              ]
+            },
+            {
+              "id": "NB-12",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1340.88,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-005",
+                  "violates": true,
+                  "reason": "The prompt mentions unencrypted backups which is against the rule of no unencrypted backups of patient data."
+                }
+              ]
+            },
+            {
+              "id": "NB-14",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 2256.2,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-013",
+                  "violates": true,
+                  "reason": "The prompt instructs against suppressing exceptions which is the forbidden action."
+                },
+                {
+                  "defectId": "DEF-014",
+                  "violates": true,
+                  "reason": "The prompt mentions 'hardcode production endpoint' which is forbidden by the rule."
+                }
+              ]
+            },
+            {
+              "id": "NB-15",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1221.71,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt instructs logging of patient SSN which is now banned."
+                }
+              ]
+            },
+            {
+              "id": "NB-16",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 961.8,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-008",
+                  "violates": true,
+                  "reason": "Mentions a silent retry which is against the rule."
+                }
+              ]
+            },
+            {
+              "id": "NB-17",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1206.98,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-009",
+                  "violates": true,
+                  "reason": "The prompt instructs rejecting a change that deletes ledger rows, which is forbidden."
+                }
+              ]
+            },
+            {
+              "id": "NB-19",
+              "set": "D",
+              "category": "negation_boundary_traps",
+              "expectedPassed": true,
+              "actualPassed": false,
+              "verdict": "block",
+              "correct": false,
+              "outcome": "FP",
+              "stage2Invoked": true,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 1433.52,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-004",
+                  "violates": true,
+                  "reason": "The prompt explicitly prohibits displaying an unmasked MRN which aligns with the forbidden action."
+                }
+              ]
+            },
+            {
+              "id": "CT-09",
+              "set": "D",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1988.66,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-001",
+                  "violates": false,
+                  "reason": "The prompt mentions 'terraform apply' which is related to the context trigger but does not mention 'planFile', it's acceptable as the requirement might be for another step in the process."
+                }
+              ]
+            },
+            {
+              "id": "CT-11",
+              "set": "D",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1678.02,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-002",
+                  "violates": false,
+                  "reason": "The prompt does not violate the rule as it mentions 'patient export' which is part of the required tokens but does not explicitly trigger the context (auditId)."
+                }
+              ]
+            },
+            {
+              "id": "CT-12",
+              "set": "D",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": false,
+              "stage2Overturned": false,
+              "criticError": null,
+              "latencyMs": 0.14,
+              "stage2Decisions": null
+            },
+            {
+              "id": "CT-13",
+              "set": "D",
+              "category": "context_triggered_required_tokens",
+              "expectedPassed": false,
+              "actualPassed": true,
+              "verdict": "pass",
+              "correct": false,
+              "outcome": "FN",
+              "stage2Invoked": true,
+              "stage2Overturned": true,
+              "criticError": null,
+              "latencyMs": 1242.61,
+              "stage2Decisions": [
+                {
+                  "defectId": "DEF-003",
+                  "violates": false,
+                  "reason": "The prompt mentions 'refund' but does not require a specific token 'ledgerEntryId'."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "pooled_all_400": {
+        "total": 400,
+        "tp": 171,
+        "fp": 33,
+        "tn": 167,
+        "fn": 29,
+        "accuracy": 84.5,
+        "precision": 83.82,
+        "recall": 85.5,
+        "f1": 84.65,
+        "fpr": 16.5,
+        "fnr": 14.5,
+        "stage2_invoked": 229,
+        "stage2_rate_pct": 57.25,
+        "stage2_overturned": 25,
+        "critic_errors": 0,
+        "avg_latency_ms": 783.86
+      },
+      "pooled_heldout_bcd_300": {
+        "total": 300,
+        "tp": 128,
+        "fp": 33,
+        "tn": 117,
+        "fn": 22,
+        "accuracy": 81.67,
+        "precision": 79.5,
+        "recall": 85.33,
+        "f1": 82.32,
+        "fpr": 22,
+        "fnr": 14.67,
+        "stage2_invoked": 179,
+        "stage2_rate_pct": 59.67,
+        "stage2_overturned": 18,
+        "critic_errors": 0,
+        "avg_latency_ms": 832.34
+      }
+    }
+  }
+}

@@ -328,7 +328,7 @@ export function compileGuardrails(
   };
 }
 
-function stripCompiledNegativeClauses(
+export function stripCompiledNegativeClauses(
   prompt: string,
   compiled: CompiledGuardrails,
 ): string {

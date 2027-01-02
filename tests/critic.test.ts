@@ -331,15 +331,13 @@ describe("Stage-2 semantic guard cascade (critic.ts)", () => {
       scopes: ["audio"],
     }).registry;
 
-    const server = await startMockServer((req) => {
-      const userMsg = ((req.body.messages as Array<{ content: string }>)[1]?.content) ?? "";
-      const isForbidden = userMsg.includes("violationType: forbidden");
+    const server = await startMockServer(() => {
       return {
         body: {
           message: {
             content: JSON.stringify({
-              violates: !isForbidden,
-              reason: isForbidden ? "Actually discouraged" : "Still missing mono",
+              stance: "PROHIBITS_OR_REJECTS",
+              reason: "Actually discouraged",
             }),
           },
         },
@@ -354,7 +352,8 @@ describe("Stage-2 semantic guard cascade (critic.ts)", () => {
       mode: "triggered",
       critic: { url: `${server.url}/api/chat`, model: "qwen2.5:3b" },
     });
-    expect(server.requests).toHaveLength(2);
+    // Only the forbidden-pattern hit (DEF-001) invokes Stage 2; missing_required (DEF-002) stays deterministic.
+    expect(server.requests).toHaveLength(1);
     expect(res.passed).toBe(false);
     expect(res.verdict).toBe("block");
     expect(res.stage2Overturned).toBe(false);

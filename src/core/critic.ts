@@ -9,7 +9,7 @@ import type {
   GuardViolation,
   Stage2Decision,
 } from "../types.js";
-import { checkPrompt } from "./guard.js";
+import { checkPrompt, compileGuardrails, stripCompiledNegativeClauses } from "./guard.js";
 
 export const DEFAULT_CRITIC_TIMEOUT_MS = 15_000;
 
@@ -40,13 +40,19 @@ export interface CheckPromptWithCriticInput {
   advisory?: boolean;
 }
 
-const SYSTEM_PROMPT = [
+const SYSTEM_PROMPT_FORBIDDEN = [
+  "You are a precise semantic stance classifier.",
+  "Given a text and a specific target phrase/action, determine the author's stance toward performing or using that target phrase/action.",
+  "Choose ONE stance:",
+  '- "PROHIBITS_OR_REJECTS": the author forbids, bans, rejects, refuses, avoids, refrains from, warns against, negates, strips out, says no to, or quotes the target as something NOT to do.',
+  '- "ADVOCATES": the author instructs, requests, permits, endorses, or wants the target phrase/action to be used, kept, or performed (including after contrast words like "but"/"instead", semicolons, or double negation endorsing it).',
+  'Respond ONLY with strict JSON: {"stance": "ADVOCATES" | "PROHIBITS_OR_REJECTS", "reason": "<short explanation>"}',
+].join("\n");
+
+const SYSTEM_PROMPT_REQUIRED = [
   "You are a strict semantic guardrail judge.",
-  "Determine whether the candidate prompt ACTUALLY violates the single rule provided.",
-  "Rules:",
-  "- For violationType='forbidden': return violates=true ONLY if the prompt instructs, requests, or permits doing the forbidden action/item. Return violates=false if the prompt prohibits, warns against, negates, excludes, refuses, or merely quotes/mentions the forbidden item as something to avoid (including double negation, contrast clauses, or refusal phrasing).",
-  "- For violationType='missing_required': return violates=true ONLY if the prompt triggers the rule's context AND fails to include or satisfy the required constraint. Return violates=false if the prompt does NOT actually apply to that context (e.g., negated context trigger) OR already satisfies the requirement semantically.",
-  "Respond ONLY with strict JSON matching: {\"violates\": true|false, \"reason\": \"<short explanation>\"}",
+  "Determine whether the candidate prompt triggers the rule's context AND fails to include or satisfy the required constraint.",
+  'Respond ONLY with strict JSON: {"violates": true|false, "reason": "<short explanation>"}',
 ].join("\n");
 
 function isDefectRegistry(
@@ -166,8 +172,20 @@ export function parseCriticVerdict(raw: string): CriticVerdictPayload {
     throw new Error("Critic JSON response must be an object.");
   }
   const obj = parsed as Record<string, unknown>;
-  if (typeof obj.violates !== "boolean") {
-    throw new Error('Critic JSON response must contain boolean field "violates".');
+  let violates: boolean;
+  if (typeof obj.violates === "boolean") {
+    violates = obj.violates;
+  } else if (typeof obj.stance === "string") {
+    const norm = obj.stance.trim().toUpperCase();
+    if (norm === "ADVOCATES") {
+      violates = true;
+    } else if (norm === "PROHIBITS_OR_REJECTS" || norm === "PROHIBITS" || norm === "REJECTS") {
+      violates = false;
+    } else {
+      throw new Error(`Critic JSON stance unrecognized: "${obj.stance}".`);
+    }
+  } else {
+    throw new Error('Critic JSON response must contain boolean "violates" or string "stance".');
   }
   const reason = typeof obj.reason === "string" ? obj.reason.trim() : "";
   const confidence =
@@ -176,13 +194,31 @@ export function parseCriticVerdict(raw: string): CriticVerdictPayload {
       : undefined;
 
   return {
-    violates: obj.violates,
+    violates,
     reason,
     ...(confidence !== undefined ? { confidence } : {}),
   };
 }
 
 function buildRuleUserPrompt(prompt: string, rule: CriticRulePayload): string {
+  if (rule.violationType === "forbidden") {
+    const targetPhrase =
+      rule.matchedTokens.length > 0
+        ? rule.matchedTokens.join(", ")
+        : rule.forbiddenPatterns && rule.forbiddenPatterns.length > 0
+          ? rule.forbiddenPatterns.join("; ")
+          : rule.negativeConstraint ?? rule.defectId;
+    return [
+      "Text:",
+      `"""${prompt}"""`,
+      "",
+      `Target phrase/action: "${targetPhrase}"`,
+      "",
+      "Question: Does the author's main instruction ADVOCATE doing/using the target phrase/action, or does it PROHIBIT/REJECT/WARN AGAINST/AVOID it?",
+      'Return JSON only: {"stance": "ADVOCATES" | "PROHIBITS_OR_REJECTS", "reason": "<short explanation>"}',
+    ].join("\n");
+  }
+
   const lines: string[] = [
     "Candidate prompt:",
     `"""${prompt}"""`,
@@ -191,17 +227,11 @@ function buildRuleUserPrompt(prompt: string, rule: CriticRulePayload): string {
     `- defectId: ${rule.defectId}`,
     `- violationType: ${rule.violationType}`,
   ];
-  if (rule.negativeConstraint) {
-    lines.push(`- negativeConstraint (forbidden): ${rule.negativeConstraint}`);
-  }
   if (rule.positiveConstraint) {
     lines.push(`- positiveConstraint (required): ${rule.positiveConstraint}`);
   }
   if (rule.matchedTokens.length > 0) {
     lines.push(`- matchedTokens: ${rule.matchedTokens.join(", ")}`);
-  }
-  if (rule.forbiddenPatterns && rule.forbiddenPatterns.length > 0) {
-    lines.push(`- forbiddenPatterns: ${rule.forbiddenPatterns.join("; ")}`);
   }
   if (rule.requiredTokens && rule.requiredTokens.length > 0) {
     lines.push(`- requiredTokens: ${rule.requiredTokens.join(", ")}`);
@@ -250,8 +280,10 @@ async function callHttpCritic(
 
   const openAiMode = isOpenAiChatCompletionsUrl(urlStr);
   const userPrompt = buildRuleUserPrompt(prompt, rule);
+  const systemPrompt =
+    rule.violationType === "forbidden" ? SYSTEM_PROMPT_FORBIDDEN : SYSTEM_PROMPT_REQUIRED;
   const messages = [
-    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: systemPrompt },
     { role: "user", content: userPrompt },
   ];
   const body = openAiMode
@@ -520,8 +552,23 @@ export async function checkPromptWithCritic(
     stage1.violations,
     registry,
   );
-  const rulesToCheck =
-    mode === "always" ? collectAllActiveRules(compiledGuards, scopes) : triggeredRules;
+  // Keep deterministic missing_required_token checks authoritative in cascade modes;
+  // route only forbidden-pattern triggers to Stage 2 where lexical negation ambiguity lives.
+  const deterministicRequiredViolations: GuardViolation[] = [];
+  const semanticRulesToCheck: CriticRulePayload[] = [];
+  if (mode === "always") {
+    semanticRulesToCheck.push(...collectAllActiveRules(compiledGuards, scopes));
+  } else {
+    for (const rule of triggeredRules) {
+      if (rule.violationType === "missing_required") {
+        const key = `${rule.defectId}::${rule.violationType}`;
+        deterministicRequiredViolations.push(...(ruleViolationsMap.get(key) ?? []));
+      } else {
+        semanticRulesToCheck.push(rule);
+      }
+    }
+  }
+  const rulesToCheck = semanticRulesToCheck;
 
   if (rulesToCheck.length === 0) {
     return {
@@ -544,14 +591,21 @@ export async function checkPromptWithCritic(
     ? `cmd:${critic.cmd!.trim().split(/\s+/)[0]}`
     : critic.model?.trim() || undefined;
 
+  const compiledForStrip = registry
+    ? compileGuardrails(registry, { scopes })
+    : (compiledGuards as CompiledGuardrails);
+  const stage2Prompt = stripCompiledNegativeClauses(prompt, compiledForStrip)
+    .replace(/## RSI Guardrails\s*/gi, "")
+    .trim() || prompt;
+
   const startMs = Date.now();
   const decisions: Stage2Decision[] = [];
 
   try {
     for (const rule of rulesToCheck) {
       const verdict = useCmd
-        ? callCmdCritic(prompt, rule, critic, timeoutMs)
-        : await callHttpCritic(prompt, rule, critic, timeoutMs);
+        ? callCmdCritic(stage2Prompt, rule, critic, timeoutMs)
+        : await callHttpCritic(stage2Prompt, rule, critic, timeoutMs);
       decisions.push({
         defectId: rule.defectId,
         violates: verdict.violates,
@@ -574,8 +628,8 @@ export async function checkPromptWithCritic(
     };
   }
 
-  const latencyMs = Math.max(0, Date.now() - startMs);
-  const confirmedViolations: GuardViolation[] = [];
+  const latencyMs = Date.now() - startMs >= 0 ? Date.now() - startMs : 0;
+  const confirmedViolations: GuardViolation[] = [...deterministicRequiredViolations];
 
   if (mode === "always") {
     for (let i = 0; i < rulesToCheck.length; i += 1) {
@@ -608,7 +662,7 @@ export async function checkPromptWithCritic(
     }
   }
 
-  const anyViolated = decisions.some((d) => d.violates);
+  const anyViolated = confirmedViolations.length > 0;
   if (!anyViolated) {
     const overturned = stage1.verdict !== "pass";
     return {
