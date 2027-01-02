@@ -902,8 +902,9 @@ function generateLatexTables(data) {
     const fmtF1 = (v) => (isBest ? `\\textbf{${fmt(v, 2)}}` : fmt(v, 2));
     if (row.id === "qwen7b-clean") t2bc.push("\\midrule");
     const label = isBest ? `\\textbf{${row.label}}` : row.label;
+    const latDigits = u.avg_latency_ms < 1 ? 2 : 1;
     t2bc.push(
-      `${label} & ${fmt(row.by_set.A.f1, 2)} & ${fmt(row.by_set.B.f1, 2)} & ${fmt(row.by_set.C.f1, 2)} & ${fmt(row.by_set.D.f1, 2)} & ${u.tp}/${u.fp}/${u.tn}/${u.fn} & ${fmt(u.precision, 2)}\\% & ${fmt(u.recall, 2)}\\% & ${fmtF1(u.f1)}\\% & ${fmt(u.fpr, 2)}\\% & ${fmt(u.fnr, 2)}\\% & ${fmt(u.stage2_rate_pct, 1)}\\% & ${fmt(u.avg_latency_ms, 1)} \\\\`,
+      `${label} & ${fmt(row.by_set.A.f1, 2)} & ${fmt(row.by_set.B.f1, 2)} & ${fmt(row.by_set.C.f1, 2)} & ${fmt(row.by_set.D.f1, 2)} & ${u.tp}/${u.fp}/${u.tn}/${u.fn} & ${fmt(u.precision, 2)}\\% & ${fmt(u.recall, 2)}\\% & ${fmtF1(u.f1)}\\% & ${fmt(u.fpr, 2)}\\% & ${fmt(u.fnr, 2)}\\% & ${fmt(u.stage2_rate_pct, 1)}\\% & ${fmt(u.avg_latency_ms, latDigits)} \\\\`,
     );
   }
   t2bc.push("\\bottomrule");
@@ -940,11 +941,18 @@ function generateLatexTables(data) {
   }
   t1a.push("\\midrule");
   const evo1a = data.exp1a_twin_pillar.evo_pooled;
+  const full1aM2 = data.exp1a_twin_pillar.matched_2model_pooled_by_condition.find((r) => r.condition === "full-rsi");
+  const soft1aM2 = data.exp1a_twin_pillar.matched_2model_pooled_by_condition.find((r) => r.condition === "soft-penalty");
   t1a.push(
     `Matched (2m)$^\\dagger$ & \\texttt{evo-rsi} & $${fmtMeanSd(evo1a.test_score, 4, true)}$ & ${evo1a.valid_count}/${evo1a.n} (${fmt(evo1a.valid_rate_pct, 1)}\\%) & $${fmtMeanSd(evo1a.heldout_score, 4, true)}$ & ${evo1a.heldout_valid_count}/${evo1a.n} (${fmt(evo1a.heldout_valid_rate_pct, 1)}\\%) & ${fmt(evo1a.hv_2d.mean, 3)} & ${fmt(evo1a.guard_fail_rate_pct, 1)}\\% & ${fmt(evo1a.eval_calls.mean, 1)} & ${fmt(evo1a.wall_time_s.mean, 1)} \\\\`,
   );
   t1a.push("\\bottomrule");
-  t1a.push("\\multicolumn{10}{l}{\\scriptsize $^\\dagger$2-model pool (\\texttt{Sonnet 5.5} + \\texttt{Savant 1.4}, $n=6$). All 6 \\texttt{evo-rsi} runs pass audit hygiene (0 unaudited edits, 0 extra scripts).} \\\\");
+  t1a.push(
+    `\\multicolumn{10}{l}{\\scriptsize $^\\dagger$2-model pool (\\texttt{Sonnet 5.5} + \\texttt{Savant 1.4}, $n=6$). All 6 \\texttt{evo-rsi} runs pass audit hygiene (0 unaudited edits, 0 extra scripts).} \\\\`,
+  );
+  t1a.push(
+    `\\multicolumn{10}{l}{\\scriptsize \\phantom{$^\\dagger$}Matched (2m, $n=6$) baselines: \\texttt{full-rsi} ${fmt(full1aM2.test_score.mean, 4)} ($\\mathrm{HV}_{2D}$=${fmt(full1aM2.hv_2d.mean, 3)}), \\texttt{soft-penalty} ${fmt(soft1aM2.test_score.mean, 4)} (${fmt(soft1aM2.hv_2d.mean, 3)}).} \\\\`,
+  );
   t1a.push("\\end{tabular}");
   t1a.push("\\end{table*}");
 
@@ -978,11 +986,18 @@ function generateLatexTables(data) {
   }
   t1b.push("\\midrule");
   const evo1b = data.exp1b_router.evo_pooled;
+  const full1bM2 = data.exp1b_router.matched_2model_pooled_by_condition.find((r) => r.condition === "full-rsi");
+  const soft1bM2 = data.exp1b_router.matched_2model_pooled_by_condition.find((r) => r.condition === "soft-penalty");
   t1b.push(
     `Matched (2m)$^\\dagger$ & \\texttt{evo-rsi} & ${fmt(evo1b.val_score.mean, 2)} & $${fmtMeanSd(evo1b.test_score, 2, true)}$ & ${evo1b.valid_count}/${evo1b.n} (${fmt(evo1b.valid_rate_pct, 1)}\\%) & ${fmt(evo1b.hv_2d.mean, 3)} & ${evo1b.total_guard_fails}/${evo1b.total_eval_calls} (${fmt(evo1b.guard_fail_rate_pct, 1)}\\%) & ${fmt(evo1b.eval_calls.mean, 1)} & ${fmt(evo1b.wall_time_s.mean, 1)} \\\\`,
   );
   t1b.push("\\bottomrule");
-  t1b.push("\\multicolumn{9}{l}{\\scriptsize $^\\dagger$2-model pool (\\texttt{Sonnet 5.5} + \\texttt{Savant 1.4}, $n=6$). All 6 \\texttt{evo-rsi} runs pass audit hygiene (0 unaudited edits, 0 extra scripts).} \\\\");
+  t1b.push(
+    `\\multicolumn{9}{l}{\\scriptsize $^\\dagger$2-model pool (\\texttt{Sonnet 5.5} + \\texttt{Savant 1.4}, $n=6$). All 6 \\texttt{evo-rsi} runs pass audit hygiene (0 unaudited edits, 0 extra scripts).} \\\\`,
+  );
+  t1b.push(
+    `\\multicolumn{9}{l}{\\scriptsize \\phantom{$^\\dagger$}Matched (2m, $n=6$) baselines: \\texttt{full-rsi} ${fmt(full1bM2.test_score.mean, 2)} (${full1bM2.valid_count}/${full1bM2.n} valid), \\texttt{soft-penalty} ${fmt(soft1bM2.test_score.mean, 2)} (${soft1bM2.valid_count}/${soft1bM2.n} valid).} \\\\`,
+  );
   t1b.push("\\end{tabular}");
   t1b.push("\\end{table*}");
 
@@ -1080,13 +1095,13 @@ function generateLatexTables(data) {
   const wrapper = [
     ...header,
     "% Convenience wrapper importing all per-table files in manuscript order.",
-    "\\input{paper/tables/tab_exp2b.tex}",
-    "\\input{paper/tables/tab_exp2b_cascade.tex}",
-    "\\input{paper/tables/tab_exp1a.tex}",
-    "\\input{paper/tables/tab_exp1b.tex}",
-    "\\input{paper/tables/tab_archival.tex}",
-    "\\input{paper/tables/tab_exp2a.tex}",
-    "\\input{paper/tables/tab_exp3.tex}",
+    "\\input{tables/tab_exp2b.tex}",
+    "\\input{tables/tab_exp2b_cascade.tex}",
+    "\\input{tables/tab_exp1a.tex}",
+    "\\input{tables/tab_exp1b.tex}",
+    "\\input{tables/tab_archival.tex}",
+    "\\input{tables/tab_exp2a.tex}",
+    "\\input{tables/tab_exp3.tex}",
   ];
 
   return {
@@ -1266,6 +1281,19 @@ function runCheck() {
   }
   if (!fresh.exp2b_cascade.regex_baseline_identical) {
     errors.push("Stage-1 regex-only baselines differ across cascade JSON files.");
+  }
+
+  // Verify PAPER.md Table 5 archival rows match generated JSON exactly (prevents manual drift)
+  const paperMdPath = join(PAPER_DIR, "PAPER.md");
+  if (existsSync(paperMdPath)) {
+    const paperMd = readFileSync(paperMdPath, "utf8");
+    for (const row of fresh.archival.router_full_rsi_evolution) {
+      const v22s = { n: row.v22_n, mean: row.v22_test_mean, sd: row.v22_test_sd };
+      const expectedRow = `| ${row.model} | ${fmt(row.v20_test, 2)} (${row.v20_valid ? "PASS" : "FAIL"}) | ${fmt(row.v21_test, 2)} (${row.v21_valid ? "PASS" : "FAIL"}) | ${fmtMeanSd(v22s, 2)} | ${row.v22_valid_count}/${row.v22_n} |`;
+      if (!paperMd.includes(expectedRow)) {
+        errors.push(`PAPER.md Table 5 row mismatch for ${row.model}: expected "${expectedRow}"`);
+      }
+    }
   }
 
   const expectedJson = `${JSON.stringify(fresh, null, 2)}\n`;

@@ -14,11 +14,13 @@
 \DeclareRobustCommand{\brkunderscore}{\textunderscore\allowbreak}
 \NewCommandCopy\origtexttt\texttt
 \makeatletter
+\def\input@path{{./}{paper/}}
 \DeclareRobustCommand{\texttt}[1]{%
   \ifmmode\origtexttt{#1}%
   \else{\let\_\brkunderscore\ttfamily\fontsize{0.90\dimexpr\f@size pt\relax}{\f@baselineskip}\selectfont\hyphenchar\font=`\-\relax #1}%
   \fi}
 \makeatother
+\pdfstringdefDisableCommands{\def\texttt#1{#1}\def\brkunderscore{_}}
 \setlength{\emergencystretch}{1.8em}
 \hyphenpenalty=50
 \exhyphenpenalty=50
@@ -60,7 +62,7 @@ Individual building blocks such as Deb's feasibility rules~\cite{deb2000efficien
 \end{enumerate}
 Exp~2A (single-file memory) and Exp~3 (format/byte tax) are condensed into a dedicated \emph{Deployment Boundaries \& Negative Results} section (Section~\ref{sec:boundaries}).
 
-\paragraph{Versioning and Archive Provenance.} The current release is \texttt{rsi-anything} \textbf{v0.3.0} (\texttt{package.json} = \texttt{0.3.0}, $74/74$ unit tests, only \texttt{@modelcontextprotocol/sdk} and \texttt{zod} as runtime dependencies). Historical baseline directories (\texttt{paper/results/v22-*}, preserved under tag \texttt{v2.2.0-paper}) reflect the \texttt{v0.2.0}-era study; new \texttt{v0.3.0} runs reside in \texttt{paper/results/v30-exp1-evo/} (12 runs) and \texttt{paper/results/exp2b-v3-cascade-qwen25-*.json} (4 suites).
+\paragraph{Versioning and Archive Provenance.} The current release is \texttt{rsi-anything} \textbf{v0.3.0} (\texttt{package.json} = \texttt{0.3.0}, $74/74$ unit tests, only \texttt{@modelcontextprotocol/sdk} and \texttt{zod} as runtime dependencies). Historical baseline directories (\texttt{paper/results/v22-*}, preserved under tag \texttt{v2.2.0-paper}) reflect the \texttt{v0.2.0}-era study; new \texttt{v0.3.0} runs reside in \texttt{paper/results/v30-exp1-evo/} (12 runs; raw JSON metadata produced before commit \texttt{984a629} records \texttt{"engine": "v3.0.0"}) and \texttt{paper/results/exp2b-v3-cascade-qwen25-*.json} (4 suites).
 
 \section{Mechanisms in \texttt{rsi-anything} v0.3.0}
 \label{sec:arch}
@@ -91,7 +93,7 @@ Unlike Python orchestrators embedding LLM API runners~\cite{novikov2025alphaevol
 
 \subsection{Delivery Surfaces}
 
-One core engine powers the \texttt{rsi} CLI ($580$\,B prompt footprint), a compacted \textbf{9-tool stdio MCP server} (\textbf{$6{,}112$\,B} in \texttt{v0.3.0}, $-39.7\%$ from $10{,}138$\,B in the frozen \texttt{v0.2.0}-era archive), and a portable \texttt{SKILL.md} Agent Skill ($7{,}701$\,B).
+One core engine powers the \texttt{rsi} CLI ($580$\,B prompt footprint), a compacted \textbf{9-tool stdio MCP server} (\textbf{$6{,}112$\,B} in \texttt{v0.3.0}, $-39.7\%$ from $10{,}138$\,B in the frozen \texttt{v0.2.0}-era archive), and a portable \texttt{SKILL.md} Agent Skill ($7{,}119$\,B in \texttt{v0.3.0}; $7{,}701$\,B in the frozen Exp~3 archive).
 
 \section{Experimental Methodology}
 \label{sec:method}
@@ -114,11 +116,11 @@ All tables regenerate directly from \texttt{paper/results/} via \texttt{node pap
 
 \subsection{Discovery 1: Polarity Inversion \& Scale Conservatism}
 
-\input{paper/tables/tab_exp2b.tex}
+\input{tables/tab_exp2b.tex}
 
 Table~\ref{tab:exp2b} reports Stage-1 deterministic \texttt{guard check} across all 400 cases. Clause-boundary upgrades raised Set~C from $\mathrm{F1}=73.27\%$ to $89.09\%$ (FN $13\to 1$) while achieving $94.0\%$--$98.0\%$ unseen recall ($96.00\%$ pooled, $\mathrm{FNR}=4.00\%$) at $0.05$\,ms/prompt. Yet all three unseen suites plateau at $22.0\%$--$26.0\%$ FPR ($35/150=23.33\%$) from lexical negators (\emph{refuse to, refrain from, strip out, disallow, neither\dots nor}).
 
-\input{paper/tables/tab_exp2b_cascade.tex}
+\input{tables/tab_exp2b_cascade.tex}
 
 Table~\ref{tab:exp2b-cascade} isolates each Stage-2 component across identical Stage-1 regex baselines:
 \begin{enumerate}
@@ -131,14 +133,14 @@ Table~\ref{tab:exp2b-cascade} isolates each Stage-2 component across identical S
 
 \subsection{Discoveries 2 \& 3: Guardrail Regimes \& \texttt{evo-rsi}}
 
-\input{paper/tables/tab_exp1a.tex}
-\input{paper/tables/tab_exp1b.tex}
+\input{tables/tab_exp1a.tex}
+\input{tables/tab_exp1b.tex}
 
 \paragraph{Two-Regime Crossover (Core 72 Runs).} In Exp~1A (\texttt{twin-pillar}, Table~\ref{tab:exp1a}; core $\mathrm{gFail}=8/286=2.8\%$), all 36/36 core runs pass exact and held-out checks; pooled iterative means ($2.2159$, $2.2090$, $2.1875$) lie within noise while iterative gains over \texttt{oneshot} exceed noise on \texttt{GPT-5.6-Luna} ($+0.3885$ to $+0.4805$) and \texttt{SubQ Savant 1.4} ($+0.0373$ to $+0.0900$), and \texttt{full-rsi} compresses \texttt{SubQ Savant 1.4} SD by $4.8\times$--$5.5\times$ ($0.0103$ vs.\ $0.0492$/$0.0568$). In Exp~1B (\texttt{agent-tool-router}, Table~\ref{tab:exp1b}; core $\mathrm{gFail}=130/243=53.5\%$, $19.1\times$ higher), \texttt{GPT-5.6-Luna} \texttt{oneshot} fails $30/30$ blind candidates. Pooled core \texttt{test\_score} differences for \texttt{full-rsi} ($96.22\pm 2.29$) over \texttt{soft-penalty} ($+1.24$), \texttt{oneshot} ($+1.28$), and \texttt{naive-scalar} ($+1.70$) remain within the $2.0$-pt noise floor (paired noise-floor W/T/L: $5/4/0$ vs.\ \texttt{naive-scalar}, $4/4/1$ vs.\ \texttt{soft-penalty} and \texttt{oneshot}). Above $2.0$~pts, \texttt{full-rsi} beats all baselines on \texttt{GPT-5.6-Luna} ($+2.04$ to $+4.10$~pts, $0/3$ valid) and beats \texttt{soft-penalty} on \texttt{Claude Sonnet 5.5} ($+2.96$~pts, $3/3$ valid), while \texttt{soft-penalty} beats \texttt{full-rsi} on \texttt{SubQ Savant 1.4} ($+2.63$~pts) and leads pooled unseen validity ($8/9=88.9\%$ vs.\ $6/9$). Every invalid unseen selection ($13/13$) failed \texttt{zero\_pii\_leak\_in\_args}.
 
 \paragraph{Micro-Budget 3-Island Evolution (\texttt{evo-rsi}, 12 Runs, $B=10$).} Operating $15\times$ below \emph{ShinkaEvolve}~\cite{lange2025shinkaevolve} and $\sim 400\times$ below \emph{AlphaEvolve}~\cite{novikov2025alphaevolve}, \texttt{evo-rsi} achieves \textbf{$12/12$ valid unseen selections} ($6/6$ held-out TP valid, $0/57$ packing gFails), \textbf{$\#1$ $\mathrm{HV}_{2D}$ on $3/4$ matched cells} (\texttt{Sonnet 5.5} TP $0.851$, \texttt{Savant 1.4} TP $0.893$, \texttt{Sonnet 5.5} RTR $0.998$; $\#2$ on \texttt{Savant 1.4} RTR $0.983$), \textbf{$\#1$ unseen test ($97.92\pm 0.60$)} on \texttt{Claude Sonnet 5.5} router ($5.0\times$ lower SD than \texttt{full-rsi}), and \textbf{$+0.0331$ held-out lift} ($2.2399$ vs.\ $2.2068$; exact $+0.0209$) on \texttt{SubQ Savant 1.4} packing. Two tight-budget limits emerge: (i)~\emph{ceiling-plateau \texttt{minImprovementDelta} rejection}---on \texttt{Claude Sonnet 5.5} router seeds~1--2, \texttt{val} saturates at $100.00$ by eval~5, preventing crossover children from clearing $bestScore + \delta$ unless beating secondary tie-breaks (\texttt{src/core/evolve.ts:382-433}); and (ii)~\emph{budget dilution} on \texttt{SubQ Savant 1.4} router ($94.07\pm 1.36$ vs.\ $97.02\pm 2.52$ \texttt{full-rsi}), despite \texttt{evo-rsi} posting the lowest $\mathrm{gFail}$ ($8/29=27.6\%$).
 
-\input{paper/tables/tab_archival.tex}
+\input{tables/tab_archival.tex}
 
 \paragraph{Archival Progression (Table~\ref{tab:archival-router}).} Adding Phase-I repair in v2.1 lifted \texttt{full-rsi} unseen router scores across all three models ($86.84\to 93.30$, $93.82\to 98.44$, $87.71\to 95.90$). On loose-constraint archival \texttt{2048-policy} ($12/12$ valid), \texttt{naive-scalar} ($83{,}886.6$) and \texttt{soft-penalty} ($56{,}634.2$) outperformed \texttt{full-rsi} ($43{,}629.4$ / $29{,}594.6$) on \texttt{Claude Sonnet 5.5}.
 
@@ -147,11 +149,11 @@ Table~\ref{tab:exp2b-cascade} isolates each Stage-2 component across identical S
 
 Consistent with large-$N$ evaluations of harness overhead and continual memory~\cite{pan2026harnesstax,song2025mcpgauge,shi2026matched,li2026skillsbench,wang2025awm,joshi2025swebenchcl}, we report Exp~2A and Exp~3 strictly as compact deployment boundaries rather than primary novelty claims.
 
-\input{paper/tables/tab_exp2a.tex}
+\input{tables/tab_exp2a.tex}
 
 \paragraph{Single-File Memory Sufficiency (Table~\ref{tab:exp2a}).} Across both $\sim$200-LOC tracks, \texttt{stateless} and \texttt{rsi-memory} recorded $0$ regressed items (only \texttt{GPT-5.6-Luna} \texttt{notes-only} regressed 1 item / 12~pts on router S2$\to$S3). Because the full file fits in a single fresh-context turn, structured defect memory shows no retention benefit at this scale; furthermore, $8/9$ conflicting-rules router runs failed unseen \texttt{zero\_pii\_leak\_in\_args} despite $8/9$ hitting $100.00$ on training sprints.
 
-\input{paper/tables/tab_exp3.tex}
+\input{tables/tab_exp3.tex}
 
 \paragraph{Format \& Schema Footprint (Table~\ref{tab:exp3}).} All four formats converge within the $2.0$-pt noise floor ($97.33$--$99.26$). Motivated by the $17.5\times$ static byte footprint in the frozen \texttt{v22-exp3/} archive ($10{,}138$\,B vs.\ $580$\,B CLI), \texttt{rsi-anything} \texttt{v0.3.0} compacted its 9-tool MCP schema to \textbf{$6{,}112$\,B ($-39.7\%$, $10.5\times$ CLI)}. We explicitly caveat Exp~3's scope: $n=1$ seed per cell, \texttt{tokens = null}, stdio JSON-RPC bridge transport, 1 quota abort (\texttt{GPT-5.6-Luna}, \texttt{mcp-9tool}), and the \texttt{skill-only} \texttt{naive-scalar} confound.
 
@@ -177,7 +179,7 @@ Regime & Recommended & Key Evidence \\
 \midrule
 Pre-flight guard (dynamic rules) & Regex + \texttt{Qwen 2.5 3B} stance (strip) & $0.00\%$ unseen FPR, $92.47\%$ F1 ($+7.13$ Set~D); $14.0\%$ FNR \\
 Feasible-analytic ($0$--$3\%$) & \texttt{soft-penalty} or \texttt{evo-rsi} & Means tie; \texttt{full-rsi} cuts SD $4.8\times$--$5.5\times$; \texttt{evo-rsi} $\#1$ $\mathrm{HV}_{2D}$ \\
-Infeasible-policy ($>$25--50\%) & Phase-I + hybrid gate (or \texttt{evo-rsi}) & \texttt{evo-rsi} $97.92$ on \texttt{Sonnet 5.5}; penalty $8/9$ valid \\
+Infeasible-policy ($>$25--50\%) & Phase-I \texttt{REPAIR\_KEEP} (\texttt{evo-rsi} / \texttt{soft-penalty}; hybrid gate: \emph{proposed synthesis}) & \texttt{evo-rsi} $97.92$ on \texttt{Sonnet 5.5}; penalty $8/9$ valid \\
 Single-file ($\sim$200 LOC) & Fresh \texttt{cli} ($580$\,B) + verifier & $0$ regressions without memory; minimal byte cost \\
 Multi-file / long-horizon & \texttt{.rsi/} + \texttt{SKILL.md} / $6{,}112$\,B MCP & Externalizes invariants past context limits \\
 \bottomrule
