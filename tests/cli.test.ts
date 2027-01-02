@@ -352,7 +352,7 @@ if (src.includes("init")) {
 
     const ver = runCli(["--version", "--json"]);
     expect(ver.status).toBe(0);
-    expect(JSON.parse(ver.stdout).version).toBe("2.2.0");
+    expect(JSON.parse(ver.stdout).version).toBe("2.3.0");
 
     fs.writeFileSync(policyPath, "export const v = 'good';\n", "utf8");
     const r2 = runCli(["run", "--dir", tmpDir, "--exec", `node "${evalScript}"`]);
@@ -367,5 +367,57 @@ if (src.includes("init")) {
     const checkoutBest = runCli(["checkout", "best", "--dir", tmpDir, "--json"]);
     expect(checkoutBest.status).toBe(0);
     expect(fs.readFileSync(policyPath, "utf8")).toBe("export const v = 'good';\n");
+  });
+
+  it("supports guard check --advisory exit semantics on ambiguous vs clear violations", () => {
+    const init = runCli(["init", "--dir", tmpDir, "--json"]);
+    expect(init.status).toBe(0);
+    const add = runCli([
+      "defect",
+      "add",
+      "--dir",
+      tmpDir,
+      "--title",
+      "Drop shadow ban",
+      "--forbid",
+      "drop\\s+shadow",
+      "--json",
+    ]);
+    expect(add.status).toBe(0);
+
+    const ambigStrict = runCli([
+      "guard",
+      "check",
+      "--dir",
+      tmpDir,
+      "--prompt",
+      'Example bad output: "drop shadow".',
+    ]);
+    expect(ambigStrict.status).toBe(1);
+    expect(ambigStrict.stdout).toContain("NEEDS_SEMANTIC_REVIEW");
+
+    const ambigAdv = runCli([
+      "guard",
+      "check",
+      "--dir",
+      tmpDir,
+      "--prompt",
+      'Example bad output: "drop shadow".',
+      "--advisory",
+    ]);
+    expect(ambigAdv.status).toBe(0);
+    expect(ambigAdv.stdout).toContain("NEEDS_SEMANTIC_REVIEW (advisory pass)");
+
+    const blockAdv = runCli([
+      "guard",
+      "check",
+      "--dir",
+      tmpDir,
+      "--prompt",
+      "Apply drop shadow to card.",
+      "--advisory",
+    ]);
+    expect(blockAdv.status).toBe(1);
+    expect(blockAdv.stdout).toContain("BLOCK");
   });
 });

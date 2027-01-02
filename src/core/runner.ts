@@ -19,7 +19,11 @@ import {
   reopenDefect,
   saveDefectRegistry,
 } from "./defects.js";
-import { evaluateDecision } from "./decision.js";
+import {
+  computeTotalViolationMagnitude,
+  evaluateDecision,
+} from "./decision.js";
+import { computeFrontier } from "./frontier.js";
 import { EvaluationReportSchema } from "./schemas.js";
 import {
   appendJsonl,
@@ -49,6 +53,7 @@ export interface RunIterationOptions {
   force?: boolean;
   timeoutMs?: number;
   parentIteration?: number;
+  fromIter?: number | "best" | "repair";
   minImprovementDelta?: number;
   tieBreak?: TieBreakRule | null;
   trackedFiles?: string[];
@@ -64,6 +69,7 @@ export interface RunIterationResult {
   repairProgress: boolean;
   nextGenPatchesPath: string | null;
   snapshotSaved: boolean;
+  paretoSnapshotSaved: boolean;
   revertedFiles: string[];
   autoCapturedDefects: string[];
   reopenedDefects: string[];
@@ -207,17 +213,27 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
       `Invalid timeoutMs: ${timeoutMs}. Expected a positive number of milliseconds.`,
     );
   }
+  let effectiveParentIteration = options.parentIteration;
+  if (options.fromIter !== undefined) {
+    checkoutIteration({ dir: options.dir, iteration: options.fromIter });
+    if (
+      typeof options.fromIter === "number" &&
+      effectiveParentIteration === undefined
+    ) {
+      effectiveParentIteration = options.fromIter;
+    }
+  }
   let parentEntry: ExperimentEntry | undefined;
-  if (options.parentIteration !== undefined) {
-    if (!Number.isInteger(options.parentIteration) || options.parentIteration < 1) {
+  if (effectiveParentIteration !== undefined) {
+    if (!Number.isInteger(effectiveParentIteration) || effectiveParentIteration < 1) {
       throw new Error(
-        `Invalid parentIteration: ${String(options.parentIteration)}. Expected an integer >= 1.`,
+        `Invalid parentIteration: ${String(effectiveParentIteration)}. Expected an integer >= 1.`,
       );
     }
-    parentEntry = ledger.find((e) => e.iteration === options.parentIteration);
+    parentEntry = ledger.find((e) => e.iteration === effectiveParentIteration);
     if (!parentEntry) {
       throw new Error(
-        `Parent iteration ${options.parentIteration} not found in ledger.`,
+        `Parent iteration ${effectiveParentIteration} not found in ledger.`,
       );
     }
   }
@@ -384,20 +400,45 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
       : null;
   let repairProgress = false;
   let snapshotSaved = false;
+  let paretoSnapshotSaved = false;
   const revertedFiles: string[] = [];
   const autoCapturedDefects: string[] = [];
   const reopenedDefects: string[] = [];
+  const candidateViolationMagnitude =
+    outcome.violationMagnitude ??
+    computeTotalViolationMagnitude(outcome.failedGuardrails);
+  const MAGNITUDE_EPSILON = 1e-12;
 
   if (effectiveBest === null) {
-    // Phase-I feasibility restoration (Deb's feasibility rule): before any valid
-    // all-guardrails-passing solution exists, track least-infeasible progress in
-    // best_repair.json without ever promoting a failing candidate to best_config.json.
+    // Phase-I feasibility restoration (Deb's feasibility rule with continuous margin):
+    // before any all-guardrails-passing solution exists, track least-infeasible progress in
+    // best_repair.json by (1) fewer failedGuardrailCount, (2) smaller violationMagnitude,
+    // then (3) higher compositeScore, without ever promoting to best_config.json.
     if (outcome.failedGuardrails.length > 0) {
+      const prevCount = updatedRepair?.failedGuardrailCount ?? null;
+      const prevMagnitude =
+        updatedRepair !== null
+          ? (updatedRepair.violationMagnitude ?? updatedRepair.failedGuardrailCount)
+          : null;
+      const prevScore = updatedRepair?.compositeScore ?? null;
+      const reducedCount =
+        prevCount !== null && outcome.failedGuardrails.length < prevCount;
+      const sameCount =
+        prevCount !== null && outcome.failedGuardrails.length === prevCount;
+      const reducedMagnitude =
+        sameCount &&
+        prevMagnitude !== null &&
+        candidateViolationMagnitude < prevMagnitude - MAGNITUDE_EPSILON;
+      const sameMagnitude =
+        sameCount &&
+        prevMagnitude !== null &&
+        Math.abs(candidateViolationMagnitude - prevMagnitude) <= MAGNITUDE_EPSILON;
+      const improvedScoreAtTie =
+        sameMagnitude &&
+        prevScore !== null &&
+        report.compositeScore > prevScore + minImprovementDelta;
       const improvedRepair =
-        !updatedRepair ||
-        outcome.failedGuardrails.length < updatedRepair.failedGuardrailCount ||
-        (outcome.failedGuardrails.length === updatedRepair.failedGuardrailCount &&
-          report.compositeScore > updatedRepair.compositeScore + minImprovementDelta);
+        !updatedRepair || reducedCount || reducedMagnitude || improvedScoreAtTie;
 
       if (improvedRepair) {
         updatedRepair = {
@@ -405,6 +446,7 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
           iteration,
           compositeScore: report.compositeScore,
           failedGuardrailCount: outcome.failedGuardrails.length,
+          violationMagnitude: candidateViolationMagnitude,
           failedGuardrails: outcome.failedGuardrails.map((g) => g.name),
           params: candidateParams,
           metrics: report.metrics,
@@ -413,6 +455,19 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
         };
         atomicWriteJson(paths.bestRepairPath, updatedRepair);
         repairProgress = true;
+
+        if (!isBaseline) {
+          outcome.decision = "REPAIR_KEEP";
+          if (reducedCount && prevCount !== null && prevMagnitude !== null) {
+            outcome.reason = `Phase-I repair progress: failed guardrails ${prevCount} -> ${outcome.failedGuardrails.length} (violation magnitude ${prevMagnitude.toFixed(4)} -> ${candidateViolationMagnitude.toFixed(4)}); saved to best_repair.json.`;
+          } else if (reducedMagnitude && prevMagnitude !== null) {
+            outcome.reason = `Phase-I repair progress: violation magnitude ${prevMagnitude.toFixed(4)} -> ${candidateViolationMagnitude.toFixed(4)} at ${outcome.failedGuardrails.length} failed guardrail(s); saved to best_repair.json.`;
+          } else if (prevScore !== null) {
+            outcome.reason = `Phase-I repair progress: score ${prevScore.toFixed(4)} -> ${report.compositeScore.toFixed(4)} at ${outcome.failedGuardrails.length} failed guardrail(s) (violation magnitude ${candidateViolationMagnitude.toFixed(4)}); saved to best_repair.json.`;
+          } else {
+            outcome.reason = `Phase-I repair baseline: ${outcome.failedGuardrails.length} failed guardrail(s), violation magnitude ${candidateViolationMagnitude.toFixed(4)}; saved to best_repair.json.`;
+          }
+        }
 
         for (const tracked of trackedEntries) {
           if (fs.existsSync(tracked.abs) && fs.statSync(tracked.abs).isFile()) {
@@ -486,15 +541,60 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
         snapshotSaved = true;
       }
     }
-  } else if (
-    (outcome.decision === "REVERT" || outcome.decision === "OUTER_ESCALATE") &&
-    options.noAutoRevert !== true
-  ) {
-    for (const tracked of trackedEntries) {
-      const bestSnapshot = getSnapshotPath(paths, "best", tracked.rel);
-      if (fs.existsSync(bestSnapshot) && fs.statSync(bestSnapshot).isFile()) {
-        copyFileAtomic(bestSnapshot, tracked.abs);
-        revertedFiles.push(tracked.rel);
+  } else {
+    // Preserve valid Pareto-nondominated elites (e.g. faster trade-off solutions) before reverting.
+    const tentativeEntry: ExperimentEntry = {
+      iteration,
+      parentIteration: parentEntry?.iteration,
+      timestamp,
+      label: options.label?.trim() || undefined,
+      decision: outcome.decision,
+      reason: outcome.reason,
+      compositeScore: report.compositeScore,
+      bestScoreBefore: existingBest?.compositeScore ?? null,
+      bestScoreAfter:
+        updatedBest?.compositeScore ??
+        updatedRepair?.compositeScore ??
+        report.compositeScore,
+      scoreDelta: outcome.scoreDelta,
+      paramPatch,
+      paramsSnapshot: candidateParams,
+      metrics: report.metrics,
+      guardrails: report.guardrails,
+      failedGuardrails: outcome.failedGuardrails.map((g) => g.name),
+      outerLoopPatches: outcome.outerLoopPatches,
+      sourceFingerprint,
+    };
+    if (outcome.failedGuardrails.length === 0 && trackedEntries.length > 0) {
+      const frontier = computeFrontier([...ledger, tentativeEntry], {
+        xMetric: tieBreak?.metric ?? config.tieBreakMetric ?? "runtime_ms",
+        xDirection: tieBreak?.direction ?? config.tieBreakDirection ?? "min",
+        yMetric: "compositeScore",
+        yDirection: "max",
+      });
+      if (frontier.paretoFront.some((p) => p.iteration === iteration)) {
+        for (const tracked of trackedEntries) {
+          if (fs.existsSync(tracked.abs) && fs.statSync(tracked.abs).isFile()) {
+            copyFileAtomic(
+              tracked.abs,
+              getSnapshotPath(paths, `iter_${iteration}`, tracked.rel),
+            );
+            paretoSnapshotSaved = true;
+            snapshotSaved = true;
+          }
+        }
+      }
+    }
+    if (
+      (outcome.decision === "REVERT" || outcome.decision === "OUTER_ESCALATE") &&
+      options.noAutoRevert !== true
+    ) {
+      for (const tracked of trackedEntries) {
+        const bestSnapshot = getSnapshotPath(paths, "best", tracked.rel);
+        if (fs.existsSync(bestSnapshot) && fs.statSync(bestSnapshot).isFile()) {
+          copyFileAtomic(bestSnapshot, tracked.abs);
+          revertedFiles.push(tracked.rel);
+        }
       }
     }
   }
@@ -502,10 +602,9 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
   if (autoDefect && outcome.failedGuardrails.length > 0) {
     let registry = loadDefectRegistry(paths);
     let registryChanged = false;
-    const loopType =
-      outcome.decision === "OUTER_ESCALATE"
-        ? "OUTER_LOOP_GENERATION"
-        : "INNER_LOOP_TUNABLE";
+    const hasOuterLoopBottleneck = report.bottlenecks.some(
+      (b) => b.loopType === "OUTER_LOOP_GENERATION",
+    );
     for (const g of outcome.failedGuardrails) {
       const gateKey = g.name.toLowerCase();
       const thresholdText =
@@ -531,6 +630,11 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
       const matchingBottleneck = report.bottlenecks.find(
         (b) => b.name.toLowerCase() === gateKey,
       );
+      const loopType = matchingBottleneck
+        ? matchingBottleneck.loopType
+        : outcome.decision === "OUTER_ESCALATE" || hasOuterLoopBottleneck
+          ? "OUTER_LOOP_GENERATION"
+          : "INNER_LOOP_TUNABLE";
       const negativeConstraint = `Avoid violating guardrail ${g.name}: ${
         detailText || thresholdText || "must pass"
       }`;
@@ -605,6 +709,7 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     repairProgress,
     nextGenPatchesPath,
     snapshotSaved,
+    paretoSnapshotSaved,
     revertedFiles,
     autoCapturedDefects,
     reopenedDefects,

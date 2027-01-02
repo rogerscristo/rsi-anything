@@ -980,4 +980,116 @@ console.log(JSON.stringify({ compositeScore: score, metrics: {}, guardrails: [],
 
     expect(() => verifyDefect(verifiedMid.registry, "DEF-404")).toThrow(/not found/i);
   });
+
+  it("uses continuous violationMagnitude in Phase-I repair and emits REPAIR_KEEP on strict margin cuts", () => {
+    const policyPath = path.join(tmpDir, "policy.mjs");
+    fs.writeFileSync(policyPath, "export const leaks = 14;\n", "utf8");
+
+    const { paths, config } = initWorkspace(tmpDir, {
+      template: "evals",
+      name: "phase-i-magnitude-test",
+      fingerprintPaths: ["policy.mjs"],
+      minImprovementDelta: 1,
+    });
+    config.trackedFiles = ["policy.mjs"];
+    atomicWriteJson(paths.configPath, config);
+
+    const evalScript = path.join(tmpDir, "eval-mag.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `import fs from "node:fs";
+const src = fs.readFileSync("policy.mjs", "utf8");
+const m = /leaks = (\\d+)/.exec(src);
+const leaks = Number(m ? m[1] : 14);
+const score = leaks === 20 ? 99 : 50 - leaks;
+console.log(JSON.stringify({
+  compositeScore: score,
+  metrics: { leaks },
+  guardrails: [{ name: "zero_leaks", passed: leaks === 0, value: leaks, threshold: 0 }],
+  bottlenecks: [{
+    name: "zero_leaks",
+    loopType: "OUTER_LOOP_GENERATION",
+    severity: "critical",
+    faultUnits: ["policy.mjs"],
+    diagnosis: "Destructive leak count above zero.",
+    prescription: "Eliminate leaks."
+  }]
+}));`,
+      "utf8",
+    );
+
+    // Iter 1: baseline 14 leaks -> best_repair initialized with violationMagnitude=14.
+    const r1 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"`, isBaseline: true, autoDefect: true });
+    expect(r1.outcome.decision).toBe("BASELINE");
+    expect(r1.repairProgress).toBe(true);
+    expect(r1.bestRepair?.violationMagnitude).toBe(14);
+    // Infeasible baseline with OUTER_LOOP_GENERATION bottleneck must tag defect OUTER_LOOP_GENERATION.
+    expect(loadDefectRegistry(paths).defects[0]?.loopType).toBe("OUTER_LOOP_GENERATION");
+
+    // Iter 2: 5 leaks (still 1 failed guardrail) -> emits REPAIR_KEEP and updates repair snapshot.
+    fs.writeFileSync(policyPath, "export const leaks = 5;\n", "utf8");
+    const r2 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r2.outcome.decision).toBe("REPAIR_KEEP");
+    expect(r2.repairProgress).toBe(true);
+    expect(r2.bestRepair?.violationMagnitude).toBe(5);
+    expect(fs.readFileSync(getSnapshotPath(paths, "repair", "policy.mjs"), "utf8")).toContain("leaks = 5");
+
+    // Iter 3: 20 leaks with higher score (99) -> rejected and reverted to 5 leaks!
+    fs.writeFileSync(policyPath, "export const leaks = 20;\n", "utf8");
+    const r3 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r3.repairProgress).toBe(false);
+    expect(r3.revertedFiles).toEqual(["policy.mjs"]);
+    expect(fs.readFileSync(policyPath, "utf8")).toContain("leaks = 5");
+
+    // Iter 4: 1 leak -> emits REPAIR_KEEP.
+    fs.writeFileSync(policyPath, "export const leaks = 1;\n", "utf8");
+    const r4 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r4.outcome.decision).toBe("REPAIR_KEEP");
+    expect(r4.repairProgress).toBe(true);
+    expect(r4.bestRepair?.violationMagnitude).toBe(1);
+
+    // Iter 5: 0 leaks -> promotes best_config and clears best_repair.
+    fs.writeFileSync(policyPath, "export const leaks = 0;\n", "utf8");
+    const r5 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r5.outcome.decision).toBe("BASELINE");
+    expect(r5.bestConfig?.compositeScore).toBe(50);
+    expect(r5.bestRepair).toBeNull();
+  });
+
+  it("tags unmatched auto-captured baseline defects as OUTER_LOOP_GENERATION when an outer-loop bottleneck exists", () => {
+    const { paths } = initWorkspace(tmpDir, {
+      template: "evals",
+      name: "baseline-loop-type-test",
+      fingerprintPaths: ["src"],
+    });
+
+    const evalScript = path.join(tmpDir, "eval-loop-type.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `console.log(JSON.stringify({
+        compositeScore: 10,
+        metrics: {},
+        guardrails: [{ name: "safety_gate", passed: false, detail: "unsafe" }],
+        bottlenecks: [{
+          name: "structural_flaw",
+          loopType: "OUTER_LOOP_GENERATION",
+          severity: "critical",
+          faultUnits: ["u1"],
+          diagnosis: "Broken architecture.",
+          prescription: "Redesign unit."
+        }]
+      }));`,
+      "utf8",
+    );
+
+    const base = runIteration({
+      dir: tmpDir,
+      exec: `node "${evalScript}"`,
+      isBaseline: true,
+      autoDefect: true,
+    });
+    expect(base.outcome.decision).toBe("BASELINE");
+    expect(base.autoCapturedDefects).toEqual(["DEF-001"]);
+    expect(loadDefectRegistry(paths).defects[0]?.loopType).toBe("OUTER_LOOP_GENERATION");
+  });
 });

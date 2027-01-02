@@ -3,6 +3,7 @@ import type {
   DecisionOutcome,
   DefectSeverity,
   EvaluationReport,
+  GuardrailResult,
   OuterLoopPatch,
   TieBreakRule,
 } from "../types.js";
@@ -24,6 +25,40 @@ const SEVERITY_RANK: Record<DefectSeverity, number> = {
 };
 
 const FLOAT_EPSILON = 1e-12;
+
+export function computeGuardrailViolationMagnitude(
+  guardrail: GuardrailResult,
+): number {
+  if (guardrail.passed) {
+    return 0;
+  }
+  if (
+    typeof guardrail.violationMagnitude === "number" &&
+    Number.isFinite(guardrail.violationMagnitude) &&
+    guardrail.violationMagnitude >= 0
+  ) {
+    return guardrail.violationMagnitude;
+  }
+  if (
+    typeof guardrail.value === "number" &&
+    Number.isFinite(guardrail.value) &&
+    typeof guardrail.threshold === "number" &&
+    Number.isFinite(guardrail.threshold)
+  ) {
+    return Math.abs(guardrail.value - guardrail.threshold);
+  }
+  return 1;
+}
+
+export function computeTotalViolationMagnitude(
+  failedGuardrails: readonly GuardrailResult[],
+): number {
+  let total = 0;
+  for (const guardrail of failedGuardrails) {
+    total += computeGuardrailViolationMagnitude(guardrail);
+  }
+  return Number(total.toFixed(6));
+}
 
 function rankBottlenecks(bottlenecks: readonly Bottleneck[]): Bottleneck[] {
   return [...bottlenecks].sort((a, b) => {
@@ -93,6 +128,7 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
   }
 
   const failedGuardrails = report.guardrails.filter((g) => !g.passed);
+  const violationMagnitude = computeTotalViolationMagnitude(failedGuardrails);
   const rankedBottlenecks = rankBottlenecks(report.bottlenecks);
   const topBottleneck = rankedBottlenecks[0] ?? null;
   const outerLoopPatches = extractOuterLoopPatches(rankedBottlenecks);
@@ -114,6 +150,7 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
       reason,
       scoreDelta,
       failedGuardrails,
+      violationMagnitude,
       outerLoopPatches,
     };
   }
@@ -127,6 +164,7 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
         reason: `Guardrail veto (${failedNames}); top bottleneck "${topBottleneck.name}" requires OUTER_LOOP_GENERATION.`,
         scoreDelta,
         failedGuardrails,
+        violationMagnitude,
         outerLoopPatches,
       };
     }
@@ -135,6 +173,7 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
       reason: `Guardrail veto (${failedNames}); score delta ${scoreDelta === null ? "n/a" : scoreDelta.toFixed(4)} cannot override failed guardrails.`,
       scoreDelta,
       failedGuardrails,
+      violationMagnitude,
       outerLoopPatches,
     };
   }
@@ -145,6 +184,7 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
       reason: `Recorded baseline composite score ${report.compositeScore.toFixed(4)} with all guardrails passing.`,
       scoreDelta,
       failedGuardrails,
+      violationMagnitude,
       outerLoopPatches,
     };
   }
@@ -156,6 +196,7 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
       reason: `Improved composite score from ${bestScore.toFixed(4)} to ${report.compositeScore.toFixed(4)} (delta +${(scoreDelta ?? 0).toFixed(4)} >= min delta ${minImprovementDelta.toFixed(4)}).`,
       scoreDelta,
       failedGuardrails,
+      violationMagnitude,
       outerLoopPatches,
     };
   }
@@ -187,6 +228,7 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
           reason: `Tie-break KEEP on "${tieBreak.metric}" (${tieBreak.direction}): ${bestMetric.toFixed(4)} -> ${candMetric.toFixed(4)} (delta ${deltaText}) with composite score ${report.compositeScore.toFixed(4)} (best ${bestScore.toFixed(4)}).`,
           scoreDelta,
           failedGuardrails,
+          violationMagnitude,
           outerLoopPatches,
         };
       }
@@ -199,6 +241,7 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
       reason: `Composite score ${report.compositeScore.toFixed(4)} did not beat ${requiredScore.toFixed(4)}; top bottleneck "${topBottleneck.name}" requires OUTER_LOOP_GENERATION.`,
       scoreDelta,
       failedGuardrails,
+      violationMagnitude,
       outerLoopPatches,
     };
   }
@@ -208,6 +251,7 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
     reason: `Composite score ${report.compositeScore.toFixed(4)} below required ${requiredScore.toFixed(4)} (best ${bestScore.toFixed(4)} + min delta ${minImprovementDelta.toFixed(4)}).`,
     scoreDelta,
     failedGuardrails,
+    violationMagnitude,
     outerLoopPatches,
   };
 }

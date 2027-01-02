@@ -1,7 +1,15 @@
-import type { Decision, ExperimentEntry, TieBreakDirection } from "../types.js";
+import fs from "node:fs";
+import path from "node:path";
+import type {
+  BestConfigFile,
+  Decision,
+  ExperimentEntry,
+  TieBreakDirection,
+} from "../types.js";
 import {
   assertWorkspaceInitialized,
   getWorkspacePaths,
+  readJsonIfExists,
   readJsonl,
 } from "./storage.js";
 
@@ -30,6 +38,7 @@ export interface FrontierEntry {
   yValue: number | null;
   metrics: Record<string, number>;
   failedGuardrails: string[];
+  snapshotAvailable?: boolean;
 }
 
 export interface FrontierResult {
@@ -41,6 +50,7 @@ export interface FrontierResult {
   eligibleEntries: number;
   paretoFront: FrontierEntry[];
   topCandidates: FrontierEntry[];
+  diverseCandidates?: FrontierEntry[];
 }
 
 function readMetricValue(entry: ExperimentEntry, metricName: string): number | null {
@@ -198,11 +208,93 @@ export function computeFrontier(
   };
 }
 
+function selectDiverseCandidates(
+  paretoFront: readonly FrontierEntry[],
+  bestIteration: number | null,
+  rsiDir: string,
+): FrontierEntry[] {
+  const nonBest = paretoFront
+    .filter((entry) => entry.iteration !== bestIteration)
+    .map((entry) => ({
+      ...entry,
+      snapshotAvailable: fs.existsSync(
+        path.join(rsiDir, "snapshots", `iter_${entry.iteration}`),
+      ),
+    }));
+  if (nonBest.length <= 1) {
+    return nonBest;
+  }
+
+  const allWithCoords = paretoFront.filter(
+    (e): e is FrontierEntry & { xValue: number; yValue: number } =>
+      e.xValue !== null && e.yValue !== null,
+  );
+  const xs = allWithCoords.map((e) => e.xValue);
+  const ys = allWithCoords.map((e) => e.yValue);
+  const xSpan = xs.length > 0 ? Math.max(...xs) - Math.min(...xs) : 0;
+  const ySpan = ys.length > 0 ? Math.max(...ys) - Math.min(...ys) : 0;
+  const xMin = xs.length > 0 ? Math.min(...xs) : 0;
+  const yMin = ys.length > 0 ? Math.min(...ys) : 0;
+
+  const normDist = (a: FrontierEntry, b: FrontierEntry): number => {
+    const ax = a.xValue !== null && xSpan > 0 ? (a.xValue - xMin) / xSpan : 0;
+    const ay = a.yValue !== null && ySpan > 0 ? (a.yValue - yMin) / ySpan : 0;
+    const bx = b.xValue !== null && xSpan > 0 ? (b.xValue - xMin) / xSpan : 0;
+    const by = b.yValue !== null && ySpan > 0 ? (b.yValue - yMin) / ySpan : 0;
+    return Math.hypot(ax - bx, ay - by);
+  };
+
+  const selected: FrontierEntry[] = [];
+  const anchors: FrontierEntry[] = [];
+  const bestEntry = paretoFront.find((e) => e.iteration === bestIteration);
+  if (bestEntry) {
+    anchors.push(bestEntry);
+  }
+  const remaining = [...nonBest];
+  while (remaining.length > 0) {
+    let bestIdx = 0;
+    let bestScore = -1;
+    let bestHasSnap = remaining[0]?.snapshotAvailable ? 1 : 0;
+    for (let i = 0; i < remaining.length; i += 1) {
+      const candidate = remaining[i];
+      if (!candidate) {
+        continue;
+      }
+      const hasSnap = candidate.snapshotAvailable ? 1 : 0;
+      const dist =
+        anchors.length === 0
+          ? 0
+          : Math.min(...anchors.map((anchor) => normDist(candidate, anchor)));
+      if (hasSnap > bestHasSnap || (hasSnap === bestHasSnap && dist > bestScore)) {
+        bestHasSnap = hasSnap;
+        bestScore = dist;
+        bestIdx = i;
+      }
+    }
+    const [picked] = remaining.splice(bestIdx, 1);
+    if (picked) {
+      selected.push(picked);
+      anchors.push(picked);
+    }
+  }
+  return selected;
+}
+
 export function getWorkspaceFrontier(
   options: WorkspaceFrontierOptions = {},
 ): FrontierResult {
   const paths = getWorkspacePaths(options.dir);
   assertWorkspaceInitialized(paths);
   const ledger = readJsonl<ExperimentEntry>(paths.ledgerPath);
-  return computeFrontier(ledger, options);
+  const bestConfig = readJsonIfExists<BestConfigFile>(paths.bestConfigPath);
+  const result = computeFrontier(ledger, options);
+  const diverseCandidates = selectDiverseCandidates(
+    result.paretoFront,
+    bestConfig?.iteration ?? null,
+    paths.rsiDir,
+  );
+  return {
+    ...result,
+    diverseCandidates,
+  };
 }

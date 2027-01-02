@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { evaluateDecision } from "../src/core/decision.js";
-import { EvaluationReportSchema } from "../src/core/schemas.js";
+import {
+  computeGuardrailViolationMagnitude,
+  computeTotalViolationMagnitude,
+  evaluateDecision,
+} from "../src/core/decision.js";
+import {
+  BestRepairFileSchema,
+  EvaluationReportSchema,
+  GuardrailResultSchema,
+} from "../src/core/schemas.js";
 import type { EvaluationReport } from "../src/types.js";
 
 describe("Decision engine", () => {
@@ -302,5 +310,52 @@ describe("Decision engine", () => {
     });
     expect(vetoed.decision).toBe("REVERT");
     expect(vetoed.failedGuardrails.map((g) => g.name)).toEqual(["accuracy_floor"]);
+  });
+
+  it("computes continuous Phase-I violationMagnitude with explicit, numeric delta, and fallback values", () => {
+    expect(computeGuardrailViolationMagnitude({ name: "ok", passed: true, value: 99, threshold: 0 })).toBe(0);
+    expect(computeGuardrailViolationMagnitude({ name: "explicit", passed: false, violationMagnitude: 14 })).toBe(14);
+    expect(computeGuardrailViolationMagnitude({ name: "numeric", passed: false, value: 5.5, threshold: 0.5 })).toBe(5);
+    expect(computeGuardrailViolationMagnitude({ name: "fallback", passed: false, value: "bad", threshold: "<= 0" })).toBe(1);
+
+    expect(
+      computeTotalViolationMagnitude([
+        { name: "a", passed: false, violationMagnitude: 14 },
+        { name: "b", passed: false, value: 3, threshold: 1 },
+        { name: "c", passed: false },
+      ]),
+    ).toBe(17);
+
+    expect(
+      GuardrailResultSchema.safeParse({ name: "g", passed: false, violationMagnitude: 2.5 }).success,
+    ).toBe(true);
+    expect(
+      GuardrailResultSchema.safeParse({ name: "g", passed: false, violationMagnitude: -1 }).success,
+    ).toBe(false);
+    expect(
+      BestRepairFileSchema.safeParse({
+        version: 1,
+        iteration: 1,
+        compositeScore: 1,
+        failedGuardrailCount: 1,
+        failedGuardrails: ["g"],
+        params: {},
+        sourceFingerprint: "abc",
+        updatedAt: "2027-01-01T00:00:00.000Z",
+      }).success,
+    ).toBe(true);
+    expect(
+      BestRepairFileSchema.safeParse({
+        version: 1,
+        iteration: 1,
+        compositeScore: 1,
+        failedGuardrailCount: 1,
+        violationMagnitude: 5,
+        failedGuardrails: ["g"],
+        params: {},
+        sourceFingerprint: "abc",
+        updatedAt: "2027-01-01T00:00:00.000Z",
+      }).success,
+    ).toBe(true);
   });
 });

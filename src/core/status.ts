@@ -53,6 +53,7 @@ export function getWorkspaceStatus(rootDir?: string): WorkspaceStatus {
         stale: 0,
       },
       outerLoopPatches: 0,
+      stagnationCount: 0,
       lastExperiment: null,
     };
   }
@@ -97,6 +98,21 @@ export function getWorkspaceStatus(rootDir?: string): WorkspaceStatus {
     }
   }
 
+  let stagnationCount = 0;
+  for (let i = ledger.length - 1; i >= 0; i -= 1) {
+    const entry = ledger[i];
+    if (!entry) {
+      continue;
+    }
+    if (
+      entry.decision === "KEEP" ||
+      (entry.decision === "BASELINE" && entry.failedGuardrails.length === 0)
+    ) {
+      break;
+    }
+    stagnationCount += 1;
+  }
+
   return {
     initialized: true,
     workspaceDir: paths.rsiDir,
@@ -119,6 +135,7 @@ export function getWorkspaceStatus(rootDir?: string): WorkspaceStatus {
       stale,
     },
     outerLoopPatches: nextGenPatches?.patches.length ?? 0,
+    stagnationCount,
     lastExperiment: ledger[ledger.length - 1] ?? null,
   };
 }

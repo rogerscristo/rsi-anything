@@ -22,6 +22,7 @@ export type LoopType = (typeof LOOP_TYPES)[number];
 export const DECISIONS = [
   "BASELINE",
   "KEEP",
+  "REPAIR_KEEP",
   "REVERT",
   "OUTER_ESCALATE",
 ] as const;
@@ -105,6 +106,7 @@ export interface BestRepairFile {
   iteration: number;
   compositeScore: number;
   failedGuardrailCount: number;
+  violationMagnitude?: number;
   failedGuardrails: string[];
   params: Record<string, unknown>;
   metrics?: Record<string, number>;
@@ -156,6 +158,7 @@ export interface GuardrailResult {
   nonCircular?: boolean;
   value?: number | string | boolean;
   threshold?: number | string | boolean;
+  violationMagnitude?: number;
   detail?: string;
 }
 
@@ -207,6 +210,7 @@ export interface DecisionOutcome {
   reason: string;
   scoreDelta: number | null;
   failedGuardrails: GuardrailResult[];
+  violationMagnitude?: number;
   outerLoopPatches: OuterLoopPatch[];
 }
 
@@ -272,8 +276,12 @@ export interface CompiledGuardrails {
   promptBlock: string;
 }
 
+export type GuardVerdict = "pass" | "needs_semantic_review" | "block";
+
 export interface GuardCheckResult {
   passed: boolean;
+  verdict: GuardVerdict;
+  reviewReasons?: string[];
   violations: GuardViolation[];
   checkedDefects: number;
   scopes: string[];
@@ -331,5 +339,6 @@ export interface WorkspaceStatus {
     stale: number;
   };
   outerLoopPatches: number;
+  stagnationCount: number;
   lastExperiment: ExperimentEntry | null;
 }

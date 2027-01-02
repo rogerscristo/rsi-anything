@@ -56,23 +56,23 @@ function errorResult(err: unknown) {
 export function createRsiMcpServer(): McpServer {
   const server = new McpServer({
     name: "rsi-anything",
-    version: "2.2.0",
+    version: "2.3.0",
   });
 
   server.tool(
     "rsi_init",
-    "Initialize a .rsi/ workspace from a clean starter template.",
+    "Init .rsi/ workspace.",
     {
-      dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
-      template: z.enum(TEMPLATE_NAMES).optional().describe("Starter template name."),
-      name: z.string().optional().describe("Project display name."),
-      force: z.boolean().optional().describe("Overwrite existing .rsi/config.json."),
-      minImprovementDelta: z.number().finite().min(0).optional().describe("Minimum composite score delta required for KEEP."),
-      tieBreakMetric: z.string().min(1).optional().describe("Secondary tie-break metric name."),
-      tieBreakDirection: z.enum(["min", "max"]).optional().describe("Direction for tie-break metric optimization."),
-      tieBreakMinDelta: z.number().finite().min(0).optional().describe("Minimum delta required on tie-break metric."),
-      trackedFiles: z.array(z.string()).optional().describe("Relative file paths to snapshot on KEEP and auto-revert on REVERT/OUTER_ESCALATE."),
-      autoDefect: z.boolean().optional().describe("Automatically capture failed guardrails into defects.json."),
+      dir: z.string().optional(),
+      template: z.enum(TEMPLATE_NAMES).optional(),
+      name: z.string().optional(),
+      force: z.boolean().optional(),
+      minImprovementDelta: z.number().finite().min(0).optional(),
+      tieBreakMetric: z.string().min(1).optional(),
+      tieBreakDirection: z.enum(["min", "max"]).optional(),
+      tieBreakMinDelta: z.number().finite().min(0).optional(),
+      trackedFiles: z.array(z.string()).optional(),
+      autoDefect: z.boolean().optional(),
     },
     async (args) => {
       try {
@@ -111,12 +111,12 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_status",
-    "Return current .rsi/ workspace status, best score, Phase-I repair state, defect counts, review health, and optional Pareto frontier.",
+    "Read .rsi/ status, repair state, stagnation, and optional Pareto frontier.",
     {
-      dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
-      includeFrontier: z.boolean().optional().describe("Include computed Pareto frontier summary."),
-      frontierX: z.string().optional().describe("X-axis metric name for frontier (default: runtime_ms)."),
-      frontierY: z.string().optional().describe("Y-axis metric name for frontier (default: compositeScore)."),
+      dir: z.string().optional(),
+      includeFrontier: z.boolean().optional(),
+      frontierX: z.string().optional(),
+      frontierY: z.string().optional(),
     },
     async (args) => {
       try {
@@ -138,10 +138,10 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_guard_compile",
-    "Compile active defect guardrails into deduplicated positive/negative prompt constraints.",
+    "Compile active defect guardrails.",
     {
-      dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
-      scopes: z.array(z.string()).optional().describe("Filter guardrails to matching scopes plus global."),
+      dir: z.string().optional(),
+      scopes: z.array(z.string()).optional(),
     },
     async (args) => {
       try {
@@ -157,18 +157,24 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_guard_check",
-    "Lint a candidate prompt against negation-aware active defect guardrails.",
+    "Check prompt against guards (pass | needs_semantic_review | block).",
     {
-      dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
-      prompt: z.string().describe("Candidate prompt text to check."),
-      scopes: z.array(z.string()).optional().describe("Filter checks to matching scopes plus global."),
+      dir: z.string().optional(),
+      prompt: z.string(),
+      scopes: z.array(z.string()).optional(),
+      advisory: z.boolean().optional(),
     },
     async (args) => {
       try {
         const paths = getWorkspacePaths(args.dir);
         assertWorkspaceInitialized(paths);
         const registry = loadDefectRegistry(paths);
-        return jsonResult(checkPrompt(registry, args.prompt, { scopes: args.scopes }));
+        return jsonResult(
+          checkPrompt(registry, args.prompt, {
+            scopes: args.scopes,
+            advisory: args.advisory,
+          }),
+        );
       } catch (err) {
         return errorResult(err);
       }
@@ -177,21 +183,21 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_defect_capture",
-    "Capture a new defect into the 5-step Defect Registry at stage 'open'.",
+    "Capture defect at stage 'open'.",
     {
-      dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
-      title: z.string().min(1).describe("Short defect title."),
-      description: z.string().optional().describe("Detailed description."),
-      severity: z.enum(DEFECT_SEVERITIES).optional().describe("Defect severity."),
-      scopes: z.array(z.string()).optional().describe("Scope tags for guardrail targeting."),
-      loopType: z.enum(LOOP_TYPES).optional().describe("Inner-loop tunable or outer-loop generation defect."),
-      positiveConstraint: z.string().optional().describe("Required positive instruction."),
-      negativeConstraint: z.string().optional().describe("Explicit constraint to avoid."),
-      forbiddenPatterns: z.array(z.string()).optional().describe("Case-insensitive regexes forbidden in affirmed prompt text."),
-      requiredTokens: z.array(z.string()).optional().describe("Tokens required when contextTriggers match (or always if empty)."),
-      contextTriggers: z.array(z.string()).optional().describe("Optional trigger expressions gating requiredTokens."),
-      faultUnits: z.array(z.string()).optional().describe("Affected unit identifiers."),
-      note: z.string().optional().describe("Initial note."),
+      dir: z.string().optional(),
+      title: z.string().min(1),
+      description: z.string().optional(),
+      severity: z.enum(DEFECT_SEVERITIES).optional(),
+      scopes: z.array(z.string()).optional(),
+      loopType: z.enum(LOOP_TYPES).optional(),
+      positiveConstraint: z.string().optional(),
+      negativeConstraint: z.string().optional(),
+      forbiddenPatterns: z.array(z.string()).optional(),
+      requiredTokens: z.array(z.string()).optional(),
+      contextTriggers: z.array(z.string()).optional(),
+      faultUnits: z.array(z.string()).optional(),
+      note: z.string().optional(),
     },
     async (args) => {
       try {
@@ -209,18 +215,18 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_defect_advance",
-    "Advance a defect to its next legal stage (open -> swept -> guarded -> gated -> verified), or verify atomically with verifyAll: true.",
+    "Advance defect stage; stage='verified' or verifyAll fast-forwards.",
     {
-      dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
-      id: z.string().min(1).describe("Defect ID (e.g. DEF-001)."),
-      stage: z.enum(DEFECT_STAGES).optional().describe("Target next stage (required unless verifyAll is true)."),
-      verifyAll: z.boolean().optional().describe("Atomically advance through all remaining stages to 'verified'."),
-      note: z.string().optional().describe("Transition note."),
-      evidence: z.string().optional().describe("Supporting evidence or command output."),
-      sweepScope: z.string().optional().describe("Scope swept during 'swept' stage."),
-      gateName: z.string().optional().describe("Gate name added during 'gated' stage."),
-      nonCircular: z.boolean().optional().describe("Whether the gate is non-circular."),
-      verificationEvidence: z.string().optional().describe("Verification evidence for 'verified' stage."),
+      dir: z.string().optional(),
+      id: z.string().min(1),
+      stage: z.enum(DEFECT_STAGES).optional(),
+      verifyAll: z.boolean().optional(),
+      note: z.string().optional(),
+      evidence: z.string().optional(),
+      sweepScope: z.string().optional(),
+      gateName: z.string().optional(),
+      nonCircular: z.boolean().optional(),
+      verificationEvidence: z.string().optional(),
       positiveConstraint: z.string().optional(),
       negativeConstraint: z.string().optional(),
       forbiddenPatterns: z.array(z.string()).optional(),
@@ -233,7 +239,7 @@ export function createRsiMcpServer(): McpServer {
         const paths = getWorkspacePaths(args.dir);
         assertWorkspaceInitialized(paths);
         const registry = loadDefectRegistry(paths);
-        if (args.verifyAll) {
+        if (args.verifyAll || (args.stage === "verified" && args.verifyAll !== false)) {
           const { registry: updated, defect, alreadyVerified } = verifyDefect(
             registry,
             args.id,
@@ -258,18 +264,21 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_run_iteration",
-    "Execute an RSI evaluation iteration, apply hard guardrail veto / keep-revert rules, and record the ledger entry.",
+    "Run eval iteration with guardrail veto, Phase-I repair, and ledger write.",
     {
-      dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
-      exec: z.string().optional().describe("Evaluation command emitting EvaluationReport JSON on stdout."),
-      scoreFile: z.string().optional().describe("Path to EvaluationReport JSON file."),
-      paramPatch: z.record(z.string(), z.unknown()).optional().describe("Parameter patch merged onto current best config."),
-      label: z.string().optional().describe("Short label for this experiment."),
-      isBaseline: z.boolean().optional().describe("Force recording this iteration as baseline."),
-      force: z.boolean().optional().describe("Allow overwriting an existing best_config when isBaseline is true."),
-      timeoutMs: z.number().int().positive().optional().describe("Evaluator command timeout in milliseconds (default: 60000)."),
-      parentIteration: z.number().int().positive().optional().describe("Branch parameter patch from an earlier ledger iteration."),
-      minImprovementDelta: z.number().finite().min(0).optional().describe("Override minimum composite score delta for KEEP."),
+      dir: z.string().optional(),
+      exec: z.string().optional(),
+      scoreFile: z.string().optional(),
+      paramPatch: z.record(z.string(), z.unknown()).optional(),
+      label: z.string().optional(),
+      isBaseline: z.boolean().optional(),
+      force: z.boolean().optional(),
+      timeoutMs: z.number().int().positive().optional(),
+      parentIteration: z.number().int().positive().optional(),
+      fromIter: z
+        .union([z.number().int().positive(), z.enum(["best", "repair"])])
+        .optional(),
+      minImprovementDelta: z.number().finite().min(0).optional(),
       tieBreak: z
         .object({
           metric: z.string().min(1),
@@ -277,21 +286,20 @@ export function createRsiMcpServer(): McpServer {
           minDelta: z.number().finite().min(0).optional(),
         })
         .nullable()
-        .optional()
-        .describe("Override tie-break rule for equal composite scores (or null to disable)."),
+        .optional(),
       checkoutBeforeRun: z
         .union([z.number().int().positive(), z.enum(["best", "repair"])])
-        .optional()
-        .describe("Restore tracked files from a snapshot (iter number, 'best', or 'repair') before evaluating."),
-      trackedFiles: z.array(z.string()).optional().describe("Override tracked files to snapshot/auto-revert."),
-      noAutoRevert: z.boolean().optional().describe("Disable automatic restore of tracked files on REVERT/OUTER_ESCALATE."),
-      autoDefect: z.boolean().optional().describe("Override automatic guardrail-veto defect capture."),
+        .optional(),
+      trackedFiles: z.array(z.string()).optional(),
+      noAutoRevert: z.boolean().optional(),
+      autoDefect: z.boolean().optional(),
     },
     async (args) => {
       try {
+        const effectiveCheckout = args.checkoutBeforeRun ?? args.fromIter;
         const checkedOut =
-          args.checkoutBeforeRun !== undefined
-            ? checkoutIteration({ dir: args.dir, iteration: args.checkoutBeforeRun })
+          effectiveCheckout !== undefined
+            ? checkoutIteration({ dir: args.dir, iteration: effectiveCheckout })
             : undefined;
         const result = runIteration({
           dir: args.dir,
@@ -302,7 +310,9 @@ export function createRsiMcpServer(): McpServer {
           isBaseline: args.isBaseline,
           force: args.force,
           timeoutMs: args.timeoutMs,
-          parentIteration: args.parentIteration,
+          parentIteration:
+            args.parentIteration ??
+            (typeof args.fromIter === "number" ? args.fromIter : undefined),
           minImprovementDelta: args.minImprovementDelta,
           tieBreak: args.tieBreak,
           trackedFiles: args.trackedFiles,
@@ -320,16 +330,16 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_review_submit",
-    "Submit an independent adversarial review record (rejects self-certification and records artifact SHA-256).",
+    "Submit independent review (generator != reviewer, artifact SHA-256).",
     {
-      dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
-      unit: z.string().min(1).describe("Unit identifier being reviewed."),
-      artifactPath: z.string().min(1).describe("Path to the artifact file on disk."),
-      generator: z.string().min(1).describe("Identity that generated the artifact."),
-      reviewer: z.string().min(1).describe("Distinct identity reviewing the artifact."),
-      verdict: z.enum(["PASS", "FAIL", "SUPERSEDED"]).describe("Review verdict."),
-      notes: z.string().optional().describe("Review notes."),
-      defectsFound: z.array(z.string()).optional().describe("Defect IDs or descriptions found."),
+      dir: z.string().optional(),
+      unit: z.string().min(1),
+      artifactPath: z.string().min(1),
+      generator: z.string().min(1),
+      reviewer: z.string().min(1),
+      verdict: z.enum(["PASS", "FAIL", "SUPERSEDED"]),
+      notes: z.string().optional(),
+      defectsFound: z.array(z.string()).optional(),
     },
     async (args) => {
       try {
@@ -348,9 +358,9 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_distill",
-    "Deterministically regenerate .rsi/LESSONS.md and .rsi/RSI_LOG.md from current workspace state.",
+    "Regenerate .rsi/LESSONS.md and .rsi/RSI_LOG.md.",
     {
-      dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
+      dir: z.string().optional(),
     },
     async (args) => {
       try {

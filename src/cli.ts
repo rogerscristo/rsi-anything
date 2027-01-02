@@ -42,7 +42,7 @@ import {
 import { initWorkspace } from "./core/templates.js";
 import { startMcpStdioServer } from "./mcp/server.js";
 
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 
 const BOOLEAN_FLAGS = new Set([
   "json",
@@ -56,6 +56,8 @@ const BOOLEAN_FLAGS = new Set([
   "global",
   "no-superseded",
   "include-invalid",
+  "select-diverse",
+  "advisory",
   "auto-defect",
   "no-auto-revert",
 ]);
@@ -425,7 +427,7 @@ function renderHelp(): string {
     "       [--track <paths>] [--auto-defect]",
     "  status",
     "  guard compile [--scope|--scopes <scope,...>]",
-    "  guard check (--prompt <text> | --prompt-file|--file <path>) [--scope|--scopes <scope,...>]",
+    "  guard check (--prompt <text> | --prompt-file|--file <path>) [--scope|--scopes <scope,...>] [--advisory]",
     "  defect add --title <text> [--description <text>] [--category <cat>] [--root-cause <text>]",
     "             [--severity <level>] [--scope|--scopes <scope,...>] [--loop-type <type>]",
     "             [--positive <text>] [--negative <text>] [--forbid <regex;...>]",
@@ -442,12 +444,12 @@ function renderHelp(): string {
     "  run [--exec <cmd>] [--score-file <path>] [--param-patch|--patch <json>]",
     "      [--label <text>] [--hypothesis <id>] [--title <text>] [--rationale <text>]",
     "      [--target-metric <name>] [--cost-usd <num>] [--baseline] [--force]",
-    "      [--timeout-ms <ms>] [--parent <iter>] [--min-delta <n>]",
+    "      [--timeout-ms <ms>] [--parent <iter>] [--from-iter <iter|best|repair>] [--min-delta <n>]",
     "      [--tie-break-min <metric> | --tie-break-max <metric>] [--tie-break-delta <n>]",
     "      [--track <paths>] [--no-auto-revert] [--auto-defect]",
     "  checkout <iter|best|repair>",
     "  frontier|archive [--x <metric>] [--x-dir <min|max>] [--y <metric>] [--y-dir <min|max>]",
-    "                   [--top <k>] [--include-invalid]",
+    "                   [--top <k>] [--include-invalid] [--select-diverse]",
     "  review submit --unit <id> --artifact <path> --generator <id> --reviewer <id>",
     "                --verdict <PASS|FAIL|SUPERSEDED> [--notes|--gap <text>]",
     "                [--blind-winner <id>] [--evidence <text>] [--defect-found <id>...]",
@@ -568,6 +570,7 @@ async function runCli(argv: readonly string[]): Promise<number> {
             `Defects: ${status.defects.total} (unverified critical: ${status.defects.unverifiedCritical})`,
             `Reviews: ${status.reviews.activePass} PASS, ${status.reviews.activeFail} FAIL, ${status.reviews.superseded} superseded, ${status.reviews.stale} stale`,
             `Outer-Loop Patches: ${status.outerLoopPatches}`,
+            `Stagnation: ${status.stagnationCount}`,
             `Fingerprint: ${status.currentFingerprint.slice(0, 16)}`,
           ]
         : [`Workspace not initialized at ${status.workspaceDir}. Run "rsi init" first.`];
@@ -606,15 +609,29 @@ async function runCli(argv: readonly string[]): Promise<number> {
             "guard check requires --prompt <text> or --prompt-file/--file <path>.",
           );
         }
-        const result = checkPrompt(registry, prompt, { scopes });
-        const textLines = result.passed
-          ? [`PASS (${result.checkedDefects} defect guard(s) checked)`]
-          : [
-              `FAIL (${result.violations.length} violation(s) across ${result.checkedDefects} defect guard(s))`,
-              ...result.violations.map(
-                (v) => `- [${v.severity}] ${v.defectId} (${v.rule}): ${v.detail}`,
-              ),
-            ];
+        const advisory = parsed.booleans.has("advisory");
+        const result = checkPrompt(registry, prompt, { scopes, advisory });
+        const verdictLabel =
+          result.verdict === "pass"
+            ? "PASS"
+            : result.verdict === "needs_semantic_review"
+              ? advisory
+                ? "NEEDS_SEMANTIC_REVIEW (advisory pass)"
+                : "NEEDS_SEMANTIC_REVIEW"
+              : "BLOCK";
+        const reasonsSuffix =
+          result.reviewReasons && result.reviewReasons.length > 0
+            ? `; reasons: ${result.reviewReasons.join(", ")}`
+            : "";
+        const textLines =
+          result.verdict === "pass"
+            ? [`${verdictLabel} (${result.checkedDefects} defect guard(s) checked)`]
+            : [
+                `${verdictLabel} (${result.violations.length} violation(s) across ${result.checkedDefects} defect guard(s)${reasonsSuffix})`,
+                ...result.violations.map(
+                  (v) => `- [${v.severity}] ${v.defectId} (${v.rule}): ${v.detail}`,
+                ),
+              ];
         printOutput(result, textLines.join("\n"), asJson);
         return result.passed ? 0 : 1;
       }
@@ -801,6 +818,19 @@ async function runCli(argv: readonly string[]): Promise<number> {
           `Invalid integer for --parent: "${parentRaw}". Expected an integer >= 1.`,
         );
       }
+      const fromIterRaw = getFlag(parsed, "from-iter");
+      let fromIter: number | "best" | "repair" | undefined;
+      if (fromIterRaw !== undefined) {
+        if (fromIterRaw === "best" || fromIterRaw === "repair") {
+          fromIter = fromIterRaw;
+        } else if (/^\d+$/.test(fromIterRaw) && Number(fromIterRaw) >= 1) {
+          fromIter = Number(fromIterRaw);
+        } else {
+          throw new UsageError(
+            `Invalid value for --from-iter: "${fromIterRaw}". Expected a positive integer, "best", or "repair".`,
+          );
+        }
+      }
       const tieBreakFlags = parseTieBreakFlags(parsed);
       let tieBreak: TieBreakRule | undefined;
       if (tieBreakFlags.metric && tieBreakFlags.direction) {
@@ -826,6 +856,7 @@ async function runCli(argv: readonly string[]): Promise<number> {
         force: parsed.booleans.has("force") ? true : undefined,
         timeoutMs,
         parentIteration,
+        fromIter,
         minImprovementDelta,
         tieBreak,
         trackedFiles: parsed.flags.has("track")
@@ -838,7 +869,9 @@ async function runCli(argv: readonly string[]): Promise<number> {
         `Iter ${result.entry.iteration}: ${result.outcome.decision} (score ${result.entry.compositeScore.toFixed(4)})`,
         `Reason: ${result.outcome.reason}`,
       ];
-      if (result.snapshotSaved) {
+      if (result.paretoSnapshotSaved) {
+        textLines.push(`Snapshot saved: iter_${result.entry.iteration} (Pareto elite)`);
+      } else if (result.snapshotSaved) {
         textLines.push(`Snapshot saved: best + iter_${result.entry.iteration}`);
       }
       if (result.revertedFiles.length > 0) {
@@ -860,6 +893,7 @@ async function runCli(argv: readonly string[]): Promise<number> {
         );
       }
       if (!asJson) {
+        const status = getWorkspaceStatus(dir);
         const paths = getWorkspacePaths(dir);
         const registry = loadDefectRegistry(paths);
         const openDefects = registry.defects.filter((d) => d.stage !== "verified").length;
@@ -870,13 +904,22 @@ async function runCli(argv: readonly string[]): Promise<number> {
             ? `none(repair:${result.bestRepair.failedGuardrailCount}_failed)`
             : "none";
         if (result.repairProgress && result.bestRepair) {
+          const magLabel =
+            result.bestRepair.violationMagnitude !== undefined
+              ? `, magnitude ${result.bestRepair.violationMagnitude.toFixed(4)}`
+              : "";
           textLines.push(
-            `Repair progress: ${result.bestRepair.failedGuardrailCount} failed guardrail(s) (saved repair + iter_${result.entry.iteration})`,
+            `Repair progress: ${result.bestRepair.failedGuardrailCount} failed guardrail(s)${magLabel} (saved repair + iter_${result.entry.iteration})`,
           );
         }
         textLines.push(
-          `State: best=${bestLabel} | open_defects=${openDefects} | pareto_front=${paretoFront}`,
+          `State: best=${bestLabel} | open_defects=${openDefects} | pareto_front=${paretoFront} | stagnation=${status.stagnationCount}`,
         );
+        if (status.stagnationCount >= 3) {
+          textLines.push(
+            "Hint: 3+ non-improving runs — consider branching from a frontier elite (--from-iter) or trying a structural outer-loop change.",
+          );
+        }
       }
       printOutput(result, textLines.join("\n"), asJson);
       return result.outcome.decision === "BASELINE" || result.outcome.decision === "KEEP"
@@ -930,6 +973,8 @@ async function runCli(argv: readonly string[]): Promise<number> {
       const showParent =
         frontier.paretoFront.some((e) => e.parentIteration !== undefined) ||
         frontier.topCandidates.some((e) => e.parentIteration !== undefined);
+      const selectDiverse = parsed.booleans.has("select-diverse");
+      const diverse = frontier.diverseCandidates ?? [];
       const textLines = [
         `Frontier: ${frontier.yMetric} (${frontier.yDirection}) vs ${frontier.xMetric} (${frontier.xDirection}) | ${frontier.eligibleEntries}/${frontier.totalEntries} eligible`,
         "",
@@ -949,6 +994,19 @@ async function runCli(argv: readonly string[]): Promise<number> {
           showParent,
         ),
       ];
+      if (selectDiverse) {
+        textLines.push("", `Diverse Candidates (${diverse.length}):`);
+        if (diverse.length === 0) {
+          textLines.push("  (none)");
+        } else {
+          for (const candidate of diverse) {
+            const snapTag = candidate.snapshotAvailable ? "snapshot" : "no-snapshot";
+            textLines.push(
+              `  iter ${candidate.iteration} [${snapTag}] ${frontier.yMetric}=${formatMetricCell(candidate.yValue)} ${frontier.xMetric}=${formatMetricCell(candidate.xValue)}${candidate.label ? ` — ${candidate.label}` : ""} (rsi checkout ${candidate.iteration})`,
+            );
+          }
+        }
+      }
       printOutput(frontier, textLines.join("\n"), asJson);
       return 0;
     }

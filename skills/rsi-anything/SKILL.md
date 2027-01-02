@@ -4,85 +4,91 @@ description: Run dual-loop Recursive Self-Improvement (RSI) on any artifact, pro
 license: MIT
 compatibility: Requires Node.js >= 20 and rsi-anything CLI (npx -y rsi-anything) or MCP server (rsi mcp). State is stored locally in .rsi/.
 metadata:
-  version: "0.1.0"
+  version: "2.3.0"
   spec: agentskills-v1
 ---
 
 # `rsi-anything` — Dual-Loop Recursive Self-Improvement
 
-Prompting alone repeats the same mistakes. Use this skill to drive measurable,
-non-circular improvement across any domain by pairing an **inner parameter
-hill-climber** with an **outer defect-memory ratchet**, hard guardrails,
-surgical unit repair, and independent adversarial review.
+Pair an **inner parameter hill-climber** with an **outer defect-memory ratchet**,
+hard guardrails, surgical unit repair, and independent adversarial review.
+
+## Fast Path (v2.3)
+
+```bash
+rsi init --template <t> --track policy.mjs --auto-defect
+rsi run --baseline --exec "node eval.mjs"
+rsi run --exec "node eval.mjs" --label "H001"
+rsi defect verify DEF-001 --gate <g> --evidence "green"
+rsi guard check --file prompt.txt --advisory   # pass | needs_semantic_review | block
+rsi frontier --select-diverse                  # list Pareto elites to branch from
+rsi run --from-iter <N> --exec "node eval.mjs" # restore snapshot & branch
+```
+
+Use `--track` for auto-snapshot/revert + Phase-I `REPAIR_KEEP` margin progress,
+`--auto-defect` to capture guardrail vetoes (reopened on regression), and
+`stagnation=<N>` hints to escape local basins.
 
 ## Scope Gate (Check First)
 
-Activate this workflow when the task involves:
-- Iteratively improving an artifact, pipeline, prompt policy, asset pack, or UI against a measurable rubric.
-- Preventing a recurring defect from ever re-entering future generations.
-- Running controlled hypothesis -> measure -> keep/revert experiments.
-- Reviewing or approving regenerated/patched artifacts independently before shipping.
-
-**Do NOT use this skill** for one-shot factual questions, trivial typo fixes, or
-single-pass edits with no recurring quality bar or defect history.
+Use this workflow when iteratively improving an artifact, pipeline, prompt, or
+UI against a measurable rubric, preventing recurring defects, running
+hypothesis -> measure -> keep/revert experiments, or independently signing off
+artifacts. **Skip it** for one-shot factual questions or trivial typo fixes.
 
 ## Route-First Dispatch Table
 
-Check `.rsi/` state first (`rsi status --json` or `rsi_status`), then route to
-the single matching workflow:
+Check `.rsi/` state first (`rsi status --json` or `rsi_status`), then route:
 
 | Situation | Action | Command / MCP Tool | Reference |
 | --- | --- | --- | --- |
-| No `.rsi/` directory yet | Initialize workspace state | `rsi init --template <t> --name <n>` / `rsi_init` | `references/dual-loop-protocol.md` |
-| Starting a run or resuming work | Inspect ledger, defects, guards, reviews | `rsi status --json` / `rsi_status` | `references/dual-loop-protocol.md` |
-| Tuning numeric/config params (`INNER_LOOP_TUNABLE`) | One-hypothesis keep/revert iteration | `rsi run --hypothesis <id> ...` / `rsi_run_iteration` | `references/dual-loop-protocol.md` |
-| New failure or regression found | Record root cause + guard clauses | `rsi defect add ...` / `rsi_defect_capture` | `references/defect-ratchet-and-guards.md` |
-| Advancing a defect through closure | Move `swept -> guarded -> gated -> verified` | `rsi defect advance <DEF-ID> --stage <s>` / `rsi_defect_advance` | `references/defect-ratchet-and-guards.md` |
-| Before any generation / prompt dispatch | Compile & lint prompt against guards | `rsi guard compile` + `rsi guard check` / `rsi_guard_compile`, `rsi_guard_check` | `references/defect-ratchet-and-guards.md` |
-| Artifact ready for sign-off | Independent review (`generator != reviewer`) | `rsi review submit ...` / `rsi_review_submit` | `references/blind-bar-and-independent-review.md` |
-| Periodically / end of cycle | Distill verified history into `LESSONS.md` | `rsi distill` / `rsi_distill` | `references/dual-loop-protocol.md` |
-| Environment or state sanity check | Validate `.rsi/` integrity & config | `rsi doctor --json` (CLI) | `references/dual-loop-protocol.md` |
+| No `.rsi/` directory yet | Initialize workspace | `rsi init --template <t> --name <n>` / `rsi_init` | `references/dual-loop-protocol.md` |
+| Starting or resuming | Inspect ledger, stagnation, reviews | `rsi status --json` / `rsi_status` | `references/dual-loop-protocol.md` |
+| Tuning (`INNER_LOOP_TUNABLE`) | One-hypothesis keep/revert | `rsi run --hypothesis <id> ...` / `rsi_run_iteration` | `references/dual-loop-protocol.md` |
+| New failure or regression | Capture root cause + guards | `rsi defect add ...` / `rsi_defect_capture` | `references/defect-ratchet-and-guards.md` |
+| Closing a defect | Advance or atomic verify | `rsi defect verify <ID>` / `rsi_defect_advance` | `references/defect-ratchet-and-guards.md` |
+| Before generation dispatch | Compile & lint prompt | `rsi guard compile` + `rsi guard check [--advisory]` | `references/defect-ratchet-and-guards.md` |
+| Ready for sign-off | Independent review (`gen != rev`) | `rsi review submit ...` / `rsi_review_submit` | `references/blind-bar-and-independent-review.md` |
+| Escaping local basin | Branch from Pareto elite | `rsi frontier --select-diverse` + `rsi run --from-iter <N>` | `references/dual-loop-protocol.md` |
+| End of cycle | Distill `LESSONS.md` | `rsi distill` / `rsi_distill` | `references/dual-loop-protocol.md` |
+| Sanity check | Validate `.rsi/` state | `rsi doctor --json` (CLI) | `references/dual-loop-protocol.md` |
 
 ## The Dual Loop & Inner-vs-Outer Triage
 
 Every evaluator returns an `EvaluationReport`:
-- `compositeScore`: weighted scalar used to accept or reject inner-loop patches.
+- `compositeScore`: weighted scalar for inner-loop accept/reject.
 - `axes`: per-dimension measurements.
-- `guardrails`: binary hard gates (`passed: true/false`). **Any failed guardrail blocks promotion**, even if `compositeScore` rises.
+- `guardrails`: hard gates (`passed: true/false`, optional `violationMagnitude`). **Any failed guardrail blocks promotion**, even if `compositeScore` rises. In Phase-I repair, `REPAIR_KEEP` advances on fewer failed guardrails, then smaller `violationMagnitude`, then higher score.
 - `bottlenecks`: ranked gaps labeled either:
-  - **`INNER_LOOP_TUNABLE`** -> numeric parameters, post-processing thresholds, filter weights, or policy knobs. Tune via `rsi run --patch` one hypothesis at a time.
-  - **`OUTER_LOOP_GENERATION`** -> structural flaws (wrong anatomy, broken layout, missing tool call, bad framing). Do **not** hide behind inner-loop knob tweaks. Patch the generator/prompt, capture a defect if recurring, and repair **only the failing `faultUnits`**.
+  - **`INNER_LOOP_TUNABLE`** -> numeric knobs/thresholds. Tune via `rsi run --patch` one hypothesis at a time.
+  - **`OUTER_LOOP_GENERATION`** -> structural flaws. Patch the generator/prompt, capture a defect, and repair **only failing `faultUnits`**.
 
 ## The 5-Step Closed-Loop Defect Ratchet
 
-Whenever a defect is discovered (by a human, evaluator, or reviewer), never fix
-only the visible symptom. Advance it through all 5 stages:
-
-1. **Capture** (`open`): Log exact root cause, affected `units`, severity, and concrete positive/negative guard rules via `rsi defect add`.
-2. **Retroactive Sweep** (`swept`): Scan every existing unit/asset/trace in the workspace for the same root-cause pattern—not just the unit where it was first spotted.
-3. **Seal Guardrail** (`guarded`): Compile the defect into the active prompt guard (`rsi guard compile`) and block future dispatches with `rsi guard check` (negation-aware: bans like `"no background music"` pass only when properly negated, while missing required locks or forbidden phrases fail).
-4. **Upgrade Gate** (`gated`): Add a deterministic check or evaluator assertion so the failure fails automatically if it ever recurs.
-5. **Targeted Fix & Independent Review** (`verified`): Repair **only the failing units** (never regenerate passing siblings), verify the upgraded gate passes, and record an independent `PASS` review (`generator != reviewer`).
+1. **Capture** (`open`): Log root cause, `units`, severity, and guards via `rsi defect add`.
+2. **Retroactive Sweep** (`swept`): Scan every existing unit for the same pattern.
+3. **Seal Guardrail** (`guarded`): Compile (`rsi guard compile`) and lint (`rsi guard check`). Tri-state verdict: `pass` | `needs_semantic_review` (escalate ambiguous contrast/quoting to semantic critic) | `block`.
+4. **Upgrade Gate** (`gated`): Add a deterministic, non-circular evaluator check.
+5. **Targeted Fix & Review** (`verified`): Repair failing units only, verify the gate, and record an independent `PASS` review (`generator != reviewer`).
 
 ## Non-Negotiable Rules
 
-1. **`generator != reviewer`:** The agent or model identity that produced an artifact **cannot** submit the approving `PASS` review for that same unit.
-2. **Anti-Reward-Hacking (Non-Circular Grading):** Never grade a prompt or output by checking whether it contains the magic wording you just edited into it. Grade observable downstream effects: pixel geometry/alpha, rendered layout/contrast, executed tool side-effects, or independent blind A/B preference.
-3. **One Hypothesis Per Run:** Change one logical knob or policy rule per `rsi run` call so the `ledger.jsonl` attributes every delta accurately. Always establish a `--baseline` first.
-4. **Never Hide Regression Behind Weighted Averages:** Hard guardrails veto composite score gains. Revert immediately when a guardrail fails.
-5. **Surgical Unit Repair:** When `sheet_02:TR` or `clip_04` fails, patch `sheet_02:TR` or `clip_04_v2`—preserve already-passing units intact.
-6. **File-Backed Memory:** Keep all state inside `.rsi/` (`config.json`, `best_config.json`, `defects.json`, `ledger.jsonl`, `reviews.json`, `next_gen_patches.json`, `RSI_LOG.md`, `LESSONS.md`) so fresh context windows can resume cleanly with zero hallucinated history.
+1. **`generator != reviewer`:** The producer cannot submit the approving `PASS` review for that unit.
+2. **Anti-Reward-Hacking:** Grade observable downstream effects, never magic wording you just edited in.
+3. **One Hypothesis Per Run:** Change one knob per `rsi run` call; always establish a `--baseline` first.
+4. **Hard Guardrail Veto:** Never hide regression behind weighted averages. Revert immediately on veto.
+5. **Surgical Unit Repair:** Patch only failing units; preserve already-passing siblings intact.
+6. **File-Backed Memory:** Keep all state inside `.rsi/` (`config.json`, `best_config.json`, `best_repair.json`, `defects.json`, `ledger.jsonl`, `reviews.json`, `next_gen_patches.json`, `RSI_LOG.md`, `LESSONS.md`).
 
 ## CLI Fallback Rule
 
 If MCP tools (`rsi_init`, `rsi_status`, `rsi_guard_compile`, `rsi_guard_check`,
 `rsi_defect_capture`, `rsi_defect_advance`, `rsi_run_iteration`,
-`rsi_review_submit`, `rsi_distill`) are unavailable in your harness, invoke the
-identical CLI commands with `--json` via `npx -y rsi-anything <command> --json`.
+`rsi_review_submit`, `rsi_distill`) are unavailable, invoke the CLI with
+`--json` via `npx -y rsi-anything <command> --json`.
 
 ## Progressive-Disclosure References
 
-Load only the reference file needed for the current step:
-- [`references/dual-loop-protocol.md`](references/dual-loop-protocol.md) — Workspace initialization, `EvaluationReport` JSON contract, `RSI_CANDIDATE_CONFIG` & `RSI_WORKSPACE` env vars, keep/revert discipline, and distillation.
-- [`references/defect-ratchet-and-guards.md`](references/defect-ratchet-and-guards.md) — Full 5-stage defect lifecycle, negation-aware guard compilation/checking, `--require`/`--forbid`/`--triggers`/`--scopes`, and common pitfalls.
-- [`references/blind-bar-and-independent-review.md`](references/blind-bar-and-independent-review.md) — Named reference bars, blind A/B protocol, `generator != reviewer` enforcement, `PASS`/`FAIL`/`SUPERSEDED` verdicts, and surgical retake versioning.
+- [`references/dual-loop-protocol.md`](references/dual-loop-protocol.md) — Init, `EvaluationReport` contract, env vars, keep/revert, distillation.
+- [`references/defect-ratchet-and-guards.md`](references/defect-ratchet-and-guards.md) — 5-stage defect lifecycle, tri-state negation-aware guardrails, flags.
+- [`references/blind-bar-and-independent-review.md`](references/blind-bar-and-independent-review.md) — Reference bars, blind A/B, `generator != reviewer`, retakes.

@@ -43,7 +43,11 @@ export type {
   VerifyDefectResult,
 } from "./core/defects.js";
 
-export { evaluateDecision } from "./core/decision.js";
+export {
+  computeGuardrailViolationMagnitude,
+  computeTotalViolationMagnitude,
+  evaluateDecision,
+} from "./core/decision.js";
 export type { EvaluateDecisionInput } from "./core/decision.js";
 
 export { computeFrontier, getWorkspaceFrontier } from "./core/frontier.js";

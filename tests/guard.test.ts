@@ -402,4 +402,63 @@ describe("Prompt Guard (negation-aware compiler & checker)", () => {
     expect(checkPrompt(negReqReg, "Export clip with no background music.").passed).toBe(true);
     expect(checkPrompt(negReqReg, "Export clip with ambient score.").passed).toBe(false);
   });
+
+  it("classifies tri-state verdicts (pass | needs_semantic_review | block) and honors advisory mode", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Artifact leak guard",
+      severity: "high",
+      forbiddenPatterns: ["motion\\s+blur", "drop\\s+shadow", "watermark"],
+    }));
+
+    // Clean pass.
+    const pass = checkPrompt(registry, "Render sharp frames with zero motion blur.");
+    expect(pass.verdict).toBe("pass");
+    expect(pass.passed).toBe(true);
+    expect(pass.reviewReasons).toBeUndefined();
+
+    // Clear unaffirmed violation -> hard block even in advisory mode.
+    const blockStrict = checkPrompt(registry, "Apply motion blur across the layer.");
+    expect(blockStrict.verdict).toBe("block");
+    expect(blockStrict.passed).toBe(false);
+    const blockAdv = checkPrompt(registry, "Apply motion blur across the layer.", { advisory: true });
+    expect(blockAdv.verdict).toBe("block");
+    expect(blockAdv.passed).toBe(false);
+
+    // Quoted example text -> needs_semantic_review.
+    for (const quoted of [
+      'Document bad example: "motion blur" should be flagged.',
+      "Log occurrences of `drop shadow` during inspection.",
+      "Detect labels matching 'watermark' in metadata.",
+    ]) {
+      const strict = checkPrompt(registry, quoted);
+      expect(strict.verdict, quoted).toBe("needs_semantic_review");
+      expect(strict.passed, quoted).toBe(false);
+      expect(strict.reviewReasons).toContain("quoted_example");
+
+      const adv = checkPrompt(registry, quoted, { advisory: true });
+      expect(adv.verdict, quoted).toBe("needs_semantic_review");
+      expect(adv.passed, quoted).toBe(true);
+    }
+
+    // Mixed quoted + unquoted match remains hard block.
+    const mixed = checkPrompt(registry, 'Reject "watermark" labels, and apply watermark to corner.');
+    expect(mixed.verdict).toBe("block");
+    expect(mixed.passed).toBe(false);
+
+    // Contrast/exception and double-negation ambiguity -> needs_semantic_review.
+    const contrast = checkPrompt(registry, "No watermark, but keep motion blur.");
+    expect(contrast.verdict).toBe("needs_semantic_review");
+    expect(contrast.passed).toBe(false);
+    expect(contrast.reviewReasons).toContain("contrast_with_negation");
+    expect(checkPrompt(registry, "No watermark, but keep motion blur.", { advisory: true }).passed).toBe(true);
+
+    const exception = checkPrompt(registry, "Use motion blur unless crisp mode is requested.");
+    expect(exception.verdict).toBe("needs_semantic_review");
+    expect(exception.reviewReasons).toContain("exception_clause");
+
+    const doubleNeg = checkPrompt(registry, "We cannot avoid motion blur in this legacy filter.");
+    expect(doubleNeg.verdict).toBe("needs_semantic_review");
+    expect(doubleNeg.reviewReasons).toContain("double_negation");
+  });
 });

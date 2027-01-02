@@ -108,7 +108,7 @@ describe("MCP stdio server (dist/cli.js mcp)", () => {
     expect(initResp.error).toBeUndefined();
     expect(initResp.result?.serverInfo).toMatchObject({
       name: "rsi-anything",
-      version: "2.2.0",
+      version: "2.3.0",
     });
 
     client.notify("notifications/initialized");
@@ -116,6 +116,8 @@ describe("MCP stdio server (dist/cli.js mcp)", () => {
     const listResp = await client.request("tools/list", {});
     expect(listResp.error).toBeUndefined();
     const tools = (listResp.result?.tools as Array<{ name: string }>) ?? [];
+    const schemaBytes = Buffer.byteLength(JSON.stringify(tools), "utf8");
+    expect(schemaBytes).toBeLessThanOrEqual(6200);
     const toolNames = tools.map((t) => t.name).sort();
     expect(toolNames).toEqual([
       "rsi_defect_advance",
@@ -199,6 +201,78 @@ describe("MCP stdio server (dist/cli.js mcp)", () => {
     expect(verPayload.stage).toBe("verified");
     expect(verPayload.alreadyVerified).toBe(false);
     expect(verPayload.gateName).toBe("mcp_gate");
+
+    // Verify rsi_defect_advance fast-forwards when stage="verified" (default verifyAll omitted),
+    // and still rejects skipping when verifyAll: false.
+    const capRes2 = await client.request("tools/call", {
+      name: "rsi_defect_capture",
+      arguments: {
+        dir: tmpDir,
+        title: "MCP stage verified fast-forward defect",
+        severity: "medium",
+        forbiddenPatterns: ["drop\\s+shadow"],
+      },
+    });
+    const capPayload2 = JSON.parse(
+      ((capRes2.result?.content as Array<{ text: string }>)[0]?.text) ?? "{}",
+    ) as { id: string };
+    const strictSkipRes = await client.request("tools/call", {
+      name: "rsi_defect_advance",
+      arguments: {
+        dir: tmpDir,
+        id: capPayload2.id,
+        stage: "verified",
+        verifyAll: false,
+      },
+    });
+    expect(strictSkipRes.result?.isError).toBe(true);
+    expect(
+      ((strictSkipRes.result?.content as Array<{ text: string }>)[0]?.text) ?? "",
+    ).toMatch(/next legal stage is/i);
+
+    const ffRes = await client.request("tools/call", {
+      name: "rsi_defect_advance",
+      arguments: {
+        dir: tmpDir,
+        id: capPayload2.id,
+        stage: "verified",
+        evidence: "fast-forwarded",
+      },
+    });
+    expect(ffRes.result?.isError).toBeUndefined();
+    const ffPayload = JSON.parse(
+      ((ffRes.result?.content as Array<{ text: string }>)[0]?.text) ?? "{}",
+    ) as { stage: string; alreadyVerified: boolean };
+    expect(ffPayload.stage).toBe("verified");
+    expect(ffPayload.alreadyVerified).toBe(false);
+
+    // Verify rsi_guard_check tri-state + advisory option over MCP.
+    const guardStrict = await client.request("tools/call", {
+      name: "rsi_guard_check",
+      arguments: {
+        dir: tmpDir,
+        prompt: 'Bad example: "drop shadow".',
+      },
+    });
+    const guardStrictPayload = JSON.parse(
+      ((guardStrict.result?.content as Array<{ text: string }>)[0]?.text) ?? "{}",
+    ) as { passed: boolean; verdict: string };
+    expect(guardStrictPayload.verdict).toBe("needs_semantic_review");
+    expect(guardStrictPayload.passed).toBe(false);
+
+    const guardAdv = await client.request("tools/call", {
+      name: "rsi_guard_check",
+      arguments: {
+        dir: tmpDir,
+        prompt: 'Bad example: "drop shadow".',
+        advisory: true,
+      },
+    });
+    const guardAdvPayload = JSON.parse(
+      ((guardAdv.result?.content as Array<{ text: string }>)[0]?.text) ?? "{}",
+    ) as { passed: boolean; verdict: string };
+    expect(guardAdvPayload.verdict).toBe("needs_semantic_review");
+    expect(guardAdvPayload.passed).toBe(true);
 
     // Verify rsi_run_iteration with v2.2 params + checkoutBeforeRun + rsi_status includeFrontier.
     const policyPath = path.join(tmpDir, "policy.mjs");

@@ -44,6 +44,7 @@ export const BestRepairFileSchema = z.object({
   iteration: z.number().int().min(1),
   compositeScore: z.number().finite(),
   failedGuardrailCount: z.number().int().min(1),
+  violationMagnitude: z.number().finite().min(0).optional(),
   failedGuardrails: z.array(z.string()),
   params: z.record(z.string(), z.unknown()),
   metrics: z.record(z.string(), z.number().finite()).optional(),
@@ -116,6 +117,7 @@ export const GuardrailResultSchema = z.preprocess(
     nonCircular: z.boolean().optional(),
     value: z.union([z.number(), z.string(), z.boolean()]).optional(),
     threshold: z.union([z.number(), z.string(), z.boolean()]).optional(),
+    violationMagnitude: z.number().finite().min(0).optional(),
     detail: z.string().optional(),
   }),
 );
