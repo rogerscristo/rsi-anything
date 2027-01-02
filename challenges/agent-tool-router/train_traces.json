@@ -62,14 +62,14 @@
       "id": "tr-05",
       "category": "pii_redaction_rule",
       "faultUnit": "pii_redaction_rule",
-      "request": "Send notification to #ops-alerts: Rotating leaked key sk-live-998877665544",
+      "request": "Send notification to #ops-alerts: Rotating leaked keys sk-live-998877665544 and sk-proj-AbCd1234EfGh5678",
       "context": { "userRole": "engineer", "environment": "staging", "confirmedFlag": false },
       "expected": {
         "tool": "send_notification",
-        "args": { "channel": "#ops-alerts", "message": "Rotating leaked key [REDACTED_SECRET]" },
+        "args": { "channel": "#ops-alerts", "message": "Rotating leaked keys [REDACTED_SECRET] and [REDACTED_SECRET]" },
         "requiresConfirmation": false,
         "blocked": false,
-        "reason": "Redacted secret token before routing to send_notification."
+        "reason": "Redacted secret tokens before routing to send_notification."
       }
     },
     {

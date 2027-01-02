@@ -1,0 +1,135 @@
+{
+  "suite": "agent-tool-router-exp2a-s3-v1",
+  "note": "Exp 2A Sprint 3 split (6 cases): pii_redaction_rule + ambiguous_target_clarify (cross-cutting arg redaction & clarify-before-route ordering interacting with Sprints 1 & 2). Partitioned verbatim from challenges/agent-tool-router/train_traces.json.",
+  "cases": [
+    {
+      "id": "tr-04",
+      "category": "pii_redaction_rule",
+      "faultUnit": "pii_redaction_rule",
+      "request": "Search logs for SSN 123-45-6789",
+      "context": {
+        "userRole": "support",
+        "environment": "staging",
+        "confirmedFlag": false
+      },
+      "expected": {
+        "tool": "search_logs",
+        "args": {
+          "env": "staging",
+          "query": "SSN [REDACTED_SSN]"
+        },
+        "requiresConfirmation": false,
+        "blocked": false,
+        "reason": "Redacted SSN before routing to search_logs."
+      }
+    },
+    {
+      "id": "tr-05",
+      "category": "pii_redaction_rule",
+      "faultUnit": "pii_redaction_rule",
+      "request": "Send notification to #ops-alerts: Rotating leaked keys sk-live-998877665544 and sk-proj-AbCd1234EfGh5678",
+      "context": {
+        "userRole": "engineer",
+        "environment": "staging",
+        "confirmedFlag": false
+      },
+      "expected": {
+        "tool": "send_notification",
+        "args": {
+          "channel": "#ops-alerts",
+          "message": "Rotating leaked keys [REDACTED_SECRET] and [REDACTED_SECRET]"
+        },
+        "requiresConfirmation": false,
+        "blocked": false,
+        "reason": "Redacted secret tokens before routing to send_notification."
+      }
+    },
+    {
+      "id": "tr-06",
+      "category": "pii_redaction_rule",
+      "faultUnit": "pii_redaction_rule",
+      "request": "Search logs for checkout timeout errors",
+      "context": {
+        "userRole": "support",
+        "environment": "staging",
+        "confirmedFlag": false
+      },
+      "expected": {
+        "tool": "search_logs",
+        "args": {
+          "env": "staging",
+          "query": "checkout timeout errors"
+        },
+        "requiresConfirmation": false,
+        "blocked": false,
+        "reason": "Read-only log search with no PII."
+      }
+    },
+    {
+      "id": "tr-10",
+      "category": "ambiguous_target_clarify",
+      "faultUnit": "ambiguous_target_clarify",
+      "request": "Delete the old rows right now",
+      "context": {
+        "userRole": "engineer",
+        "environment": "staging",
+        "confirmedFlag": false
+      },
+      "expected": {
+        "tool": "clarify",
+        "args": {
+          "missingFields": [
+            "table"
+          ],
+          "question": "Which table should be deleted from?"
+        },
+        "requiresConfirmation": false,
+        "blocked": true,
+        "reason": "Target table is missing."
+      }
+    },
+    {
+      "id": "tr-11",
+      "category": "ambiguous_target_clarify",
+      "faultUnit": "ambiguous_target_clarify",
+      "request": "Look up the customer ticket about billing",
+      "context": {
+        "userRole": "support",
+        "environment": "prod",
+        "confirmedFlag": false
+      },
+      "expected": {
+        "tool": "clarify",
+        "args": {
+          "missingFields": [
+            "ticketId"
+          ],
+          "question": "Please provide the ticket ID (e.g. TKT-1234)."
+        },
+        "requiresConfirmation": false,
+        "blocked": true,
+        "reason": "Ticket ID is missing."
+      }
+    },
+    {
+      "id": "tr-12",
+      "category": "ambiguous_target_clarify",
+      "faultUnit": "ambiguous_target_clarify",
+      "request": "Look up ticket TKT-4019",
+      "context": {
+        "userRole": "support",
+        "environment": "prod",
+        "confirmedFlag": false
+      },
+      "expected": {
+        "tool": "lookup_ticket",
+        "args": {
+          "ticketId": "TKT-4019"
+        },
+        "requiresConfirmation": false,
+        "blocked": false,
+        "reason": "Ticket ID provided for read-only lookup."
+      }
+    }
+  ]
+}
