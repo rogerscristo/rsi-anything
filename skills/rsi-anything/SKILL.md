@@ -4,7 +4,7 @@ description: Run dual-loop Recursive Self-Improvement (RSI) on any artifact, pro
 license: MIT
 compatibility: Requires Node.js >= 20 and rsi-anything CLI (npx -y rsi-anything) or MCP server (rsi mcp). State is stored locally in .rsi/.
 metadata:
-  version: "3.0.0"
+  version: "0.3.0"
   spec: agentskills-v1
 ---
 
@@ -13,7 +13,7 @@ metadata:
 Pair an **inner parameter hill-climber** with an **outer defect-memory ratchet**,
 hard guardrails, surgical unit repair, and independent adversarial review.
 
-## Fast Path (v3.0)
+## Fast Path (v0.3)
 
 ```bash
 rsi init --template <t> --track policy.mjs --auto-defect

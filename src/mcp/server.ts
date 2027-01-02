@@ -30,6 +30,7 @@ import {
   resolveWorkspaceRoot,
 } from "../core/storage.js";
 import { initWorkspace } from "../core/templates.js";
+import { VERSION } from "../version.js";
 
 function jsonResult(data: unknown) {
   return {
@@ -58,7 +59,7 @@ function errorResult(err: unknown) {
 export function createRsiMcpServer(): McpServer {
   const server = new McpServer({
     name: "rsi-anything",
-    version: "3.0.0",
+    version: VERSION,
   });
 
   server.tool(

@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.0.0] - 2027-01-02
+## [0.3.0] - 2027-01-02
 
 ### Added
 
@@ -28,18 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     (`qwen2.5:3b` / `Qwen 2.5 3B`): across 300 unseen prompts (Sets B/C/D,
     `paper/results/exp2b-v3-cascade-qwen25-3b-clean.json`), FPR dropped from
     `23.33%` to `0.00%` (`100.0%` precision, `86.0%` recall, `92.47%` F1).
-- **Zero New Dependencies**:
-  - Kept runtime dependencies strictly to `@modelcontextprotocol/sdk` and `zod`.
-  - Unit test suite expanded to **74/74 passing tests**.
-
-### Changed
-
-- Updated `skills/rsi-anything/SKILL.md` and `rsi mcp` server version to `3.0.0`.
-
-## [2.3.0] - 2027-01-02
-
-### Added
-
 - **Continuous Phase-I Feasibility Margin (`REPAIR_KEEP`)**:
   - Tracks `.rsi/best_repair.json` with `violationMagnitude` progress before a
     feasible incumbent exists.
@@ -53,6 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `guard check` now emits `pass`, `needs_semantic_review`, or `block` (plus
     `--advisory`).
   - `frontier` / `archive` now supports `--select-diverse` for branching.
+- **Zero New Dependencies**:
+  - Kept runtime dependencies strictly to `@modelcontextprotocol/sdk` and `zod`.
+  - Unit test suite expanded to **74/74 passing tests**.
 
 ### Changed
 
@@ -60,15 +51,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Trimmed static tool-schema footprint from `10,138 B` down to **`6,112 B`**.
   - Added `fromIter`, `trackedFiles`, `autoDefect`, `verifyAll`,
     `includeFrontier`, and `advisory` support.
+- **Single Source of Truth for Runtime Version**:
+  - CLI (`rsi --version`) and MCP server (`rsi mcp`) now read `VERSION`
+    directly from `package.json` via `src/version.ts` (zero new dependencies).
+  - Reset pre-1.0 SemVer progression to `0.1.0` -> `0.2.0` -> `0.3.0`.
 
-## [2.2.0-paper] - 2027-01-02
+## [0.2.0] - 2027-01-02
 
 ### Added
 
-- Frozen research paper archive tagged `v2.2.0-paper` (`paper/PAPER.md`,
-  `paper/paper.tex`, `paper/scripts/make_tables.mjs`) covering 134 audited
-  agent runs and 300 Exp 2B prompt cases across `GPT-5.6-Luna`,
-  `Claude Sonnet 5.5`, and `SubQ Savant 1.4`.
+- **Benchmark Expansion (18 Open-Ended Benchmarks)**:
+  - Expanded `challenges/` to 18 unscripted benchmarks across visual/creative
+    RSI, algorithmic discovery, outer-loop defect ratchets, and external coding
+    and ML wrappers.
+- **Phase-I, Auto-Revert & Guard Foundations**:
+  - Initial Phase-I repair tracking, auto-revert ratchet, and deterministic
+    prompt guard evaluation foundations used in the empirical study.
+- **Frozen Research Paper Archive**:
+  - Frozen research paper archive (`paper/PAPER.md`, `paper/paper.tex`,
+    `paper/scripts/make_tables.mjs`) covering 134 audited agent runs and 300
+    Exp 2B prompt cases across `GPT-5.6-Luna`, `Claude Sonnet 5.5`, and
+    `SubQ Savant 1.4`. Preserved under historical git tag `v2.2.0-paper`.
 
 ## [0.1.0] - 2027-01-01
 

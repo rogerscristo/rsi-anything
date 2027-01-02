@@ -50,8 +50,7 @@ import {
 } from "./core/storage.js";
 import { initWorkspace } from "./core/templates.js";
 import { startMcpStdioServer } from "./mcp/server.js";
-
-const VERSION = "3.0.0";
+import { VERSION } from "./version.js";
 
 const BOOLEAN_FLAGS = new Set([
   "json",

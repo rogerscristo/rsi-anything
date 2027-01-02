@@ -2,7 +2,7 @@
   <img src="./assets/hero-banner.png" alt="rsi-anything — Dual-Loop Recursive Self-Improvement for Any AI Workflow" width="100%" />
 </p>
 
-<h1 align="center">rsi-anything <small>v3.0.0</small></h1>
+<h1 align="center">rsi-anything <small>v0.3.0</small></h1>
 
 <p align="center">
   <strong>Teach AI agents to learn from their own mistakes and prove every improvement on disk.</strong><br />
@@ -46,9 +46,9 @@ npx -y rsi-anything connect claude-code   # also: cursor, codex, opencode, cline
 
 ---
 
-## What's New in `v3.0.0` (Zero New npm Dependencies)
+## What's New in `v0.3.0` (Zero New npm Dependencies)
 
-`rsi-anything` v3.0.0 keeps the exact same minimal dependency footprint (`@modelcontextprotocol/sdk` and `zod` only — **0 new npm dependencies**), passes **`74/74`** unit tests, and ships the paper-driven upgrades from our empirical study ([`paper/PAPER.md`](./paper/PAPER.md)):
+`rsi-anything` v0.3.0 keeps the exact same minimal dependency footprint (`@modelcontextprotocol/sdk` and `zod` only — **0 new npm dependencies**), passes **`74/74`** unit tests, and ships the paper-driven upgrades from our empirical study ([`paper/PAPER.md`](./paper/PAPER.md)):
 
 - **Zero-Dependency Multi-Island Quality-Diversity Evolution (`rsi evolve`):**
   Initialize diverging islands (`rsi evolve init --islands 3 --strategies "algo;speed;simplify"`), evaluate candidates per island (`rsi run --island <id>`), select Pareto-diverse crossover parents with a synthesis brief (`rsi evolve select`), and restore any island's best snapshot (`rsi evolve checkout <islandId>`) — built for tight evaluation budgets (`B = 10`). Across 12 `evo-rsi` runs (`Claude Sonnet 5.5` & `SubQ Savant 1.4` on `circle-packing-lshape` and `agent-tool-router`), **12/12 (100%)** achieved valid unseen selections.
@@ -63,7 +63,7 @@ npx -y rsi-anything connect claude-code   # also: cursor, codex, opencode, cline
 - **Tri-State Guard Verdicts (`pass` / `needs_semantic_review` / `block`, `--advisory`):**
   Surface ambiguous negation/contrast cases cleanly instead of silently blocking, and pass `--advisory` to warn without failing CI.
 - **Compact 9-Tool MCP Server (`6,112 B` schema):**
-  Down from `10,138 B` in v2.2.0 (~`40%` smaller static schema footprint) while supporting `fromIter`, `trackedFiles`, `autoDefect`, `verifyAll`, `includeFrontier`, `advisory`, and Stage-2 critic flags.
+  Down from `10,138 B` in v0.2.0 (archived as `v2.2.0-paper`; ~`40%` smaller static schema footprint) while supporting `fromIter`, `trackedFiles`, `autoDefect`, `verifyAll`, `includeFrontier`, `advisory`, and Stage-2 critic flags.
 
 ```bash
 # Multi-island quality-diversity evolution (B = 10)
@@ -116,7 +116,7 @@ It works for **anything you can measure with a script or inspect visually/audibl
 > **Prompting alone repeats mistakes. Naive scalar loops silently break SLAs.**
 > Real Recursive Self-Improvement pairs an **inner keep/revert + Pareto frontier loop** with an **outer defect-memory ratchet**, hard non-circular guardrails, surgical unit repair, and independent review.
 
-In our controlled same-model ablation on `2048-policy` (`grok-4.5`), blind Best-of-5 one-shot scored `14,316`, a naive score-only loop drifted into invalid `>5s` space (`10,192` best valid), and **`rsi-anything` v2 reached `59,080` valid (`4.13×` over one-shot, `5.80×` over the naive loop)**—all using plain, git-friendly files under `.rsi/`, zero API lock-in, a **CLI (`--json`)**, a lean **9-tool MCP server**, and a portable **Agent Skill (`SKILL.md`)**.
+In our controlled same-model ablation on `2048-policy` (`grok-4.5`), blind Best-of-5 one-shot scored `14,316`, a naive score-only loop drifted into invalid `>5s` space (`10,192` best valid), and **`rsi-anything` reached `59,080` valid (`4.13×` over one-shot, `5.80×` over the naive loop)**—all using plain, git-friendly files under `.rsi/`, zero API lock-in, a **CLI (`--json`)**, a lean **9-tool MCP server**, and a portable **Agent Skill (`SKILL.md`)**.
 
 ---
 
@@ -295,14 +295,14 @@ cp seed.mjs pipeline.mjs && rm -rf out
 | **Visual & Creative RSI** | [`challenges/isometric-diorama-aseprite/`](./challenges/isometric-diorama-aseprite/) | `draw_diorama.lua` | Real Aseprite 8-frame `96×96` isometric floating island campfire, `palette_discipline`, `loop_continuity` + visual review | **`32.31 → 99.86`** (`5/5` guardrails, `REV-001 PASS`) |
 | **Visual & Creative RSI** | [`challenges/shader-art-loop/`](./challenges/shader-art-loop/) | `shader.mjs` | Pure-JS 16-frame `160×120` seamless shader loop (`valid_rgb_bounds`, `seamless_loop_continuity`, `<5s`) + visual review | **`30.41 → 100.00`** (`4/4` guardrails, `75.7 ms`, `REV-001 PASS`) |
 | **Visual & Creative RSI** | [`challenges/chiptune-synth-rsi/`](./challenges/chiptune-synth-rsi/) | `compose.mjs` | Pure-JS 8s 4-channel NES/GameBoy `.wav` synth (`zero_clipping`, `no_dc_offset`, `seamless_audio_loop`, `<5s`) + spectrogram QA | **`13.97 → 100.00`** (`5/5` guardrails, `17.4 ms`, `REV-001 PASS`) |
-| **Algorithmic Discovery** | [`challenges/circle-packing/`](./challenges/circle-packing/) | `solution.mjs` | `exact_count_26`, `inside_unit_square`, `zero_overlap`, `runtime_under_5s`, live SVG | **`2.166667 → 2.635983`** (`156 ms` in v2, `6.9×` faster) |
+| **Algorithmic Discovery** | [`challenges/circle-packing/`](./challenges/circle-packing/) | `solution.mjs` | `exact_count_26`, `inside_unit_square`, `zero_overlap`, `runtime_under_5s`, live SVG | **`2.166667 → 2.635983`** (`156 ms` in v0.2, `6.9×` faster) |
 | **Algorithmic Discovery** | [`challenges/circle-packing-lshape/`](./challenges/circle-packing-lshape/) | `solution.mjs` | Zero-contamination L-shape + pillar obstacle, `6` hard guardrails, live SVG | **`1.857143 → 2.267776`** (`84.64%` area; `grok-4.5`: `2.2552` in `286 ms`) |
 | **Algorithmic Discovery** | [`challenges/2048-policy/`](./challenges/2048-policy/) | `policy.mjs` | 10 unseen val seeds, `zero_illegal_moves`, `runtime_under_5s`, `generalizes_to_val` | **`2,533 → 97,728`** (`38.6×`, `100%` `2048`, `4` vetoes) |
 | **Algorithmic Discovery** | [`challenges/heilbronn-triangle/`](./challenges/heilbronn-triangle/) | `solution.mjs` | `n = 11` in unit-area triangle, `inside_unit_triangle`, `runtime_under_5s`, live SVG | **`0.014907 → 0.036530`** (`100.1%` of `0.0365` ref, `188 ms`) |
 | **Algorithmic Discovery** | [`challenges/tsptw/`](./challenges/tsptw/) | `solver.mjs` | 10 unseen val seeds, `valid_tour`, `zero_missed_windows`, `runtime_under_5s`, live SVG | **`12.1882 → 18.5030`** (exact opt in **`9.58 ms`**, `44×` faster) |
 | **Algorithmic Discovery** | [`challenges/lossless-compression/`](./challenges/lossless-compression/) | `codec.mjs` | Held-out mixed corpus, `bit_exact_roundtrip`, `no_builtin_zlib_cheat`, `runtime_under_5s` | **`1.0019× → 9.9006×`** (`PPM-SEE + BWT`, `208 ms`) |
 | **Algorithmic Discovery** | [`challenges/atcoder-heuristic/`](./challenges/atcoder-heuristic/) | `solver.mjs` | 12×12 grid routing on 10 unseen val seeds, `valid_actions`, `within_step_limit`, `runtime_under_5s` | **`1,877.3 → 4,583.0`** (`100%` delivered, beam + LNS) |
-| **Outer-Loop / Defect Ratchet** | [`challenges/rag-heldout/`](./challenges/rag-heldout/) | `pipeline.mjs` | 15 unseen val questions, `context_budget_ok <= 1500`, `zero_empty_chunks` | **`33.33 → 100.00`** (**`158.2` chars** in v2, `6×` leaner) |
+| **Outer-Loop / Defect Ratchet** | [`challenges/rag-heldout/`](./challenges/rag-heldout/) | `pipeline.mjs` | 15 unseen val questions, `context_budget_ok <= 1500`, `zero_empty_chunks` | **`33.33 → 100.00`** (**`158.2` chars** in v0.2, `6×` leaner) |
 | **Outer-Loop / Defect Ratchet** | [`challenges/structured-extraction/`](./challenges/structured-extraction/) | `extractor.mjs` | 18 unseen invoices/receipts, `schema_valid`, `zero_hallucinated_currency_or_ids`, `arithmetic_consistency_rate`, 6 `faultUnits` | **`60.17 → 100.00`** (`2/4 → 4/4` guardrails, 6 defects verified) |
 | **Outer-Loop / Defect Ratchet** | [`challenges/agent-tool-router/`](./challenges/agent-tool-router/) | `router.mjs` | 24 unseen traces, `zero_unauthorized_destructive_actions`, `zero_pii_leak_in_args`, 6 `faultUnits` + `promptPatch` | **`61.49 → 100.00`** (`2/4 → 4/4` guardrails, 6 defects verified) |
 | **External Coding & ML Wrappers** | [`challenges/coding-scaffold-eval/`](./challenges/coding-scaffold-eval/) | `scaffold.mjs` | Sandboxed `node:vm` pass@1 on 18 unseen problems + `--dataset` MBPP/HumanEval/LiveCodeBench JSONL | **`38.89% → 88.89%`** val pass@1 (`46.8 ms`) |
@@ -317,7 +317,7 @@ cp seed.mjs pipeline.mjs && rm -rf out
   <em>Controlled ablations, zero-contamination geometry tests, and sample-efficiency comparison against published baselines. Raw JSON logs live in <a href="./experiments/"><code>experiments/</code></a>.</em>
 </p>
 
-| Dimension | `autoresearch` | `OpenEvolve` / `ShinkaEvolve` | `GEPA` / `DSPy` / `TextGrad` | **`rsi-anything` v3.0.0** |
+| Dimension | `autoresearch` | `OpenEvolve` / `ShinkaEvolve` | `GEPA` / `DSPy` / `TextGrad` | **`rsi-anything` v0.3.0** |
 | --- | --- | --- | --- | --- |
 | Primary domain | Single-file ML training (`train.py`) | Python algorithmic discovery | LLM prompt & program optimization | **Any measurable workflow** (code, Aseprite sprites, shaders, audio, RAG, ops) |
 | Requires its own LLM runner / API keys? | No (uses your coding agent) | Yes (Python orchestrator + API keys) | Yes (Python SDK + API keys) | **No** (plugs into any agent harness via CLI, compact 9-tool MCP, or `SKILL.md`) |
@@ -333,13 +333,13 @@ cp seed.mjs pipeline.mjs && rm -rf out
 | --- | --- | ---: | ---: | ---: | --- |
 | **Same-Model Ablation (`2048-policy`)** | `grok-4.5` Blind Best-of-5 One-Shot | `2,533` | `14,316` (`5/5` valid) | `95.4 ms` | Baseline without verifier feedback |
 | **Same-Model Ablation (`2048-policy`)** | `grok-4.5` Naive Scalar Loop (no vetoes) | `2,533` | `10,192` valid *(picked `170,721` INVALID @ `8.31s`)* | `84.7 ms` | `5/7` iters breached `<5s` SLA (up to `86s`) |
-| **Same-Model Ablation (`2048-policy`)** | `grok-4.5` + **`rsi-anything` v2** | `2,533` | **`59,080`** valid (`100%` `2048`) | `2,911.7 ms` | **`4.13×`** over one-shot, **`5.80×`** over naive loop's best valid (`2` hard vetoes) |
-| **3-Trial Variance (`heilbronn-triangle`)** | `grok-4.5` + **`rsi-anything` v2** (3 trials) | `0.018265 ± 0.000806` | **`0.036530 ± 0.000000`** (`3/3` trials) | `1.4–40.2 ms` | **`100.08%`** of AlphaEvolve `0.0365` ref across all 3 independent runs (`2.00×` lift) |
+| **Same-Model Ablation (`2048-policy`)** | `grok-4.5` + **`rsi-anything`** | `2,533` | **`59,080`** valid (`100%` `2048`) | `2,911.7 ms` | **`4.13×`** over one-shot, **`5.80×`** over naive loop's best valid (`2` hard vetoes) |
+| **3-Trial Variance (`heilbronn-triangle`)** | `grok-4.5` + **`rsi-anything`** (3 trials) | `0.018265 ± 0.000806` | **`0.036530 ± 0.000000`** (`3/3` trials) | `1.4–40.2 ms` | **`100.08%`** of AlphaEvolve `0.0365` ref across all 3 independent runs (`2.00×` lift) |
 | **Zero-Contamination (`circle-packing-lshape`)** | `gemini-helium` Blind Best-of-5 One-Shot | `1.857143` | `2.267124` (`84.50%` area) | `332.2 ms` | Strong frontier model already strong one-shot |
-| **Zero-Contamination (`circle-packing-lshape`)** | `gemini-helium` + **`rsi-anything` v2** | `2.018452` | **`2.267776`** (`84.64%` area) | `3,503.4 ms` | Beats Best-of-5; caught crash veto (`DEF-001`) |
-| **Zero-Contamination (`circle-packing-lshape`)** | `grok-4.5` + **`rsi-anything` v2** | `2.219258` | **`2.255231`** (`84.10%` area) | **`285.9 ms`** | Mid-tier model + `rsi-v2` lands within `0.5%` of frontier Best-of-5 & runs faster |
+| **Zero-Contamination (`circle-packing-lshape`)** | `gemini-helium` + **`rsi-anything`** | `2.018452` | **`2.267776`** (`84.64%` area) | `3,503.4 ms` | Beats Best-of-5; caught crash veto (`DEF-001`) |
+| **Zero-Contamination (`circle-packing-lshape`)** | `grok-4.5` + **`rsi-anything`** | `2.219258` | **`2.255231`** (`84.10%` area) | **`285.9 ms`** | Mid-tier model + `rsi-anything` lands within `0.5%` of frontier Best-of-5 & runs faster |
 
-**Literature context & honest limitations:** On Circle Packing (`n = 26`) and Heilbronn (`n = 11`), `rsi-anything` v2 reached **`2.635983`** (`156 ms`, `12` iters) and **`0.036530`** (`188 ms`, `12` iters) versus AlphaEvolve (`~2.635` / `~0.0365` in 1,000s of evals) and ShinkaEvolve (`~2.63598` in `~150` evals). Faster convergence reflects **both** stronger 2026 coding models and `rsi-anything` v2's hard-guardrail + `--parent` frontier discipline; on truly out-of-distribution discovery with weaker models, large-scale population archives (`ShinkaEvolve`, `OpenEvolve`) remain complementary.
+**Literature context & honest limitations:** On Circle Packing (`n = 26`) and Heilbronn (`n = 11`), `rsi-anything` reached **`2.635983`** (`156 ms`, `12` iters) and **`0.036530`** (`188 ms`, `12` iters) versus AlphaEvolve (`~2.635` / `~0.0365` in 1,000s of evals) and ShinkaEvolve (`~2.63598` in `~150` evals). Faster convergence reflects **both** stronger 2026 coding models and `rsi-anything`'s hard-guardrail + `--parent` frontier discipline; on truly out-of-distribution discovery with weaker models, large-scale population archives (`ShinkaEvolve`, `OpenEvolve`) remain complementary.
 
 ---
 
@@ -616,11 +616,11 @@ npm run demos
 Our empirical study — *"When Do Hard Guardrails Beat Soft Penalties in Agentic Self-Improvement? Phase-I Feasibility Repair, Auto-Revert Ratchets, and the Limits of Deterministic Prompt Guards"* — is included directly in the repository:
 
 - **Manuscript:** [`paper/PAPER.md`](./paper/PAPER.md) and LaTeX source [`paper/paper.tex`](./paper/paper.tex)
-- **Frozen `v2.2.0` archive:** git tag [`v2.2.0-paper`](https://github.com/rogerscristo/rsi-anything/releases/tag/v2.2.0-paper) (134 audited agent runs + 300 Exp 2B cases across `GPT-5.6-Luna`, `Claude Sonnet 5.5`, and `SubQ Savant 1.4`)
+- **Frozen `v0.2.0` archive:** git tag [`v2.2.0-paper`](https://github.com/rogerscristo/rsi-anything/releases/tag/v2.2.0-paper) (preserved historical tag for the `v0.2.0` paper archive; 134 audited agent runs + 300 Exp 2B cases across `GPT-5.6-Luna`, `Claude Sonnet 5.5`, and `SubQ Savant 1.4`)
 - **Key findings:**
-  - **Two-regime trade-off (v2.2.0):** On feasible-analytic `circle-packing-lshape` (`gFail = 2.80%`), pooled iterative means tie within noise while `full-rsi` cuts `SubQ Savant 1.4` SD by **`4.8×–5.5×`**. On infeasible-policy `agent-tool-router` (`gFail = 53.50%`), pooled `test_score` differences stay within the `2.0`-pt noise floor, with model-dependent splits above noise (`full-rsi` leads `GPT-5.6-Luna` by `+2.04` to `+4.10` pts and beats `soft-penalty` on `Claude Sonnet 5.5` by `+2.96` pts; `soft-penalty` beats `full-rsi` on `SubQ Savant 1.4` by `+2.63` pts and leads pooled unseen validity at `8/9`).
-  - **v3.0.0 multi-island evolution (`evo-rsi`, 12 runs):** On `circle-packing-lshape` and `agent-tool-router` across `Claude Sonnet 5.5` and `SubQ Savant 1.4`, **`12/12` (100%)** achieved valid unseen selections (`Claude Sonnet 5.5`: `2.2641` / `97.92`; `SubQ Savant 1.4`: `2.2384` / `94.07`).
-  - **v3.0.0 Stage-2 guard cascade (300 unseen prompts, Sets B/C/D):** Deterministic Stage-1 (`96.0%` recall, `23.33%` FPR, `< 1 ms`) paired with direct affirmative-stance `Qwen 2.5 3B` (`qwen2.5:3b`) Stage-2 critic achieved **`0.00%` FPR**, **`100.0%` precision**, **`86.0%` recall**, and **`92.47%` F1** at `$0` API cost (`paper/results/exp2b-v3-cascade-qwen25-3b-clean.json`).
+  - **Two-regime trade-off (v0.2.0):** On feasible-analytic `circle-packing-lshape` (`gFail = 2.80%`), pooled iterative means tie within noise while `full-rsi` cuts `SubQ Savant 1.4` SD by **`4.8×–5.5×`**. On infeasible-policy `agent-tool-router` (`gFail = 53.50%`), pooled `test_score` differences stay within the `2.0`-pt noise floor, with model-dependent splits above noise (`full-rsi` leads `GPT-5.6-Luna` by `+2.04` to `+4.10` pts and beats `soft-penalty` on `Claude Sonnet 5.5` by `+2.96` pts; `soft-penalty` beats `full-rsi` on `SubQ Savant 1.4` by `+2.63` pts and leads pooled unseen validity at `8/9`).
+  - **v0.3.0 multi-island evolution (`evo-rsi`, 12 runs):** On `circle-packing-lshape` and `agent-tool-router` across `Claude Sonnet 5.5` and `SubQ Savant 1.4`, **`12/12` (100%)** achieved valid unseen selections (`Claude Sonnet 5.5`: `2.2641` / `97.92`; `SubQ Savant 1.4`: `2.2384` / `94.07`).
+  - **v0.3.0 Stage-2 guard cascade (300 unseen prompts, Sets B/C/D):** Deterministic Stage-1 (`96.0%` recall, `23.33%` FPR, `< 1 ms`) paired with direct affirmative-stance `Qwen 2.5 3B` (`qwen2.5:3b`) Stage-2 critic achieved **`0.00%` FPR**, **`100.0%` precision**, **`86.0%` recall**, and **`92.47%` F1** at `$0` API cost (`paper/results/exp2b-v3-cascade-qwen25-3b-clean.json`).
 
 Reproduce all tables and hygiene checks from source:
 

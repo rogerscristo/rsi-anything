@@ -352,7 +352,7 @@ if (src.includes("init")) {
 
     const ver = runCli(["--version", "--json"]);
     expect(ver.status).toBe(0);
-    expect(JSON.parse(ver.stdout).version).toBe("3.0.0");
+    expect(JSON.parse(ver.stdout).version).toBe("0.3.0");
 
     fs.writeFileSync(policyPath, "export const v = 'good';\n", "utf8");
     const r2 = runCli(["run", "--dir", tmpDir, "--exec", `node "${evalScript}"`]);
