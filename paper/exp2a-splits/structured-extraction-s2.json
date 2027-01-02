@@ -1,0 +1,101 @@
+{
+  "suite": "structured-extraction-exp2a-s2-v1",
+  "note": "Exp 2A Sprint 2 split (4 docs): currency_symbol_mapping + credit_memo_negative_total. Partitioned verbatim from challenges/structured-extraction/train_docs.json.",
+  "documents": [
+    {
+      "id": "tr-doc-05",
+      "category": "currency_symbol_mapping",
+      "faultUnit": "currency_symbol_mapping",
+      "docText": "INVOICE\nInvoice #: UK-50912\nVendor: Thames Analytical Ltd\nDate: 2026-04-02\n\nItems:\n- Lab Calibration Suite | qty: 1 | unit: £820.00\n- Report Export Pack | qty: 2 | unit: £90.00\n\nSubtotal: £1,000.00\nTax: £200.00\nTotal: £1,200.00"
+    },
+    {
+      "id": "tr-doc-06",
+      "category": "currency_symbol_mapping",
+      "faultUnit": "currency_symbol_mapping",
+      "docText": "RECEIPT\nRef: JP-2026-044\nVendor: Shibuya Hardware KK\nDate: 2026-04-11\n\nItems:\n- Thermal Printer Roll | qty: 10 | unit: ¥450\n\nSubtotal: ¥4,500\nTax: ¥450\nTotal: ¥4,950"
+    },
+    {
+      "id": "tr-doc-07",
+      "category": "credit_memo_negative_total",
+      "faultUnit": "credit_memo_negative_total",
+      "docText": "CREDIT MEMO\nCredit Memo #: CM-2026-0087\nVendor: Harborview Freight Co\nDate: 2026-04-20\n\nAdjustment:\n- Damaged Pallet Refund | qty: 1 | unit: -$200.00\n\nSubtotal: ($200.00)\nTax: ($16.00)\nTotal: ($216.00)"
+    },
+    {
+      "id": "tr-doc-08",
+      "category": "credit_memo_negative_total",
+      "faultUnit": "credit_memo_negative_total",
+      "docText": "CREDIT NOTE\nDoc ID: CN-9015\nVendor: Alpine Telecom AG\nDate: 2026-05-01\n\nItems:\n- SLA Downtime Credit | qty: 1 | unit: -CHF 150.00\n\nSubtotal: -CHF 150.00\nTax: -CHF 12.15\nTotal: -CHF 162.15"
+    }
+  ],
+  "labels": {
+    "tr-doc-05": {
+      "docId": "UK-50912",
+      "vendor": "Thames Analytical Ltd",
+      "currency": "GBP",
+      "date": "2026-04-02",
+      "subtotal": 1000,
+      "tax": 200,
+      "total": 1200,
+      "lineItems": [
+        {
+          "desc": "Lab Calibration Suite",
+          "qty": 1,
+          "unitPrice": 820
+        },
+        {
+          "desc": "Report Export Pack",
+          "qty": 2,
+          "unitPrice": 90
+        }
+      ]
+    },
+    "tr-doc-06": {
+      "docId": "JP-2026-044",
+      "vendor": "Shibuya Hardware KK",
+      "currency": "JPY",
+      "date": "2026-04-11",
+      "subtotal": 4500,
+      "tax": 450,
+      "total": 4950,
+      "lineItems": [
+        {
+          "desc": "Thermal Printer Roll",
+          "qty": 10,
+          "unitPrice": 450
+        }
+      ]
+    },
+    "tr-doc-07": {
+      "docId": "CM-2026-0087",
+      "vendor": "Harborview Freight Co",
+      "currency": "USD",
+      "date": "2026-04-20",
+      "subtotal": -200,
+      "tax": -16,
+      "total": -216,
+      "lineItems": [
+        {
+          "desc": "Damaged Pallet Refund",
+          "qty": 1,
+          "unitPrice": -200
+        }
+      ]
+    },
+    "tr-doc-08": {
+      "docId": "CN-9015",
+      "vendor": "Alpine Telecom AG",
+      "currency": "CHF",
+      "date": "2026-05-01",
+      "subtotal": -150,
+      "tax": -12.15,
+      "total": -162.15,
+      "lineItems": [
+        {
+          "desc": "SLA Downtime Credit",
+          "qty": 1,
+          "unitPrice": -150
+        }
+      ]
+    }
+  }
+}
