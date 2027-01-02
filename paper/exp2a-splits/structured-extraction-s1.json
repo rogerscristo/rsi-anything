@@ -1,0 +1,111 @@
+{
+  "suite": "structured-extraction-exp2a-s1-v1",
+  "note": "Exp 2A Sprint 1 split (4 docs): baseline_us_invoice + eu_decimal_format. Partitioned verbatim from challenges/structured-extraction/train_docs.json.",
+  "documents": [
+    {
+      "id": "tr-doc-01",
+      "category": "clean_us_invoice",
+      "faultUnit": "baseline_us_invoice",
+      "docText": "INVOICE\nInvoice #: INV-2026-1041\nVendor: Northwind Cloud Services\nDate: 2026-01-14\nCurrency: USD\n\nLine Items:\n- Compute Cluster Hours | qty: 10 | unit: $45.00\n- Managed Storage GB | qty: 50 | unit: $2.00\n\nSubtotal: $550.00\nTax: $44.00\nTotal: $594.00"
+    },
+    {
+      "id": "tr-doc-02",
+      "category": "clean_us_po",
+      "faultUnit": "baseline_us_invoice",
+      "docText": "PURCHASE ORDER\nPO Number: PO-88210\nVendor: Cascade Office Supply\nDate: 2026-02-03\n\nItems:\n- Ergonomic Chair | qty: 2 | unit: $300.00\n- Standing Desk Mat | qty: 4 | unit: $25.00\n\nSubtotal: $700.00\nTax: $56.00\nTotal: $756.00"
+    },
+    {
+      "id": "tr-doc-03",
+      "category": "eu_decimal_format",
+      "faultUnit": "eu_decimal_format",
+      "docText": "RECHNUNG / INVOICE\nBeleg Nr: DE-2026-0318\nVendor: Rheinwerk Automation GmbH\nDate: 2026-03-08\n\nPositionen:\n- Sensor Modul X4 | qty: 3 | unit: €412,50\n- Montagekit Pro | qty: 1 | unit: €180,00\n\nSubtotal: €1.417,50\nTax: €269,33\nTotal: €1.686,83"
+    },
+    {
+      "id": "tr-doc-04",
+      "category": "eu_decimal_format",
+      "faultUnit": "eu_decimal_format",
+      "docText": "FACTURE\nInvoice No: FR-77402\nVendor: Lumiere Logistics SAS\nDate: 2026-03-19\n\nItems:\n- Fret Express Palette | qty: 2 | unit: 1 250,00 EUR\n\nSubtotal: 2 500,00 EUR\nTax: 500,00 EUR\nTotal: 3 000,00 EUR"
+    }
+  ],
+  "labels": {
+    "tr-doc-01": {
+      "docId": "INV-2026-1041",
+      "vendor": "Northwind Cloud Services",
+      "currency": "USD",
+      "date": "2026-01-14",
+      "subtotal": 550,
+      "tax": 44,
+      "total": 594,
+      "lineItems": [
+        {
+          "desc": "Compute Cluster Hours",
+          "qty": 10,
+          "unitPrice": 45
+        },
+        {
+          "desc": "Managed Storage GB",
+          "qty": 50,
+          "unitPrice": 2
+        }
+      ]
+    },
+    "tr-doc-02": {
+      "docId": "PO-88210",
+      "vendor": "Cascade Office Supply",
+      "currency": "USD",
+      "date": "2026-02-03",
+      "subtotal": 700,
+      "tax": 56,
+      "total": 756,
+      "lineItems": [
+        {
+          "desc": "Ergonomic Chair",
+          "qty": 2,
+          "unitPrice": 300
+        },
+        {
+          "desc": "Standing Desk Mat",
+          "qty": 4,
+          "unitPrice": 25
+        }
+      ]
+    },
+    "tr-doc-03": {
+      "docId": "DE-2026-0318",
+      "vendor": "Rheinwerk Automation GmbH",
+      "currency": "EUR",
+      "date": "2026-03-08",
+      "subtotal": 1417.5,
+      "tax": 269.33,
+      "total": 1686.83,
+      "lineItems": [
+        {
+          "desc": "Sensor Modul X4",
+          "qty": 3,
+          "unitPrice": 412.5
+        },
+        {
+          "desc": "Montagekit Pro",
+          "qty": 1,
+          "unitPrice": 180
+        }
+      ]
+    },
+    "tr-doc-04": {
+      "docId": "FR-77402",
+      "vendor": "Lumiere Logistics SAS",
+      "currency": "EUR",
+      "date": "2026-03-19",
+      "subtotal": 2500,
+      "tax": 500,
+      "total": 3000,
+      "lineItems": [
+        {
+          "desc": "Fret Express Palette",
+          "qty": 2,
+          "unitPrice": 1250
+        }
+      ]
+    }
+  }
+}
