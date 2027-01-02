@@ -14,7 +14,8 @@
   <img src="https://img.shields.io/badge/node-%3E%3D20-16a34a.svg" alt="Node >= 20" />
   <img src="https://img.shields.io/badge/MCP-9%20tools-7c3aed.svg" alt="MCP Compatible" />
   <img src="https://img.shields.io/badge/Agent%20Skills-SKILL.md-ea580c.svg" alt="Agent Skills Compatible" />
-  <img src="https://img.shields.io/badge/examples-10%20real%20domains-0284c7.svg" alt="10 Real Examples" />
+  <img src="https://img.shields.io/badge/benchmarks-18%20open--ended-16a34a.svg" alt="18 Open-Ended Benchmarks" />
+  <img src="https://img.shields.io/badge/examples-10%20smoke%20demos-0284c7.svg" alt="10 Smoke Demos" />
   <a href="https://github.com/rogerscristo/rsi-anything/actions/workflows/ci.yml"><img src="https://github.com/rogerscristo/rsi-anything/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
@@ -22,32 +23,33 @@
 
 ## What Is `rsi-anything`? (In Plain English)
 
-AI agents are good at trying things, but terrible at remembering what went wrong.
+Modern AI coding agents already know an astonishing amount—how to write Augmented Lagrangian solvers, draw pixel-art animations in Aseprite, synthesize 4-channel chiptunes, or tune BM25 retrieval. The bottleneck is rarely missing knowledge; it is **disciplined feedback**.
 
-Ask an agent to clean up game sprites, speed up code, tune a RAG search pipeline, parse invoices, or polish a landing page, and three frustrating things happen:
+Ask an agent to iterate on an algorithm, animate a sprite, tune a RAG pipeline, or parse messy invoices, and four predictable things go wrong:
 
-1. **It forgets.** Tomorrow's chat repeats the exact bug you already fixed yesterday.
-2. **It cheats or breaks working things.** It optimizes one number while silently breaking a hard rule (making search faster by returning wrong answers, or brightening audio until it clips).
-3. **It throws away good work.** Fixing one broken sprite frame, one bad video clip, or one failing invoice rewrites everything else that was already right.
+1. **It forgets.** Tomorrow's run repeats the exact bug you already fixed yesterday.
+2. **It cheats or breaks hard constraints.** A naive score-only loop chases a higher number right over a cliff—making a 2048 bot score `170k` by blowing a `5s` latency SLA (`86s`), or making audio louder until it clips.
+3. **It gets trapped on a single scalar or local optimum.** It either locks into a dead-end basin or throws away a `44×` faster exact solver (or `6×` leaner RAG pipeline) because it tied the top score.
+4. **It throws away good work.** Fixing one broken frame, scene, or parser edge case rewrites everything that already worked.
 
-**`rsi-anything` gives any AI agent a shared notebook and a strict checklist inside `.rsi/`:**
+**`rsi-anything` gives any AI agent a durable lab notebook, hard vetoes, and a read-only Pareto frontier inside `.rsi/`:**
 
-- **Try one small change at a time** and run a real script to measure the actual output.
-- **Keep it only if it improves AND breaks zero hard rules.** If a rule breaks, automatically revert.
-- **Turn every new mistake into a permanent rule** so the agent checks for it *before* generating or shipping again.
-- **Fix only the broken piece** (one sprite quadrant, one video scene, one parser edge case) instead of redoing everything.
-- **Require a second reviewer** (`generator != reviewer`) so the agent never grades its own homework.
+- **One hypothesis at a time** against a real, deterministic script (`rsi run --exec`).
+- **Hard non-circular guardrails** that automatically veto and revert any change breaking a rule—even if the main score jumped.
+- **Secondary tie-breakers & multi-branch lineage** (`--tie-break-min`, `--parent <iter>`, `rsi frontier`) to escape local optima and optimize speed/size once the primary score peaks—without adding an LLM runner or API keys.
+- **5-stage defect memory** (`defects.json` + `guard compile/check`) that turns every recurring failure into a permanent pre-flight rule.
+- **Surgical unit fixes & independent review** (`faultUnits` + `generator != reviewer`) so the agent never grades its own homework.
 
-It works for **anything you can check with a script or a reviewer**: game sprites, video prompts, audio files, web pages, code speed, RAG search, bug fixes, finance invoices, and marketing copy.
+It works for **anything you can measure with a script or inspect visually/audibly**: algorithms, Aseprite pixel-art animations, procedural shaders, 8-bit chiptunes, RAG search, document extraction, tool routers, ML training loops, and web UI.
 
 ---
 
 ## Why Dual-Loop RSI?
 
-> **Prompting alone repeats the same mistakes.**
-> Real Recursive Self-Improvement pairs an **inner parameter hill-climber** with an **outer defect-memory system**, hard non-circular guardrails, surgical unit repair, and independent adversarial review.
+> **Prompting alone repeats mistakes. Naive scalar loops silently break SLAs.**
+> Real Recursive Self-Improvement pairs an **inner keep/revert + Pareto frontier loop** with an **outer defect-memory ratchet**, hard non-circular guardrails, surgical unit repair, and independent review.
 
-`rsi-anything` keeps all state in plain, git-friendly files under `.rsi/` and plugs into **every** agent harness over **CLI (`--json`)**, **MCP (9 tools)**, and a **portable Agent Skill (`SKILL.md`)**.
+In our controlled same-model ablation on `2048-policy` (`grok-4.5`), blind Best-of-5 one-shot scored `14,316`, a naive score-only loop drifted into invalid `>5s` space (`10,192` best valid), and **`rsi-anything` v2 reached `59,080` valid (`4.13×` over one-shot, `5.80×` over the naive loop)**—all using plain, git-friendly files under `.rsi/`, zero API lock-in, a **CLI (`--json`)**, a lean **9-tool MCP server**, and a portable **Agent Skill (`SKILL.md`)**.
 
 ---
 
@@ -339,11 +341,12 @@ npx -y rsi-anything defect add \
 npx -y rsi-anything guard compile --scope media
 npx -y rsi-anything guard check --prompt "Dry voiceover, no background music." --scope media
 
-# 4. Run a baseline + single-hypothesis inner-loop iteration
+# 4. Run a baseline + single-hypothesis iterations (with tie-breaking & lineage)
 npx -y rsi-anything run --hypothesis H000 --title "Baseline" --baseline --exec "node evaluate.mjs"
-npx -y rsi-anything run --hypothesis H001 --title "Tighten filter radius" --patch '{"guided_r": 2}' --exec "node evaluate.mjs"
+npx -y rsi-anything run --hypothesis H001 --title "Tighten filter radius" --parent 1 --tie-break-min runtime_ms --patch '{"guided_r": 2}' --exec "node evaluate.mjs"
 
-# 5. Record independent review (generator != reviewer) and distill lessons
+# 5. Inspect the Pareto frontier, record independent review (generator != reviewer), and distill lessons
+npx -y rsi-anything frontier --x runtime_ms --y compositeScore
 npx -y rsi-anything review submit \
   --unit "clip_02_v2" \
   --artifact "clip_02_v2.mp4" \
@@ -478,7 +481,7 @@ npx -y rsi-anything mcp
 
 `rsi_init` · `rsi_status` · `rsi_guard_compile` · `rsi_guard_check` · `rsi_defect_capture` · `rsi_defect_advance` · `rsi_run_iteration` · `rsi_review_submit` · `rsi_distill`
 
-**CLI-only commands:** `plot`, `doctor`, `defect list`, `review list`, and `connect` (run via `rsi <cmd>` / `npx -y rsi-anything <cmd>`).
+**CLI-only commands:** `frontier` / `archive`, `plot`, `doctor`, `defect list`, `review list`, and `connect` (run via `rsi <cmd>` / `npx -y rsi-anything <cmd>`).
 
 ---
 
