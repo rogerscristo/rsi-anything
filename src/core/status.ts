@@ -2,6 +2,7 @@ import {
   DEFECT_SEVERITIES,
   DEFECT_STAGES,
   type BestConfigFile,
+  type BestRepairFile,
   type DefectSeverity,
   type DefectStage,
   type ExperimentEntry,
@@ -35,6 +36,7 @@ export function getWorkspaceStatus(rootDir?: string): WorkspaceStatus {
       workspaceDir: paths.rsiDir,
       config: null,
       bestConfig: null,
+      bestRepair: null,
       iterations: 0,
       currentFingerprint: "",
       defects: {
@@ -57,6 +59,7 @@ export function getWorkspaceStatus(rootDir?: string): WorkspaceStatus {
 
   const config = readJson<RsiConfig>(paths.configPath);
   const bestConfig = readJsonIfExists<BestConfigFile>(paths.bestConfigPath);
+  const bestRepair = readJsonIfExists<BestRepairFile>(paths.bestRepairPath);
   const registry = loadDefectRegistry(paths);
   const ledger = readJsonl<ExperimentEntry>(paths.ledgerPath);
   const nextGenPatches = readJsonIfExists<NextGenPatchesFile>(paths.nextGenPatchesPath);
@@ -99,6 +102,7 @@ export function getWorkspaceStatus(rootDir?: string): WorkspaceStatus {
     workspaceDir: paths.rsiDir,
     config,
     bestConfig,
+    bestRepair,
     iterations: ledger.length,
     currentFingerprint,
     defects: {

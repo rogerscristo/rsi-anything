@@ -313,6 +313,62 @@ export function verifyDefect(
   };
 }
 
+export interface ReopenDefectOptions {
+  note?: string;
+  evidence?: string;
+}
+
+export function reopenDefect(
+  registry: DefectRegistry,
+  id: string,
+  options: ReopenDefectOptions = {},
+): { registry: DefectRegistry; defect: Defect } {
+  const normalizedId = id.trim().toUpperCase();
+  const index = registry.defects.findIndex((d) => d.id.toUpperCase() === normalizedId);
+  if (index === -1) {
+    throw new Error(`Defect "${id}" not found.`);
+  }
+
+  const existing = registry.defects[index];
+  if (!existing) {
+    throw new Error(`Defect "${id}" not found.`);
+  }
+
+  if (existing.stage !== "verified") {
+    throw new Error(
+      `Illegal reopen for ${existing.id}: defect is at stage "${existing.stage}", expected "verified".`,
+    );
+  }
+
+  const timestamp = nowIso();
+  const updated: Defect = {
+    ...existing,
+    stage: "open",
+    recurrenceCount: (existing.recurrenceCount ?? 0) + 1,
+    updatedAt: timestamp,
+    history: [
+      ...existing.history,
+      {
+        stage: "open",
+        timestamp,
+        note: options.note?.trim() || "Defect reopened due to recurrence.",
+        evidence: options.evidence?.trim() || undefined,
+      },
+    ],
+  };
+
+  const nextDefects = [...registry.defects];
+  nextDefects[index] = updated;
+
+  const nextRegistry: DefectRegistry = {
+    ...registry,
+    defects: nextDefects,
+    updatedAt: timestamp,
+  };
+
+  return { registry: nextRegistry, defect: updated };
+}
+
 export function listDefects(
   registry: DefectRegistry,
   filter: ListDefectsFilter = {},

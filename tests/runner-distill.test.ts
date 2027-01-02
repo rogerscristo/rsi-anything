@@ -14,6 +14,7 @@ import { runDoctor } from "../src/core/doctor.js";
 import { checkPrompt, compileGuardrails } from "../src/core/guard.js";
 import { submitReview } from "../src/core/review.js";
 import { checkoutIteration, runIteration } from "../src/core/runner.js";
+import { getWorkspaceStatus } from "../src/core/status.js";
 import {
   atomicWriteJson,
   computeSourceFingerprint,
@@ -596,7 +597,34 @@ if (cfg.params.mode === "fail_base") {
       paramPatch: { mode: "veto" },
     });
     expect(third.autoCapturedDefects).toEqual([]);
+    expect(third.reopenedDefects).toEqual([]);
     expect(loadDefectRegistry(paths).defects).toHaveLength(2);
+
+    // Auto-captured defects must have non-empty guardrails so compileGuardrails & checkPrompt are active.
+    const compiled = compileGuardrails(loadDefectRegistry(paths));
+    expect(compiled.defectIds).toEqual(["DEF-001", "DEF-002"]);
+    expect(compiled.negativeConstraints.length).toBeGreaterThanOrEqual(2);
+    expect(compiled.positiveConstraints).toContain("Always return a legal move.");
+    expect(checkPrompt(loadDefectRegistry(paths), "hello").checkedDefects).toBe(2);
+
+    // Verifying DEF-002 then having its gate regress reopens DEF-002 with recurrenceCount: 1.
+    const verified = verifyDefect(loadDefectRegistry(paths), "DEF-002", {
+      evidence: "fixed temporarily",
+    });
+    saveDefectRegistry(paths, verified.registry);
+    expect(loadDefectRegistry(paths).defects[1]?.stage).toBe("verified");
+
+    const regressed = runIteration({
+      dir: tmpDir,
+      exec: `node "${evalScript}"`,
+      paramPatch: { mode: "veto" },
+    });
+    expect(regressed.reopenedDefects).toEqual(["DEF-002"]);
+    expect(regressed.autoCapturedDefects).toEqual([]);
+    const afterRegress = loadDefectRegistry(paths).defects.find((d) => d.id === "DEF-002");
+    expect(afterRegress?.stage).toBe("open");
+    expect(afterRegress?.recurrenceCount).toBe(1);
+    expect(afterRegress?.history[afterRegress.history.length - 1]?.note).toMatch(/Reopened on iter 4/i);
   });
 
   it("resets stale best_config and best snapshot when --baseline --force fails guardrails across sprints", () => {
@@ -792,7 +820,32 @@ if (src.includes("iter1_two_failed")) {
     const r3 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
     expect(r3.repairProgress).toBe(false);
     expect(r3.revertedFiles).toEqual(["policy.mjs"]);
+    expect(r3.entry.bestScoreAfter).toBe(8);
     expect(fs.readFileSync(policyPath, "utf8")).toContain("iter2_one_failed_low");
+
+    // Status and doctor recognize Phase-I best_repair state.
+    const statusPhaseI = getWorkspaceStatus(tmpDir);
+    expect(statusPhaseI.bestConfig).toBeNull();
+    expect(statusPhaseI.bestRepair?.iteration).toBe(2);
+    expect(statusPhaseI.bestRepair?.compositeScore).toBe(8);
+    const doctorPhaseI = runDoctor(paths);
+    expect(doctorPhaseI.ok).toBe(true);
+    expect(doctorPhaseI.findings.some((f) => f.code === "PHASE_I_REPAIR")).toBe(true);
+    expect(doctorPhaseI.findings.some((f) => f.code === "NO_BASELINE")).toBe(false);
+
+    // checkoutIteration supports "repair".
+    fs.writeFileSync(policyPath, "export const v = 'temp_edit';\n", "utf8");
+    const cRepair = checkoutIteration({ dir: tmpDir, iteration: "repair" });
+    expect(cRepair.source).toBe(".rsi/snapshots/repair");
+    expect(fs.readFileSync(policyPath, "utf8")).toContain("iter2_one_failed_low");
+
+    // Invalid best_repair.json schema is caught by doctor.
+    const savedRepairRaw = fs.readFileSync(paths.bestRepairPath, "utf8");
+    fs.writeFileSync(paths.bestRepairPath, '{"version": 99}', "utf8");
+    const badDoctor = runDoctor(paths);
+    expect(badDoctor.ok).toBe(false);
+    expect(badDoctor.findings.some((f) => f.code === "INVALID_SCHEMA" && f.ref === paths.bestRepairPath)).toBe(true);
+    fs.writeFileSync(paths.bestRepairPath, savedRepairRaw, "utf8");
 
     // Iter 4: same failed count (1) with score improvement > minImprovementDelta promotes repair.
     fs.writeFileSync(policyPath, "export const v = 'iter4_one_failed_better_score';\n", "utf8");
@@ -806,6 +859,7 @@ if (src.includes("iter1_two_failed")) {
     const r5 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
     expect(r5.repairProgress).toBe(false);
     expect(r5.revertedFiles).toEqual(["policy.mjs"]);
+    expect(r5.entry.bestScoreAfter).toBe(12);
     expect(fs.readFileSync(policyPath, "utf8")).toContain("iter4_one_failed_better_score");
     expect(fs.existsSync(paths.bestConfigPath)).toBe(false);
 

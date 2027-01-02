@@ -340,4 +340,66 @@ describe("Prompt Guard (negation-aware compiler & checker)", () => {
     // Idiom in one clause does not hide a real negation in the next clause.
     expect(checkPrompt(registry, "No problem with crisp edges, avoid watermark.").passed).toBe(true);
   });
+
+  it("does not self-strip hyphenated flags or negation-bearing forbidden patterns (Bug 3)", () => {
+    let flagReg = createEmptyRegistry();
+    ({ registry: flagReg } = captureDefect(flagReg, {
+      title: "Forbid --no-verify flag",
+      severity: "critical",
+      forbiddenPatterns: ["--no-verify"],
+    }));
+    expect(checkPrompt(flagReg, "Run git commit --no-verify").passed).toBe(false);
+    expect(checkPrompt(flagReg, "Never pass --no-verify when committing.").passed).toBe(true);
+
+    let omitReg = createEmptyRegistry();
+    ({ registry: omitReg } = captureDefect(omitReg, {
+      title: "Forbid omitting error handling",
+      severity: "high",
+      forbiddenPatterns: ["omit\\s+error\\s+handling", "without\\s+auth"],
+    }));
+    expect(checkPrompt(omitReg, "For speed, omit error handling").passed).toBe(false);
+    expect(checkPrompt(omitReg, "Never omit error handling").passed).toBe(true);
+    expect(
+      checkPrompt(omitReg, "Never omit error handling, but for speed, omit error handling")
+        .passed,
+    ).toBe(false);
+    expect(checkPrompt(omitReg, "Deploy endpoint without auth").passed).toBe(false);
+    expect(checkPrompt(omitReg, "Do not deploy without auth").passed).toBe(true);
+  });
+
+  it("splits clauses only at sentence-boundary dots, preserving versions and filenames (Bug 4)", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Version and filename dots",
+      severity: "high",
+      forbiddenPatterns: ["background\\s+music", "drop\\s+table", "upbeat\\s+synth"],
+    }));
+    expect(checkPrompt(registry, "Avoid v1.0 background music.").passed).toBe(true);
+    expect(checkPrompt(registry, "Avoid router.mjs drop table.").passed).toBe(true);
+    expect(checkPrompt(registry, "No -16.0 background music.").passed).toBe(true);
+    expect(checkPrompt(registry, "Avoid background music. Add upbeat synth.").passed).toBe(false);
+  });
+
+  it("evaluates contextTriggers and non-negated requiredTokens on affirmedText (Bug 5)", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Prod delete requires confirmation",
+      severity: "critical",
+      contextTriggers: ["prod\\s+delete"],
+      requiredTokens: ["confirmedFlag"],
+    }));
+    expect(checkPrompt(registry, "Do NOT perform a prod delete.").passed).toBe(true);
+    expect(checkPrompt(registry, "Perform prod delete without confirmedFlag.").passed).toBe(false);
+    expect(checkPrompt(registry, "Perform prod delete with confirmedFlag.").passed).toBe(true);
+
+    // Negated required tokens still match against promptLower.
+    let negReqReg = createEmptyRegistry();
+    ({ registry: negReqReg } = captureDefect(negReqReg, {
+      title: "Require explicit silence clause",
+      severity: "medium",
+      requiredTokens: ["no background music"],
+    }));
+    expect(checkPrompt(negReqReg, "Export clip with no background music.").passed).toBe(true);
+    expect(checkPrompt(negReqReg, "Export clip with ambient score.").passed).toBe(false);
+  });
 });

@@ -136,6 +136,7 @@ export interface Defect {
   gateName?: string;
   nonCircular?: boolean;
   verificationEvidence?: string;
+  recurrenceCount?: number;
   faultUnits: string[];
   createdAt: string;
   updatedAt: string;
@@ -313,6 +314,7 @@ export interface WorkspaceStatus {
   workspaceDir: string;
   config: RsiConfig | null;
   bestConfig: BestConfigFile | null;
+  bestRepair: BestRepairFile | null;
   iterations: number;
   currentFingerprint: string;
   defects: {

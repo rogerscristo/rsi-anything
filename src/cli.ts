@@ -42,7 +42,7 @@ import {
 import { initWorkspace } from "./core/templates.js";
 import { startMcpStdioServer } from "./mcp/server.js";
 
-const VERSION = "0.1.0";
+const VERSION = "2.2.0";
 
 const BOOLEAN_FLAGS = new Set([
   "json",
@@ -435,6 +435,8 @@ function renderHelp(): string {
     "             [--sweep-scope|--units <text>] [--gate-name|--gate <text>] [--non-circular <bool>]",
     "             [--verification-evidence|--reviewer <text>]",
     "  defect verify <id> [--gate <name>] [--sweep-scope <scope>] [--non-circular] [--evidence <text>]",
+    "             [--positive <text>] [--negative <text>] [--forbid <regex;...>]",
+    "             [--require <token,...>] [--trigger|--triggers <expr,...>] [--fault-unit <id,...>]",
     "             [--note <text>]",
     "  defect list [--stage <stage>] [--severity <level>] [--scope <scope>]",
     "  run [--exec <cmd>] [--score-file <path>] [--param-patch|--patch <json>]",
@@ -443,7 +445,7 @@ function renderHelp(): string {
     "      [--timeout-ms <ms>] [--parent <iter>] [--min-delta <n>]",
     "      [--tie-break-min <metric> | --tie-break-max <metric>] [--tie-break-delta <n>]",
     "      [--track <paths>] [--no-auto-revert] [--auto-defect]",
-    "  checkout <iter|best>",
+    "  checkout <iter|best|repair>",
     "  frontier|archive [--x <metric>] [--x-dir <min|max>] [--y <metric>] [--y-dir <min|max>]",
     "                   [--top <k>] [--include-invalid]",
     "  review submit --unit <id> --artifact <path> --generator <id> --reviewer <id>",
@@ -556,7 +558,13 @@ async function runCli(argv: readonly string[]): Promise<number> {
             `Workspace: ${status.workspaceDir}`,
             `Project: ${status.config?.name ?? "unknown"} (${status.config?.template ?? "general"})`,
             `Iterations: ${status.iterations}`,
-            `Best Score: ${status.bestConfig ? `${status.bestConfig.compositeScore.toFixed(4)} (iter ${status.bestConfig.iteration})` : "none"}`,
+            `Best Score: ${
+              status.bestConfig
+                ? `${status.bestConfig.compositeScore.toFixed(4)} (iter ${status.bestConfig.iteration})`
+                : status.bestRepair
+                  ? `none (repair: ${status.bestRepair.failedGuardrailCount} failed guardrail(s), score ${status.bestRepair.compositeScore.toFixed(4)}, iter ${status.bestRepair.iteration})`
+                  : "none"
+            }`,
             `Defects: ${status.defects.total} (unverified critical: ${status.defects.unverifiedCritical})`,
             `Reviews: ${status.reviews.activePass} PASS, ${status.reviews.activeFail} FAIL, ${status.reviews.superseded} superseded, ${status.reviews.stale} stale`,
             `Outer-Loop Patches: ${status.outerLoopPatches}`,
@@ -713,6 +721,21 @@ async function runCli(argv: readonly string[]): Promise<number> {
             note: getFlag(parsed, "note"),
             verificationEvidence:
               getFlag(parsed, "verification-evidence") ?? getFlag(parsed, "reviewer"),
+            positiveConstraint: getFlag(parsed, "positive"),
+            negativeConstraint: getFlag(parsed, "negative"),
+            forbiddenPatterns: parsed.flags.has("forbid")
+              ? getSemicolonMultiFlag(parsed, "forbid")
+              : undefined,
+            requiredTokens: parsed.flags.has("require")
+              ? getCsvMultiFlag(parsed, "require")
+              : undefined,
+            contextTriggers:
+              parsed.flags.has("trigger") || parsed.flags.has("triggers")
+                ? getCsvMultiFlag(parsed, "trigger", "triggers")
+                : undefined,
+            faultUnits: parsed.flags.has("fault-unit")
+              ? getCsvMultiFlag(parsed, "fault-unit")
+              : undefined,
           },
         );
         if (!alreadyVerified) {
@@ -826,6 +849,11 @@ async function runCli(argv: readonly string[]): Promise<number> {
           `Auto-captured defects: ${result.autoCapturedDefects.join(", ")}`,
         );
       }
+      if (result.reopenedDefects.length > 0) {
+        textLines.push(
+          `Reopened defects: ${result.reopenedDefects.join(", ")}`,
+        );
+      }
       if (result.nextGenPatchesPath) {
         textLines.push(
           `Outer-loop patches written to ${result.nextGenPatchesPath} (${result.outcome.outerLoopPatches.length} patch(es)).`,
@@ -858,16 +886,18 @@ async function runCli(argv: readonly string[]): Promise<number> {
 
     case "checkout": {
       if (!subcommand) {
-        throw new UsageError("Usage: rsi checkout <iter|best> [--dir <path>] [--json]");
+        throw new UsageError(
+          "Usage: rsi checkout <iter|best|repair> [--dir <path>] [--json]",
+        );
       }
-      let iteration: number | "best";
-      if (subcommand === "best") {
-        iteration = "best";
+      let iteration: number | "best" | "repair";
+      if (subcommand === "best" || subcommand === "repair") {
+        iteration = subcommand;
       } else if (/^\d+$/.test(subcommand) && Number(subcommand) >= 1) {
         iteration = Number(subcommand);
       } else {
         throw new UsageError(
-          `Invalid checkout target "${subcommand}". Expected a positive integer iteration or "best".`,
+          `Invalid checkout target "${subcommand}". Expected a positive integer iteration, "best", or "repair".`,
         );
       }
       const result = checkoutIteration({ dir, iteration });

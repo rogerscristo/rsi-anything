@@ -108,7 +108,7 @@ describe("MCP stdio server (dist/cli.js mcp)", () => {
     expect(initResp.error).toBeUndefined();
     expect(initResp.result?.serverInfo).toMatchObject({
       name: "rsi-anything",
-      version: "0.1.0",
+      version: "2.2.0",
     });
 
     client.notify("notifications/initialized");
@@ -136,32 +136,141 @@ describe("MCP stdio server (dist/cli.js mcp)", () => {
         dir: tmpDir,
         template: "sprites",
         name: "mcp-sprites-demo",
+        minImprovementDelta: 0.5,
+        tieBreakMetric: "runtime_ms",
+        tieBreakDirection: "min",
+        tieBreakMinDelta: 5,
+        trackedFiles: ["policy.mjs"],
+        autoDefect: true,
       },
     });
     expect(callInit.error).toBeUndefined();
     const initContent = callInit.result?.content as Array<{ type: string; text: string }>;
     const initPayload = JSON.parse(initContent[0]?.text ?? "{}") as {
       created: boolean;
-      config: { template: string; name: string };
+      config: {
+        template: string;
+        name: string;
+        minImprovementDelta: number;
+        tieBreakMetric: string;
+        tieBreakDirection: string;
+        tieBreakMinDelta: number;
+        trackedFiles: string[];
+        autoCaptureDefects: boolean;
+      };
     };
     expect(initPayload.created).toBe(true);
     expect(initPayload.config.template).toBe("sprites");
     expect(initPayload.config.name).toBe("mcp-sprites-demo");
+    expect(initPayload.config.minImprovementDelta).toBe(0.5);
+    expect(initPayload.config.tieBreakMetric).toBe("runtime_ms");
+    expect(initPayload.config.tieBreakDirection).toBe("min");
+    expect(initPayload.config.tieBreakMinDelta).toBe(5);
+    expect(initPayload.config.trackedFiles).toEqual(["policy.mjs"]);
+    expect(initPayload.config.autoCaptureDefects).toBe(true);
+
+    // Verify rsi_defect_capture + rsi_defect_advance(verifyAll: true).
+    const capRes = await client.request("tools/call", {
+      name: "rsi_defect_capture",
+      arguments: {
+        dir: tmpDir,
+        title: "MCP verifyAll defect",
+        severity: "high",
+      },
+    });
+    expect(capRes.error).toBeUndefined();
+    const capPayload = JSON.parse(
+      ((capRes.result?.content as Array<{ text: string }>)[0]?.text) ?? "{}",
+    ) as { id: string };
+    const verRes = await client.request("tools/call", {
+      name: "rsi_defect_advance",
+      arguments: {
+        dir: tmpDir,
+        id: capPayload.id,
+        verifyAll: true,
+        gateName: "mcp_gate",
+        evidence: "green",
+      },
+    });
+    expect(verRes.error).toBeUndefined();
+    const verPayload = JSON.parse(
+      ((verRes.result?.content as Array<{ text: string }>)[0]?.text) ?? "{}",
+    ) as { stage: string; alreadyVerified: boolean; gateName: string };
+    expect(verPayload.stage).toBe("verified");
+    expect(verPayload.alreadyVerified).toBe(false);
+    expect(verPayload.gateName).toBe("mcp_gate");
+
+    // Verify rsi_run_iteration with v2.2 params + checkoutBeforeRun + rsi_status includeFrontier.
+    const policyPath = path.join(tmpDir, "policy.mjs");
+    fs.writeFileSync(policyPath, "export const v = 1;\n", "utf8");
+    const evalScript = path.join(tmpDir, "eval-mcp.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `import fs from "node:fs";
+const cfg = JSON.parse(fs.readFileSync(process.env.RSI_CANDIDATE_CONFIG, "utf8"));
+const score = cfg.params.score ?? 10;
+const rt = cfg.params.rt ?? 100;
+console.log(JSON.stringify({ compositeScore: score, metrics: { runtime_ms: rt }, guardrails: [{ name: "ok", passed: true }], bottlenecks: [] }));`,
+      "utf8",
+    );
+    const run1 = await client.request("tools/call", {
+      name: "rsi_run_iteration",
+      arguments: {
+        dir: tmpDir,
+        exec: `node "${evalScript}"`,
+        isBaseline: true,
+        paramPatch: { score: 10, rt: 100 },
+      },
+    });
+    expect(run1.result?.isError).toBeUndefined();
+    const run2 = await client.request("tools/call", {
+      name: "rsi_run_iteration",
+      arguments: {
+        dir: tmpDir,
+        exec: `node "${evalScript}"`,
+        parentIteration: 1,
+        minImprovementDelta: 0.1,
+        tieBreak: { metric: "runtime_ms", direction: "min", minDelta: 1 },
+        checkoutBeforeRun: "best",
+        paramPatch: { score: 10, rt: 80 },
+      },
+    });
+    expect(run2.result?.isError).toBeUndefined();
+    const run2Payload = JSON.parse(
+      ((run2.result?.content as Array<{ text: string }>)[0]?.text) ?? "{}",
+    ) as {
+      entry: { parentIteration: number; decision: string };
+      checkedOut: { source: string };
+      reopenedDefects: string[];
+    };
+    expect(run2Payload.entry.parentIteration).toBe(1);
+    expect(run2Payload.entry.decision).toBe("KEEP");
+    expect(run2Payload.checkedOut.source).toBe(".rsi/snapshots/best");
+    expect(run2Payload.reopenedDefects).toEqual([]);
 
     const callStatus = await client.request("tools/call", {
       name: "rsi_status",
-      arguments: { dir: tmpDir },
+      arguments: {
+        dir: tmpDir,
+        includeFrontier: true,
+        frontierX: "runtime_ms",
+        frontierY: "compositeScore",
+      },
     });
     expect(callStatus.error).toBeUndefined();
     const statusContent = callStatus.result?.content as Array<{ type: string; text: string }>;
     const statusPayload = JSON.parse(statusContent[0]?.text ?? "{}") as {
       initialized: boolean;
       iterations: number;
+      bestRepair: unknown;
       config: { template: string };
+      frontier: { paretoFront: Array<{ iteration: number }> };
     };
     expect(statusPayload.initialized).toBe(true);
-    expect(statusPayload.iterations).toBe(0);
+    expect(statusPayload.iterations).toBe(2);
+    expect(statusPayload.bestRepair).toBeNull();
     expect(statusPayload.config.template).toBe("sprites");
+    expect(statusPayload.frontier.paretoFront.map((e) => e.iteration)).toEqual([2]);
 
     // Verify rsi_review_submit accepts SUPERSEDED verdict over MCP.
     const artifact = path.join(tmpDir, "old-take.txt");

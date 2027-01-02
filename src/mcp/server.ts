@@ -12,11 +12,13 @@ import {
   captureDefect,
   loadDefectRegistry,
   saveDefectRegistry,
+  verifyDefect,
 } from "../core/defects.js";
 import { distillWorkspace } from "../core/distill.js";
+import { getWorkspaceFrontier } from "../core/frontier.js";
 import { checkPrompt, compileGuardrails } from "../core/guard.js";
 import { submitReview } from "../core/review.js";
-import { runIteration } from "../core/runner.js";
+import { checkoutIteration, runIteration } from "../core/runner.js";
 import { getWorkspaceStatus } from "../core/status.js";
 import {
   assertWorkspaceInitialized,
@@ -54,7 +56,7 @@ function errorResult(err: unknown) {
 export function createRsiMcpServer(): McpServer {
   const server = new McpServer({
     name: "rsi-anything",
-    version: "0.1.0",
+    version: "2.2.0",
   });
 
   server.tool(
@@ -65,6 +67,10 @@ export function createRsiMcpServer(): McpServer {
       template: z.enum(TEMPLATE_NAMES).optional().describe("Starter template name."),
       name: z.string().optional().describe("Project display name."),
       force: z.boolean().optional().describe("Overwrite existing .rsi/config.json."),
+      minImprovementDelta: z.number().finite().min(0).optional().describe("Minimum composite score delta required for KEEP."),
+      tieBreakMetric: z.string().min(1).optional().describe("Secondary tie-break metric name."),
+      tieBreakDirection: z.enum(["min", "max"]).optional().describe("Direction for tie-break metric optimization."),
+      tieBreakMinDelta: z.number().finite().min(0).optional().describe("Minimum delta required on tie-break metric."),
       trackedFiles: z.array(z.string()).optional().describe("Relative file paths to snapshot on KEEP and auto-revert on REVERT/OUTER_ESCALATE."),
       autoDefect: z.boolean().optional().describe("Automatically capture failed guardrails into defects.json."),
     },
@@ -78,6 +84,10 @@ export function createRsiMcpServer(): McpServer {
           template: args.template,
           name: args.name,
           force: args.force,
+          minImprovementDelta: args.minImprovementDelta,
+          tieBreakMetric: args.tieBreakMetric,
+          tieBreakDirection: args.tieBreakDirection,
+          tieBreakMinDelta: args.tieBreakMinDelta,
         });
         if (trackedFiles !== undefined || args.autoDefect !== undefined) {
           if (trackedFiles !== undefined) {
@@ -101,13 +111,25 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_status",
-    "Return current .rsi/ workspace status, best score, defect counts, and review health.",
+    "Return current .rsi/ workspace status, best score, Phase-I repair state, defect counts, review health, and optional Pareto frontier.",
     {
       dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
+      includeFrontier: z.boolean().optional().describe("Include computed Pareto frontier summary."),
+      frontierX: z.string().optional().describe("X-axis metric name for frontier (default: runtime_ms)."),
+      frontierY: z.string().optional().describe("Y-axis metric name for frontier (default: compositeScore)."),
     },
     async (args) => {
       try {
-        return jsonResult(getWorkspaceStatus(args.dir));
+        const status = getWorkspaceStatus(args.dir);
+        if (args.includeFrontier && status.initialized) {
+          const frontier = getWorkspaceFrontier({
+            dir: args.dir,
+            xMetric: args.frontierX,
+            yMetric: args.frontierY,
+          });
+          return jsonResult({ ...status, frontier });
+        }
+        return jsonResult(status);
       } catch (err) {
         return errorResult(err);
       }
@@ -187,11 +209,12 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_defect_advance",
-    "Advance a defect to its next legal stage (open -> swept -> guarded -> gated -> verified).",
+    "Advance a defect to its next legal stage (open -> swept -> guarded -> gated -> verified), or verify atomically with verifyAll: true.",
     {
       dir: z.string().optional().describe("Workspace root directory (defaults to cwd)."),
       id: z.string().min(1).describe("Defect ID (e.g. DEF-001)."),
-      stage: z.enum(DEFECT_STAGES).describe("Target next stage."),
+      stage: z.enum(DEFECT_STAGES).optional().describe("Target next stage (required unless verifyAll is true)."),
+      verifyAll: z.boolean().optional().describe("Atomically advance through all remaining stages to 'verified'."),
       note: z.string().optional().describe("Transition note."),
       evidence: z.string().optional().describe("Supporting evidence or command output."),
       sweepScope: z.string().optional().describe("Scope swept during 'swept' stage."),
@@ -203,12 +226,27 @@ export function createRsiMcpServer(): McpServer {
       forbiddenPatterns: z.array(z.string()).optional(),
       requiredTokens: z.array(z.string()).optional(),
       contextTriggers: z.array(z.string()).optional(),
+      faultUnits: z.array(z.string()).optional(),
     },
     async (args) => {
       try {
         const paths = getWorkspacePaths(args.dir);
         assertWorkspaceInitialized(paths);
         const registry = loadDefectRegistry(paths);
+        if (args.verifyAll) {
+          const { registry: updated, defect, alreadyVerified } = verifyDefect(
+            registry,
+            args.id,
+            args,
+          );
+          if (!alreadyVerified) {
+            saveDefectRegistry(paths, updated);
+          }
+          return jsonResult({ ...defect, alreadyVerified });
+        }
+        if (!args.stage) {
+          throw new Error("rsi_defect_advance requires 'stage' unless 'verifyAll' is true.");
+        }
         const { registry: updated, defect } = advanceDefect(registry, args.id, args.stage, args);
         saveDefectRegistry(paths, updated);
         return jsonResult(defect);
@@ -230,12 +268,31 @@ export function createRsiMcpServer(): McpServer {
       isBaseline: z.boolean().optional().describe("Force recording this iteration as baseline."),
       force: z.boolean().optional().describe("Allow overwriting an existing best_config when isBaseline is true."),
       timeoutMs: z.number().int().positive().optional().describe("Evaluator command timeout in milliseconds (default: 60000)."),
+      parentIteration: z.number().int().positive().optional().describe("Branch parameter patch from an earlier ledger iteration."),
+      minImprovementDelta: z.number().finite().min(0).optional().describe("Override minimum composite score delta for KEEP."),
+      tieBreak: z
+        .object({
+          metric: z.string().min(1),
+          direction: z.enum(["min", "max"]),
+          minDelta: z.number().finite().min(0).optional(),
+        })
+        .nullable()
+        .optional()
+        .describe("Override tie-break rule for equal composite scores (or null to disable)."),
+      checkoutBeforeRun: z
+        .union([z.number().int().positive(), z.enum(["best", "repair"])])
+        .optional()
+        .describe("Restore tracked files from a snapshot (iter number, 'best', or 'repair') before evaluating."),
       trackedFiles: z.array(z.string()).optional().describe("Override tracked files to snapshot/auto-revert."),
       noAutoRevert: z.boolean().optional().describe("Disable automatic restore of tracked files on REVERT/OUTER_ESCALATE."),
       autoDefect: z.boolean().optional().describe("Override automatic guardrail-veto defect capture."),
     },
     async (args) => {
       try {
+        const checkedOut =
+          args.checkoutBeforeRun !== undefined
+            ? checkoutIteration({ dir: args.dir, iteration: args.checkoutBeforeRun })
+            : undefined;
         const result = runIteration({
           dir: args.dir,
           exec: args.exec,
@@ -245,11 +302,16 @@ export function createRsiMcpServer(): McpServer {
           isBaseline: args.isBaseline,
           force: args.force,
           timeoutMs: args.timeoutMs,
+          parentIteration: args.parentIteration,
+          minImprovementDelta: args.minImprovementDelta,
+          tieBreak: args.tieBreak,
           trackedFiles: args.trackedFiles,
           noAutoRevert: args.noAutoRevert,
           autoDefect: args.autoDefect,
         });
-        return jsonResult(result);
+        return jsonResult(
+          checkedOut ? { ...result, checkedOut } : result,
+        );
       } catch (err) {
         return errorResult(err);
       }

@@ -75,6 +75,7 @@ export const DefectSchema = z.object({
   gateName: z.string().optional(),
   nonCircular: z.boolean().optional(),
   verificationEvidence: z.string().optional(),
+  recurrenceCount: z.number().int().min(0).optional(),
   faultUnits: z.array(z.string()),
   createdAt: z.string(),
   updatedAt: z.string(),

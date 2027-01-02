@@ -9,6 +9,7 @@ import type {
 import { listReviews } from "./review.js";
 import {
   BestConfigFileSchema,
+  BestRepairFileSchema,
   DefectRegistrySchema,
   ExperimentEntrySchema,
   NextGenPatchesFileSchema,
@@ -68,6 +69,35 @@ export function runDoctor(paths: WorkspacePaths): DoctorReport {
     ? computeSourceFingerprint(paths.rootDir, config.fingerprintPaths)
     : "";
 
+  let bestRepairInfo: { failedGuardrailCount: number; iteration: number } | null = null;
+  const bestRepairExists = fs.existsSync(paths.bestRepairPath);
+  if (bestRepairExists) {
+    try {
+      const raw = readJson<unknown>(paths.bestRepairPath);
+      const parsed = BestRepairFileSchema.safeParse(raw);
+      if (!parsed.success) {
+        findings.push({
+          level: "error",
+          code: "INVALID_SCHEMA",
+          ref: paths.bestRepairPath,
+          message: `Invalid best_repair.json schema: ${parsed.error.issues.map((i) => i.message).join("; ")}`,
+        });
+      } else {
+        bestRepairInfo = {
+          failedGuardrailCount: parsed.data.failedGuardrailCount,
+          iteration: parsed.data.iteration,
+        };
+      }
+    } catch (err) {
+      findings.push({
+        level: "error",
+        code: "INVALID_SCHEMA",
+        ref: paths.bestRepairPath,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
   if (fs.existsSync(paths.bestConfigPath)) {
     try {
       const raw = readJson<unknown>(paths.bestConfigPath);
@@ -88,7 +118,14 @@ export function runDoctor(paths: WorkspacePaths): DoctorReport {
         message: err instanceof Error ? err.message : String(err),
       });
     }
-  } else {
+  } else if (bestRepairInfo) {
+    findings.push({
+      level: "info",
+      code: "PHASE_I_REPAIR",
+      ref: paths.bestRepairPath,
+      message: `Phase-I feasibility repair in progress (${bestRepairInfo.failedGuardrailCount} failed guardrail(s), iter ${bestRepairInfo.iteration}). No all-guardrails-passing baseline yet.`,
+    });
+  } else if (!bestRepairExists) {
     findings.push({
       level: "info",
       code: "NO_BASELINE",

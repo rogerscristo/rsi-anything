@@ -16,6 +16,7 @@ import type {
 import {
   captureDefect,
   loadDefectRegistry,
+  reopenDefect,
   saveDefectRegistry,
 } from "./defects.js";
 import { evaluateDecision } from "./decision.js";
@@ -65,11 +66,12 @@ export interface RunIterationResult {
   snapshotSaved: boolean;
   revertedFiles: string[];
   autoCapturedDefects: string[];
+  reopenedDefects: string[];
 }
 
 export interface CheckoutIterationOptions {
   dir?: string;
-  iteration: number | "best";
+  iteration: number | "best" | "repair";
 }
 
 export interface CheckoutIterationResult {
@@ -106,12 +108,12 @@ export function checkoutIteration(
   assertWorkspaceInitialized(paths);
 
   let slot: string;
-  if (options.iteration === "best") {
-    slot = "best";
+  if (options.iteration === "best" || options.iteration === "repair") {
+    slot = options.iteration;
   } else {
     if (!Number.isInteger(options.iteration) || options.iteration < 1) {
       throw new Error(
-        `Invalid iteration "${String(options.iteration)}". Expected a positive integer or "best".`,
+        `Invalid iteration "${String(options.iteration)}". Expected a positive integer, "best", or "repair".`,
       );
     }
     slot = `iter_${options.iteration}`;
@@ -384,6 +386,7 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
   let snapshotSaved = false;
   const revertedFiles: string[] = [];
   const autoCapturedDefects: string[] = [];
+  const reopenedDefects: string[] = [];
 
   if (effectiveBest === null) {
     // Phase-I feasibility restoration (Deb's feasibility rule): before any valid
@@ -505,20 +508,46 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
         : "INNER_LOOP_TUNABLE";
     for (const g of outcome.failedGuardrails) {
       const gateKey = g.name.toLowerCase();
-      const exists = registry.defects.some(
+      const thresholdText =
+        g.threshold !== undefined && String(g.threshold).trim().length > 0
+          ? String(g.threshold).trim()
+          : "";
+      const detailText = g.detail?.trim() || "";
+      const existing = registry.defects.find(
         (d) => d.gateName?.toLowerCase() === gateKey,
       );
-      if (exists) {
+      if (existing) {
+        if (existing.stage === "verified") {
+          const reopened = reopenDefect(registry, existing.id, {
+            note: `Reopened on iter ${iteration}: guardrail ${g.name} regressed`,
+            evidence: detailText || thresholdText || undefined,
+          });
+          registry = reopened.registry;
+          reopenedDefects.push(reopened.defect.id);
+          registryChanged = true;
+        }
         continue;
       }
+      const matchingBottleneck = report.bottlenecks.find(
+        (b) => b.name.toLowerCase() === gateKey,
+      );
+      const negativeConstraint = `Avoid violating guardrail ${g.name}: ${
+        detailText || thresholdText || "must pass"
+      }`;
+      const positiveConstraint =
+        matchingBottleneck?.prescription?.trim() ||
+        `Satisfy guardrail ${g.name}${thresholdText ? ` (${thresholdText})` : ""}`;
       const captured = captureDefect(registry, {
         title: `Guardrail veto: ${g.name}`,
         description:
-          g.detail?.trim() ||
-          `${g.name} failed threshold ${String(g.threshold ?? "")}`.trim(),
+          detailText ||
+          `${g.name} failed threshold ${thresholdText}`.trim(),
         severity: "high",
         gateName: g.name,
         loopType,
+        positiveConstraint,
+        negativeConstraint,
+        faultUnits: matchingBottleneck?.faultUnits,
         note: `Auto-captured on iter ${iteration}`,
       });
       registry = captured.registry;
@@ -539,7 +568,10 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     reason: outcome.reason,
     compositeScore: report.compositeScore,
     bestScoreBefore: existingBest?.compositeScore ?? null,
-    bestScoreAfter: updatedBest?.compositeScore ?? report.compositeScore,
+    bestScoreAfter:
+      updatedBest?.compositeScore ??
+      updatedRepair?.compositeScore ??
+      report.compositeScore,
     scoreDelta: outcome.scoreDelta,
     paramPatch,
     paramsSnapshot: candidateParams,
@@ -575,5 +607,6 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     snapshotSaved,
     revertedFiles,
     autoCapturedDefects,
+    reopenedDefects,
   };
 }

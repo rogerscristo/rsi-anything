@@ -277,6 +277,18 @@ console.log(JSON.stringify({ compositeScore: score, axes: { crispness: score }, 
       "--sweep-scope",
       "policy.mjs",
       "--non-circular",
+      "--positive",
+      "use deterministic seed",
+      "--negative",
+      "avoid random fallback",
+      "--forbid",
+      "Math\\.random;Date\\.now",
+      "--require",
+      "seed,deterministic",
+      "--trigger",
+      "policy",
+      "--fault-unit",
+      "policy.mjs",
       "--evidence",
       "all green",
       "--note",
@@ -290,6 +302,12 @@ console.log(JSON.stringify({ compositeScore: score, axes: { crispness: score }, 
     expect(verified.gateName).toBe("gate_x");
     expect(verified.sweepScope).toBe("policy.mjs");
     expect(verified.nonCircular).toBe(true);
+    expect(verified.positiveConstraint).toBe("use deterministic seed");
+    expect(verified.negativeConstraint).toBe("avoid random fallback");
+    expect(verified.forbiddenPatterns).toEqual(["Math\\.random", "Date\\.now"]);
+    expect(verified.requiredTokens).toEqual(["seed", "deterministic"]);
+    expect(verified.contextTriggers).toEqual(["policy"]);
+    expect(verified.faultUnits).toEqual(["policy.mjs"]);
     expect(verified.verificationEvidence).toBe("all green");
     expect(verified.history.map((h: { stage: string }) => h.stage)).toEqual([
       "open",
@@ -321,6 +339,20 @@ if (src.includes("init")) {
     const r1 = runCli(["run", "--dir", tmpDir, "--baseline", "--exec", `node "${evalScript}"`]);
     expect(r1.status).toBe(0);
     expect(r1.stdout).toMatch(/State: best=none\(repair:1_failed\) \| open_defects=0 \| pareto_front=0/);
+
+    const statusRepair = runCli(["status", "--dir", tmpDir]);
+    expect(statusRepair.status).toBe(0);
+    expect(statusRepair.stdout).toContain("repair: 1 failed guardrail(s)");
+
+    fs.writeFileSync(policyPath, "export const v = 'mutated';\n", "utf8");
+    const checkoutRepair = runCli(["checkout", "repair", "--dir", tmpDir, "--json"]);
+    expect(checkoutRepair.status).toBe(0);
+    expect(JSON.parse(checkoutRepair.stdout).source).toBe(".rsi/snapshots/repair");
+    expect(fs.readFileSync(policyPath, "utf8")).toBe("export const v = 'init';\n");
+
+    const ver = runCli(["--version", "--json"]);
+    expect(ver.status).toBe(0);
+    expect(JSON.parse(ver.stdout).version).toBe("2.2.0");
 
     fs.writeFileSync(policyPath, "export const v = 'good';\n", "utf8");
     const r2 = runCli(["run", "--dir", tmpDir, "--exec", `node "${evalScript}"`]);

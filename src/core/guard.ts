@@ -26,11 +26,12 @@ const POSITIVE_IDIOM_SOURCE =
 const POSITIVE_IDIOM_REGEX = new RegExp(`\\b${POSITIVE_IDIOM_SOURCE}\\b`, "gi");
 const POSITIVE_IDIOM_START_REGEX = new RegExp(`^${POSITIVE_IDIOM_SOURCE}\\b`, "i");
 const HYPHENATED_FREE_REGEX = /\b[a-z0-9]+(?:-[a-z0-9]+)*-free\b/gi;
-const CLAUSE_DELIMITER_REGEX = /[.,;:\r\n—–]| - /g;
+const CLAUSE_DELIMITER_REGEX = /\.(?=\s|$)|[,;:\r\n—–]| - /g;
 const CLAUSE_REVERSAL_REGEX =
   /\b(?:but|however|yet|except|although|though)\b|\band\s+(?:keep|include|add|use|preserve|retain|enable|allow|make|play)\b/gi;
-const NEGATION_CUE_REGEX = new RegExp(`\\b${NEGATION_CUE_SOURCE}\\b`, "gi");
-const LEADING_NEGATION_CUE_REGEX = new RegExp(`^${NEGATION_CUE_SOURCE}\\b`, "i");
+const NEGATION_CUE_REGEX = new RegExp(`(?<![-\\w])${NEGATION_CUE_SOURCE}(?![-\\w])`, "gi");
+const NEGATION_CUE_TEST_REGEX = new RegExp(`(?<![-\\w])${NEGATION_CUE_SOURCE}(?![-\\w])`, "i");
+const LEADING_NEGATION_CUE_REGEX = new RegExp(`^${NEGATION_CUE_SOURCE}(?![-\\w])`, "i");
 const POST_POSITIONAL_NEGATION_REGEX =
   /\b(?:is|are)\s+(?:(?:strictly|explicitly|completely|hereby)\s+)?(?:prohibited|forbidden|disallowed|banned|excluded|omitted|not\s+allowed)\b/gi;
 const TRAILING_NEGATION_WORD_REGEX =
@@ -352,7 +353,29 @@ function stripCompiledNegativeClauses(
   return working;
 }
 
-function stripNegatedSpansInClause(clause: string): string {
+function collectProtectedRanges(
+  clause: string,
+  protectedPattern?: string,
+): Array<[number, number]> {
+  if (!protectedPattern) {
+    return [];
+  }
+  const ranges: Array<[number, number]> = [];
+  const regex = new RegExp(protectedPattern, "gi");
+  for (let match = regex.exec(clause); match !== null; match = regex.exec(clause)) {
+    if (match[0].length === 0) {
+      regex.lastIndex += 1;
+      continue;
+    }
+    ranges.push([match.index, match.index + match[0].length]);
+  }
+  return ranges;
+}
+
+function stripNegatedSpansInClause(
+  clause: string,
+  protectedPattern?: string,
+): string {
   // 1. Post-positional predicates: "<subject> is/are prohibited|forbidden|disallowed|..."
   // Start after any preceding reversal conjunction inside the clause, and stop right after
   // the predicate so affirmed text after a conjunction stays intact.
@@ -377,6 +400,11 @@ function stripNegatedSpansInClause(clause: string): string {
     working = `${working.slice(0, spanStart)} ${working.slice(predEnd)}`;
   }
 
+  // When a forbidden pattern literally contains a negation word (e.g. "omit error handling"),
+  // protect its matched spans so its own cue does not self-strip the violation, while still
+  // allowing an earlier negation cue in the same clause (e.g. "Never omit error handling") to strip it.
+  const protectedRanges = collectProtectedRanges(working, protectedPattern);
+
   // 2. Forward-scoping negation cues terminated at adversative/additive-reversal conjunctions.
   const out: string[] = [];
   let cursor = 0;
@@ -389,9 +417,13 @@ function stripNegatedSpansInClause(clause: string): string {
     if (cue.index < cursor) {
       continue;
     }
-    out.push(working.slice(cursor, cue.index));
+    const cueStart = cue.index;
+    if (protectedRanges.some(([start, end]) => cueStart >= start && cueStart < end)) {
+      continue;
+    }
+    out.push(working.slice(cursor, cueStart));
     out.push(" ");
-    const afterCue = cue.index + cue[0].length;
+    const afterCue = cueStart + cue[0].length;
     CLAUSE_REVERSAL_REGEX.lastIndex = afterCue;
     const rev = CLAUSE_REVERSAL_REGEX.exec(working);
     const spanEnd = rev ? rev.index : working.length;
@@ -402,7 +434,10 @@ function stripNegatedSpansInClause(clause: string): string {
   return out.join("");
 }
 
-function buildAffirmedText(textWithoutCompiledNegatives: string): string {
+function buildAffirmedText(
+  textWithoutCompiledNegatives: string,
+  protectedPattern?: string,
+): string {
   // Mask positive/non-negating idioms first so words like "not only" or "no problem" stay affirmed.
   let sentinel = "\u0000RSI_IDIOM_";
   while (textWithoutCompiledNegatives.includes(sentinel)) {
@@ -427,11 +462,13 @@ function buildAffirmedText(textWithoutCompiledNegatives: string): string {
     delim !== null;
     delim = CLAUSE_DELIMITER_REGEX.exec(working)
   ) {
-    rebuilt.push(stripNegatedSpansInClause(working.slice(cursor, delim.index)));
+    rebuilt.push(
+      stripNegatedSpansInClause(working.slice(cursor, delim.index), protectedPattern),
+    );
     rebuilt.push(delim[0]);
     cursor = delim.index + delim[0].length;
   }
-  rebuilt.push(stripNegatedSpansInClause(working.slice(cursor)));
+  rebuilt.push(stripNegatedSpansInClause(working.slice(cursor), protectedPattern));
   working = rebuilt.join("");
 
   // Restore masked positive idioms verbatim.
@@ -470,6 +507,7 @@ export function checkPrompt(
 
   const withoutNegativeClauses = stripCompiledNegativeClauses(prompt, compiled);
   const affirmedText = buildAffirmedText(withoutNegativeClauses);
+  const affirmedLower = affirmedText.toLowerCase();
   const promptLower = prompt.toLowerCase();
 
   const violations: GuardViolation[] = [];
@@ -478,7 +516,14 @@ export function checkPrompt(
     for (const pattern of defect.forbiddenPatterns) {
       assertSafeRegexPattern(pattern, `forbiddenPattern on defect ${defect.id}`);
       const regex = new RegExp(pattern, "i");
-      const match = regex.exec(affirmedText);
+      let match = regex.exec(affirmedText);
+      if (!match) {
+        const rawMatch = regex.exec(withoutNegativeClauses);
+        if (rawMatch && NEGATION_CUE_TEST_REGEX.test(rawMatch[0])) {
+          const patternAffirmed = buildAffirmedText(withoutNegativeClauses, pattern);
+          match = regex.exec(patternAffirmed);
+        }
+      }
       if (match) {
         violations.push({
           defectId: defect.id,
@@ -492,7 +537,7 @@ export function checkPrompt(
     if (defect.requiredTokens.length > 0) {
       const triggered =
         defect.contextTriggers.length === 0 ||
-        defect.contextTriggers.some((trigger) => triggerMatchesPrompt(trigger, prompt));
+        defect.contextTriggers.some((trigger) => triggerMatchesPrompt(trigger, affirmedText));
 
       if (triggered) {
         for (const token of defect.requiredTokens) {
@@ -500,7 +545,11 @@ export function checkPrompt(
           if (trimmed.length === 0) {
             continue;
           }
-          if (!promptLower.includes(trimmed.toLowerCase())) {
+          const tokenIsNegated =
+            !POSITIVE_IDIOM_START_REGEX.test(trimmed) &&
+            LEADING_NEGATION_CUE_REGEX.test(trimmed);
+          const haystack = tokenIsNegated ? promptLower : affirmedLower;
+          if (!haystack.includes(trimmed.toLowerCase())) {
             violations.push({
               defectId: defect.id,
               severity: defect.severity,

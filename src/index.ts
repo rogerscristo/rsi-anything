@@ -30,6 +30,7 @@ export {
   formatDefectId,
   listDefects,
   loadDefectRegistry,
+  reopenDefect,
   saveDefectRegistry,
   verifyDefect,
 } from "./core/defects.js";
@@ -37,6 +38,7 @@ export type {
   AdvanceDefectOptions,
   CaptureDefectInput,
   ListDefectsFilter,
+  ReopenDefectOptions,
   VerifyDefectOptions,
   VerifyDefectResult,
 } from "./core/defects.js";
