@@ -38,7 +38,11 @@ The current release evaluated here is **`rsi-anything` v0.3.0** (`package.json` 
 
 ## 2. Mechanisms in `rsi-anything` v0.3.0
 
-All persistent state resides under a git-friendly `.rsi/` directory (`config.json`, `best_config.json`, `best_repair.json`, `defects.json`, `ledger.jsonl`, `reviews.json`, `next_gen_patches.json`, `LESSONS.md`, `RSI_LOG.md`, `snapshots/`, and `islands/`). JSON/Markdown artifacts and tracked-file snapshots are updated via atomic temp-file replacement (`renameSync`), while append-only `ledger.jsonl` uses `fs.appendFileSync`.
+All persistent state resides under a git-friendly `.rsi/` directory (`config.json`, `best_config.json`, `best_repair.json`, `defects.json`, `ledger.jsonl`, `reviews.json`, `next_gen_patches.json`, `LESSONS.md`, `RSI_LOG.md`, `snapshots/`, and `islands/`). JSON/Markdown artifacts and tracked-file snapshots are updated via atomic temp-file replacement (`renameSync`), while append-only `ledger.jsonl` uses `fs.appendFileSync`. Figure 1 illustrates the two-tier architecture uniting the pre-flight guard cascade with the tight-budget dual-loop and three-island controller.
+
+![Figure 1: System and Two-Stage Guard Cascade Architecture of rsi-anything v0.3.0](figures/fig1_architecture.png)
+
+*Figure 1: Architecture of `rsi-anything` v0.3.0. **Tier 1:** Pre-flight two-stage neuro-symbolic guard cascade (`guard check`) using asymmetric routing (`missing_required` bypasses Stage 2 deterministically; `clean` exits with 0% LLM calls), compiled-block stripping parity, and a local `Qwen 2.5 3B` affirmative stance critic (`ADVOCATES` vs. `PROHIBITS_OR_REJECTS`, fail-closed). **Tier 2:** Tight-budget (`B=10`) dual-loop controller combining continuous Phase-I repair (`best_repair.json`), Phase-II hard-veto ratchets, idempotent `defects.json` tracking, and the passive three-island QD archive (`rsi evolve`).*
 
 ### 2.1 Dual-Loop Decision Policy and Continuous Phase-I Repair (`src/core/decision.ts`, `src/core/runner.ts`)
 
@@ -136,7 +140,11 @@ Stage-1 clause-bounded negation stripping (`v2.2 / v0.3`) attains `94.0%–98.0%
 | **3B Stance + Strip Parity** | **96.91** | **91.30** | **92.47** | **93.62** | **129/0/150/21** | **100.00** | **86.00** | **92.47** | **0.00** | **14.00** | **53.0%** | **749.12** | **0** |
 | 7B Stance + Strip Parity | 97.96 | 87.64 | 85.06 | 90.11 | 117/0/150/33 | 100.00 | 78.00 | 87.64 | 0.00 | 22.00 | 53.0% | 1,453.64 | 1 |
 
-Table 2 isolates three salient empirical patterns (all Stage-1 deterministic baselines are verified identical across all four JSON artifacts):
+![Figure 2: Meta-Rule Polarity Inversion and 0B to 3B to 7B Pareto Frontier](figures/fig2_cascade_ablation.png)
+
+*Figure 2: Meta-rule polarity inversion and `0B → 3B → 7B` Pareto frontier across the 300 unseen prompts (pooled Sets B+C+D; 150 violation / 150 clean). **(a)** Naive `violates` framing on `Qwen 2.5 3B` degrades unseen F1 by `-5.2` pp below zero-inference-cost regex (`87.5% → 82.3%`), whereas asymmetric routing and affirmative stance classification collapse FPR from `23.3%` to `0.0%` (`0/150`). **(b)** Precision–recall trajectory (marker area encodes mean unseen latency; dotted curves mark iso-F1 contours): `Qwen 2.5 3B` with strip parity (★) strictly Pareto-dominates `Qwen 2.5 7B` (`92.47%` F1 at `749 ms` vs. `87.64%` at `1,454 ms`).*
+
+Table 2 and Figure 2 isolate three salient empirical patterns (all Stage-1 deterministic baselines are verified identical across all four JSON artifacts):
 
 1. **Meta-Rule Polarity Inversion:** Under naive `violates` framing (`cascade-triggered`), `Qwen 2.5 3B` **degrades unseen F1 by `-5.22` percentage points below zero-inference-cost lexical matching** (`87.54% → 82.32%`; Set B `87.04% → 79.59%`, Set C `89.09% → 85.98%`, Set D `86.49% → 81.13%`), yielding negligible reduction in FPR (`23.33% → 22.00%`) while reducing recall (`96.00% → 85.33%`). By contrast, `cascade-ambiguous` invokes Stage 2 on only `3.7%` of unseen prompts (`11/300`) and overturns `0` verdicts.
 2. **Asymmetric Routing, Target Stance, and Strip Parity (`0.00%` FPR):** Removing the negative meta-rule (`ADVOCATES` vs. `PROHIBITS_OR_REJECTS`) and retaining `missing_required` deterministically reduces Stage-2 invocations (`59.7% → 53.0%` unseen) and eliminates **every false positive** (`35 → 0`, `FPR = 0.00%` across `150` unseen and `200` total clean prompts, `100.00%` precision). Incorporating compiled-block stripping parity (`stripCompiledNegativeClauses` and removing `## RSI Guardrails`) reduces unseen false negatives from `31 → 21` (`FNR 20.67% → 14.00%`), increasing `Qwen 2.5 3B` unseen F1 from `88.48% → 92.47%` (`+4.93` percentage points over lexical matching; blind Set D **`+7.13` percentage points**, `86.49% → 93.62%`; Dev Set A `93.62% → 96.91%`, `0` critic errors).
@@ -200,18 +208,26 @@ Table 2 isolates three salient empirical patterns (all Stage-1 deterministic bas
 
 *†2-model pool (`n=6`). Matched (2m, `n=6`) baselines: `full-rsi` `96.62` (`6/6` valid), `soft-penalty` `96.46` (`6/6` valid). Core 36-run `gFail = 130/243 = 53.5%`; all `6/6` `evo-rsi` runs pass audit hygiene.*
 
-**Two-Regime Constrained Selection (Core 72 Runs):**
+![Figure 3: Two-Regime Constrained Selection Crossover](figures/fig3_two_regime.png)
+
+*Figure 3: Two-regime constrained selection crossover at budget `B=10` (`n=3` seeds; error bars denote `±1` sample SD; `GPT-5.6-Luna` `evo-rsi` omitted due to provider quota exhaustion). **(a)** Feasible-analytic `twin-pillar` (core `gFail = 2.8%`): all `42/42` runs are valid; `full-rsi` compresses `SubQ Savant 1.4` SD by `4.8×–5.5×`. **(b)** Infeasible-policy `agent-tool-router` (core `gFail = 53.5%`): labels above bars report unseen validity (`valid/n`); `GPT-5.6-Luna` `oneshot` suffers `30/30` blind failures, `soft-penalty` leads pooled validity (`8/9`), and `evo-rsi` achieves `6/6` valid with the top `Claude Sonnet 5.5` score (`97.92 ± 0.60`).*
+
+![Figure 4: Micro-Budget evo-rsi Quality-Diversity and Archival Phase-I Recovery](figures/fig4_evo_qd.png)
+
+*Figure 4: Micro-budget (`B=10`) three-island evolution and archival Phase-I recovery. **(a)** Matched two-model `HV_2D` across all four `(model × benchmark)` cells (★ denotes cell best): `evo-rsi` leads `3/4` cells (`0.851`, `0.893`, `0.998`) with `12/12` unseen validity. **(b)** Archival `full-rsi` progression on `agent-tool-router` from `v2.0` (no Phase-I, `n=1`) through `v2.1` (Phase-I repair, `n=1`) to frozen `v22-*` (`n=3` mean ± SD); filled markers denote `PASS` / `3/3` valid and hollow markers denote `FAIL` / `0/3` valid.*
+
+**Two-Regime Constrained Selection (Core 72 Runs, Figure 3):**
 - In **Experiment 1A (`gFail = 2.8%`)**, pooled iterative means (`2.2159`, `2.2090`, `2.1875`) lie within the noise floor (`max(0.5 * s_pooled, 0.02)`), whereas per-model iterative gains over `oneshot` exceed noise on `GPT-5.6-Luna` (`+0.3885` to `+0.4805`) and `SubQ Savant 1.4` (`+0.0373` to `+0.0900`), and `full-rsi` reduces standard deviation on `SubQ Savant 1.4` by a factor of **`4.8×–5.5×`** (`0.0103` vs. `0.0492` and `0.0568`).
 - In **Experiment 1B (`gFail = 53.5%`, `19.1×` higher)**, `GPT-5.6-Luna` `oneshot` fails **`30/30` (`100.0%`)** blind candidates. Pooled core `test_score` margins for `full-rsi` (`96.22 ± 2.29`) over `soft-penalty` (`+1.24`), `oneshot` (`+1.28`), and `naive-scalar` (`+1.70`) remain **within the `2.0`-point noise floor** (paired noise-floor W/T/L: `5/4/0` vs. `naive-scalar`, `4/4/1` vs. `soft-penalty` and `oneshot`). Exceeding the `2.0`-point threshold, `full-rsi` outperforms all baselines on `GPT-5.6-Luna` (`+2.04` to `+4.10` points, though `0/3` unseen valid vs. `2/3` for `soft-penalty`) and outperforms `soft-penalty` on `Claude Sonnet 5.5` (`+2.96` points, `3/3` valid), whereas `soft-penalty` outperforms `full-rsi` on `SubQ Savant 1.4` (`99.65 ± 0.00` vs. `97.02 ± 2.52`, `Δ = +2.63`) and attains the highest pooled unseen validity (**`8/9 = 88.9%`** vs. `6/9`). All `13/13` invalid unseen selections across the core 36 runs violated `zero_pii_leak_in_args`.
 
-**Micro-Budget Three-Island Evolution (`evo-rsi`, 12 Runs, `B = 10`):**
+**Micro-Budget Three-Island Evolution (`evo-rsi`, 12 Runs, `B = 10`, Figure 4a):**
 Operating `15×` below *ShinkaEvolve* ($B=150$) and $\sim 400\times$ below *AlphaEvolve* ($\sim 4{,}000+$), `evo-rsi` achieves:
 - **`12/12` (`100.0%`) valid unseen selections** (alongside `6/6` held-out `twin-pillar` valid) with **`0.0%` `gFail`** across all 57 packing evaluations (`0/57`).
 - **The highest `HV_2D` on `3/4` matched cells:** `Claude Sonnet 5.5` `twin-pillar` (`0.851` vs. `0.841` for `full-rsi`), `SubQ Savant 1.4` `twin-pillar` (`0.893` vs. `0.860` for `soft-penalty`), and `Claude Sonnet 5.5` `agent-tool-router` (`0.998` vs. `0.995` for `soft-penalty`); the second-highest on `SubQ Savant 1.4` `agent-tool-router` (`0.983` vs. `0.997` for `soft-penalty`, ahead of `0.980` for `full-rsi`).
 - **Strong frontier routing and geometry generalization:** On `agent-tool-router` with `Claude Sonnet 5.5`, `evo-rsi` achieves **the highest unseen test score (`97.92 ± 0.60`)**—reducing standard deviation by a factor of `5.0×` relative to `full-rsi` (`2.98`) and `2.8×` relative to `oneshot` (`1.67`). On `twin-pillar` with `SubQ Savant 1.4`, `evo-rsi` improves held-out generalization over `full-rsi` by **`+0.0331`** (`2.2399` vs. `2.2068`; exact `n=26` `+0.0209`, `2.2384` vs. `2.2176`).
 - **Two tight-budget limitations:** First, on `agent-tool-router` with `Claude Sonnet 5.5`, seeds 1 and 2 saturate `selected_val_score = 100.00` by evaluation `5`; because `isCandidateBetterThanIsland` (`src/core/evolve.ts:382-433`) requires `score > bestScore + minImprovementDelta` (or strictly improved secondary tie-breaks), crossover offspring synthesized on a ceiling plateau are rejected unless they improve runtime or code size—a **ceiling-plateau `minImprovementDelta` crossover rejection** effect. Second, partitioning $B = 10$ evaluations across three islands induces **budget dilution** on `agent-tool-router` with `SubQ Savant 1.4` (`94.07 ± 1.36` vs. `97.02 ± 2.52` for `full-rsi` and `99.65 ± 0.00` for `soft-penalty`), even though `evo-rsi` exhibits the lowest `gFail` (`8/29 = 27.6%` vs. `45.8%–50.0%`).
 
-#### Table 5: Archival `v2.0 → v2.1 → v2.2` `full-rsi` Evolution on `agent-tool-router`
+#### Table 5: Archival `v2.0 → v2.1 → v2.2` `full-rsi` Evolution on `agent-tool-router` (see also Figure 4b)
 
 | Model | v2.0 Pilot (`n=1`, Valid) | v2.1 Phase-I (`n=1`, Valid) | `v22-*` Frozen (`n=3`) | Valid |
 | --- | ---: | ---: | ---: | ---: |

@@ -1,0 +1,227 @@
+% Vector TikZ architecture diagram for rsi-anything v0.3.0
+% Uses Okabe-Ito colorblind-safe palette. Requires tikz libraries:
+% arrows.meta, positioning, fit, backgrounds, calc
+\begingroup
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVerm}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiAmber}{HTML}{E69F00}
+\definecolor{oiCharcoal}{HTML}{333333}
+\definecolor{oiSlate}{HTML}{5C6670}
+\definecolor{bgBlue}{HTML}{EAF3F8}
+\definecolor{bgVerm}{HTML}{FBECE5}
+\definecolor{bgGreen}{HTML}{E6F5F0}
+\definecolor{bgAmber}{HTML}{FDF5E4}
+\definecolor{bgTier}{HTML}{F7F9FB}
+\definecolor{bdTier}{HTML}{CBD5E1}
+
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\sffamily\footnotesize,
+  >=Latex,
+  every node/.style={align=center, text=oiCharcoal},
+  box/.style={
+    draw=oiCharcoal!65,
+    rounded corners=2.5pt,
+    fill=white,
+    line width=0.65pt,
+    inner xsep=5pt,
+    inner ysep=4pt,
+    minimum height=0.82cm
+  },
+  stagebox/.style={
+    box,
+    draw=oiBlue,
+    fill=bgBlue,
+    line width=0.8pt
+  },
+  stripbox/.style={
+    box,
+    draw=oiAmber!85!black,
+    fill=bgAmber,
+    line width=0.75pt
+  },
+  passbox/.style={
+    box,
+    draw=oiGreen!85!black,
+    fill=bgGreen,
+    line width=0.8pt,
+    minimum height=0.62cm,
+    inner xsep=4.5pt,
+    inner ysep=3pt
+  },
+  blockbox/.style={
+    box,
+    draw=oiVerm!90!black,
+    fill=bgVerm,
+    line width=0.8pt,
+    minimum height=0.62cm,
+    inner xsep=4.5pt,
+    inner ysep=3pt
+  },
+  islandbox/.style={
+    draw=oiGreen!75!black,
+    rounded corners=2pt,
+    fill=white,
+    line width=0.6pt,
+    inner xsep=4pt,
+    inner ysep=2.2pt,
+    minimum width=2.50cm,
+    font=\sffamily\scriptsize
+  },
+  arr/.style={
+    ->,
+    line width=0.75pt,
+    draw=oiCharcoal!85,
+    >={Latex[length=2.1mm,width=1.4mm]}
+  },
+  elab/.style={
+    font=\sffamily\scriptsize,
+    text=oiSlate,
+    inner sep=1.8pt
+  },
+  tierlbl/.style={
+    font=\sffamily\footnotesize\bfseries,
+    text=oiCharcoal,
+    anchor=west,
+    inner sep=0pt
+  }
+]
+
+% =========================================================================
+% TIER 1: Pre-Flight Two-Stage Neuro-Symbolic Guard Cascade
+% =========================================================================
+\node[box, minimum width=1.95cm, minimum height=0.95cm] (t1_prompt) at (1.10, 5.75)
+  {\textbf{Prompt / Diff}\\{\scriptsize\color{oiSlate}+ scoped rules}};
+
+\node[stagebox, minimum width=2.95cm, minimum height=0.95cm] (t1_s1) at (4.20, 5.75)
+  {\textbf{Stage 1: Regex}\\{\scriptsize Clause-scoped negation}\\{\scriptsize\color{oiBlue!80!black}\textbf{0.05\,ms/prompt}}};
+
+\node[blockbox, minimum width=2.55cm] (t1_detblk) at (9.95, 6.80)
+  {\textbf{BLOCK}\\{\scriptsize bypasses LLM}};
+
+\node[stripbox, minimum width=2.55cm, minimum height=0.86cm] (t1_strip) at (9.95, 5.75)
+  {\textbf{Strip Parity}\\{\scriptsize\texttt{stripCompiledNeg.}}\\{\scriptsize drop header block}};
+
+\node[passbox, minimum width=2.55cm] (t1_fastpass) at (9.95, 4.70)
+  {\textbf{Fast PASS}\\{\scriptsize 0\% LLM calls}};
+
+\node[stagebox, minimum width=3.10cm, minimum height=0.95cm] (t1_s2) at (13.60, 5.75)
+  {\textbf{Stage 2: Qwen 2.5 3B}\\{\scriptsize\texttt{ADVOCATES} vs.\ \texttt{PROHIBITS}}\\{\scriptsize\color{oiBlue!80!black}stance critic (fail-closed)}};
+
+\node[blockbox, minimum width=2.25cm] (t1_s2blk) at (17.25, 6.32)
+  {\textbf{BLOCK}\\{\scriptsize\texttt{ADVOCATES} / err}};
+
+\node[passbox, minimum width=2.25cm] (t1_s2pass) at (17.25, 5.18)
+  {\textbf{PASS}\\{\scriptsize\textbf{0.00\%} unseen FPR}};
+
+% Tier 1 Arrows
+\draw[arr] (t1_prompt.east) -- (t1_s1.west);
+
+% Asymmetric 3-way split with generous spacing for edge labels
+\coordinate (t1_split) at (6.08, 5.75);
+\draw[line width=0.75pt, draw=oiCharcoal!85] (t1_s1.east) -- (t1_split);
+\draw[arr, draw=oiVerm!85!black] (t1_split) |- node[elab, pos=0.72, above=1.5pt, text=oiVerm!85!black]{\texttt{missing\_required}} (t1_detblk.west);
+\draw[arr, draw=oiAmber!85!black] (t1_split) -- node[elab, pos=0.50, above=2pt, text=oiAmber!85!black]{\texttt{forbidden\_pattern}} (t1_strip.west);
+\draw[arr, draw=oiGreen!80!black] (t1_split) |- node[elab, pos=0.72, below=1.5pt, text=oiGreen!80!black]{\texttt{clean}} (t1_fastpass.west);
+
+\draw[arr] (t1_strip.east) -- (t1_s2.west);
+
+% Stage 2 outcomes
+\coordinate (t1_s2out) at (15.52, 5.75);
+\draw[line width=0.75pt, draw=oiCharcoal!85] (t1_s2.east) -- (t1_s2out);
+\draw[arr, draw=oiVerm!85!black] (t1_s2out) |- (t1_s2blk.west);
+\draw[arr, draw=oiGreen!80!black] (t1_s2out) |- (t1_s2pass.west);
+
+% Tier 1 Header & Container (aligned left/right with Tier 2)
+\node[tierlbl] (t1_title) at (0.08, 7.42)
+  {\color{oiBlue}Tier 1\quad \color{oiCharcoal}Pre-Flight Two-Stage Neuro-Symbolic Guard Cascade (\texttt{guard check})};
+\coordinate (t1_left) at (-0.05, 5.75);
+\coordinate (t1_right) at (18.50, 5.75);
+
+\begin{scope}[on background layer]
+  \node[draw=bdTier, rounded corners=4pt, fill=bgTier, line width=0.7pt, dashed,
+        fit=(t1_left)(t1_right)(t1_title)(t1_detblk)(t1_fastpass)(t1_s2blk)(t1_s2pass),
+        inner xsep=6pt, inner ysep=6.5pt] (tier1_bg) {};
+\end{scope}
+
+% =========================================================================
+% TIER 2: Tight-Budget (B = 10) Dual-Loop & Passive 3-Island evo-rsi
+% =========================================================================
+\node[box, minimum width=1.95cm, minimum height=1.18cm] (t2_cand) at (1.10, 1.85)
+  {\textbf{Candidate}\\{\scriptsize workspace +}\\{\scriptsize config artifact}};
+
+\node[stagebox, minimum width=2.85cm, minimum height=1.18cm] (t2_ver) at (4.15, 1.85)
+  {\textbf{Executable Verifier}\\{\scriptsize non-circular report}\\{\scriptsize\texttt{score}, $|G_{\mathrm{fail}}|$, \texttt{violMag}}};
+
+\node[stripbox, text width=4.45cm, minimum height=0.92cm] (t2_p1) at (8.80, 2.55)
+  {\textbf{Phase I} {\scriptsize(infeasible: no \texttt{best\_config})}\\{\scriptsize min \texttt{violMag} $\rightarrow$ \texttt{REPAIR\_KEEP}}\\{\scriptsize\texttt{best\_repair.json} $\mid$ \texttt{--track REVERT}}};
+
+\node[stagebox, text width=4.45cm, minimum height=0.92cm] (t2_p2) at (8.80, 1.15)
+  {\textbf{Phase II} {\scriptsize(feasible incumbent exists)}\\{\scriptsize Hard-veto: \texttt{KEEP} / \texttt{ESCALATE} / \texttt{REVERT}}\\{\scriptsize+ idempotent \texttt{defects.json} ratchet}};
+
+% Passive 3-Island QD Archive (positioned cleanly to the right of Phase I/II)
+\node[islandbox] (isl1) at (13.45, 2.40) {\textbf{Island 1:} Algorithmic};
+\node[islandbox] (isl2) at (13.45, 1.85) {\textbf{Island 2:} Runtime / Mem};
+\node[islandbox] (isl3) at (13.45, 1.30) {\textbf{Island 3:} Simplification};
+\node[font=\sffamily\scriptsize\bfseries, text=oiGreen!80!black, above=2.5pt of isl1] (isl_hdr)
+  {3-Island QD Archive};
+\node[font=\sffamily\scriptsize, text=oiSlate, below=2.5pt of isl3] (isl_ftr)
+  {Deb-ranked elites + SHA-256};
+
+\node[draw=oiGreen!80!black, rounded corners=3pt, fill=bgGreen, line width=0.75pt,
+      fit=(isl_hdr)(isl1)(isl2)(isl3)(isl_ftr), inner xsep=4.5pt, inner ysep=3.5pt] (t2_isl_bg) {};
+
+% Redraw island nodes on top of group background
+\node[islandbox] at (13.45, 2.40) {\textbf{Island 1:} Algorithmic};
+\node[islandbox] at (13.45, 1.85) {\textbf{Island 2:} Runtime / Mem};
+\node[islandbox] at (13.45, 1.30) {\textbf{Island 3:} Simplification};
+\node[font=\sffamily\scriptsize\bfseries, text=oiGreen!80!black, above=2.5pt of isl1]
+  {3-Island QD Archive};
+\node[font=\sffamily\scriptsize, text=oiSlate, below=2.5pt of isl3]
+  {Deb-ranked elites + SHA-256};
+
+\node[passbox, minimum width=2.45cm, minimum height=1.22cm] (t2_xover) at (17.15, 1.85)
+  {\textbf{Pareto Crossover}\\{\scriptsize Diverse parent pair}\\{\scriptsize Synthesis Brief}\\{\scriptsize\texttt{rsi evolve select}}};
+
+% Tier 2 Arrows
+\draw[arr] (t2_cand.east) -- (t2_ver.west);
+
+\coordinate (t2_vsplit) at (5.98, 1.85);
+\draw[line width=0.75pt, draw=oiCharcoal!85] (t2_ver.east) -- (t2_vsplit);
+\draw[arr, draw=oiAmber!85!black] (t2_vsplit) |- (t2_p1.west);
+\draw[arr, draw=oiBlue] (t2_vsplit) |- (t2_p2.west);
+
+\coordinate (t2_amerge) at (11.58, 1.85);
+\draw[line width=0.75pt, draw=oiAmber!85!black] (t2_p1.east) -| (t2_amerge);
+\draw[line width=0.75pt, draw=oiBlue] (t2_p2.east) -| (t2_amerge);
+\draw[arr] (t2_amerge) -- (t2_isl_bg.west);
+
+\draw[arr, draw=oiGreen!80!black] (t2_isl_bg.east) -- (t2_xover.west);
+
+% Feedback loop along bottom of Tier 2
+\draw[arr, draw=oiBlue!85!black, line width=0.85pt, rounded corners=3pt]
+  (t2_xover.south) -- (17.15, 0.24)
+  -- node[elab, fill=bgTier, inner xsep=5pt, text=oiBlue!85!black]{\textbf{Coding agent edits next candidate} (budget $\leq B = 10$ evaluations)}
+  (1.10, 0.24) -- (t2_cand.south);
+
+% Tier 2 Header & Container (aligned flush left/right with Tier 1)
+\node[tierlbl] (t2_title) at (0.08, 3.42)
+  {\color{oiGreen!80!black}Tier 2\quad \color{oiCharcoal}Tight-Budget ($B = 10$) Dual-Loop \& Passive 3-Island \texttt{evo-rsi} Controller};
+\coordinate (t2_left) at (-0.05, 1.85);
+\coordinate (t2_right) at (18.50, 1.85);
+\coordinate (t2_bot) at (1.10, 0.06);
+
+\begin{scope}[on background layer]
+  \node[draw=bdTier, rounded corners=4pt, fill=bgTier, line width=0.7pt, dashed,
+        fit=(t2_left)(t2_right)(t2_title)(t2_p1)(t2_isl_bg)(t2_xover)(t2_bot),
+        inner xsep=6pt, inner ysep=6.5pt] (tier2_bg) {};
+\end{scope}
+
+% Vertical connector between Tier 1 and Tier 2 in the clean open gap
+\draw[arr, dashed, draw=oiSlate, line width=0.8pt]
+  (9.25, 4.17) -- node[elab, right=4pt, text=oiSlate]{pre-flight gate on prompt / edit}
+  (9.25, 3.68);
+
+\end{tikzpicture}
+\endgroup

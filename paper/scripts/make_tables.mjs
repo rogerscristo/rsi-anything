@@ -1212,15 +1212,33 @@ function runCheck() {
     "tables.tex",
   ];
 
+  const figureAssetPaths = [
+    join(PAPER_DIR, "figures", "fig1_architecture.tex"),
+    join(PAPER_DIR, "figures", "fig1_architecture.png"),
+    join(PAPER_DIR, "figures", "fig2_cascade_ablation.pdf"),
+    join(PAPER_DIR, "figures", "fig2_cascade_ablation.png"),
+    join(PAPER_DIR, "figures", "fig3_two_regime.pdf"),
+    join(PAPER_DIR, "figures", "fig3_two_regime.png"),
+    join(PAPER_DIR, "figures", "fig4_evo_qd.pdf"),
+    join(PAPER_DIR, "figures", "fig4_evo_qd.png"),
+  ];
+
   const filesToCheck = [
     join(TABLES_DIR, "generated_tables.json"),
     join(TABLES_DIR, "tables.md"),
     ...texTableNames.map((n) => join(TABLES_DIR, n)),
     join(PAPER_DIR, "PAPER.md"),
     join(PAPER_DIR, "paper.tex"),
+    join(PAPER_DIR, "figures", "fig1_architecture.tex"),
+    join(PAPER_DIR, "scripts", "make_figures.py"),
   ];
 
   const errors = [];
+  for (const figPath of figureAssetPaths) {
+    if (!existsSync(figPath)) {
+      errors.push(`Missing required figure asset: ${figPath}`);
+    }
+  }
   for (const file of filesToCheck) {
     if (!existsSync(file)) {
       errors.push(`Missing required file: ${file}`);
@@ -1318,7 +1336,7 @@ function runCheck() {
     process.exit(1);
   }
   console.log(
-    `CHECK PASSED: ${filesToCheck.length} files verified; v22 hygiene ${fresh.audit_v22.budget_compliant}/${fresh.audit_v22.total} (0 unaudited, 0 extra, 0 missing SHA); v30-evo hygiene ${fresh.audit_v30_evo.budget_compliant}/${fresh.audit_v30_evo.total} (${fresh.audit_v30_evo.valid_selections}/${fresh.audit_v30_evo.total} valid, 0 unaudited, 0 extra, 0 missing SHA); cascade Stage-1 parity OK; 0 forbidden harness labels; 0 TODO/TBD/NaN/undefined tokens; 0 unescaped LaTeX tilde approximations; generated tables fresh.`,
+    `CHECK PASSED: ${filesToCheck.length} files & ${figureAssetPaths.length} figure assets verified; v22 hygiene ${fresh.audit_v22.budget_compliant}/${fresh.audit_v22.total} (0 unaudited, 0 extra, 0 missing SHA); v30-evo hygiene ${fresh.audit_v30_evo.budget_compliant}/${fresh.audit_v30_evo.total} (${fresh.audit_v30_evo.valid_selections}/${fresh.audit_v30_evo.total} valid, 0 unaudited, 0 extra, 0 missing SHA); cascade Stage-1 parity OK; 0 forbidden harness labels; 0 TODO/TBD/NaN/undefined tokens; 0 unescaped LaTeX tilde approximations; generated tables fresh.`,
   );
 }
 

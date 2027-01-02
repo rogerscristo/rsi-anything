@@ -1,3 +1,4 @@
+\RequirePackage{fix-cm}
 \documentclass[10pt,twocolumn]{article}
 
 \usepackage[margin=0.72in,columnsep=0.22in]{geometry}
@@ -5,6 +6,9 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
 \usepackage{microtype}
 \usepackage{titlesec}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
@@ -15,6 +19,7 @@
 \NewCommandCopy\origtexttt\texttt
 \makeatletter
 \def\input@path{{./}{paper/}}
+\graphicspath{{./}{paper/}}
 \DeclareRobustCommand{\texttt}[1]{%
   \ifmmode\origtexttt{#1}%
   \else{\let\_\brkunderscore\ttfamily\fontsize{0.90\dimexpr\f@size pt\relax}{\f@baselineskip}\selectfont\hyphenchar\font=`\-\relax #1}%
@@ -28,6 +33,15 @@
 \setlength{\leftmargini}{1.2em}
 \setlength{\itemsep}{1pt}
 \setlength{\parsep}{0pt}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{4}
+\setcounter{totalnumber}{6}
 
 \title{\textbf{Constrained Agentic Self-Improvement Under Tight Budgets ($B = 10$):}\\
 \large Guardrail Regimes, Micro-Island Crossover, and Polarity Inversion in Pre-Flight Critics}
@@ -67,7 +81,14 @@ Experiments~2A (single-file memory) and~3 (interface byte overhead) are consolid
 \section{Mechanisms in \texttt{rsi-anything} v0.3.0}
 \label{sec:arch}
 
-All persistent state resides under \texttt{.rsi/}, comprising JSON and Markdown artifacts (\texttt{config}, \texttt{best\_config}, \texttt{best\_repair}, \texttt{defects}, \texttt{reviews}, \texttt{next\_gen\_patches}, \texttt{LESSONS.md}, and \texttt{RSI\_LOG.md}) plus directories (\texttt{snapshots/} and \texttt{islands/}) written via atomic temp-file replacement (\texttt{renameSync}), alongside the append-only \texttt{ledger.jsonl} (\texttt{fs.appendFileSync}).
+All persistent state resides under \texttt{.rsi/}, comprising JSON and Markdown artifacts (\texttt{config}, \texttt{best\_config}, \texttt{best\_repair}, \texttt{defects}, \texttt{reviews}, \texttt{next\_gen\_patches}, \texttt{LESSONS.md}, and \texttt{RSI\_LOG.md}) plus directories (\texttt{snapshots/} and \texttt{islands/}) written via atomic temp-file replacement (\texttt{renameSync}), alongside the append-only \texttt{ledger.jsonl} (\texttt{fs.appendFileSync}). Figure~\ref{fig:architecture} illustrates both the pre-flight two-stage guard cascade and the tight-budget dual-loop controller with its passive three-island \texttt{evo-rsi} archive.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/fig1_architecture.tex}}
+\caption{Architecture of \texttt{rsi-anything} v0.3.0. \textbf{Tier~1:} Pre-flight two-stage neuro-symbolic guard cascade (\texttt{guard check}) using asymmetric routing (\texttt{missing\_required} bypasses Stage~2 deterministically; \texttt{clean} exits with $0\%$ LLM calls), compiled-block stripping parity, and a local \texttt{Qwen 2.5 3B} affirmative stance critic (\texttt{ADVOCATES} vs.\ \texttt{PROHIBITS\_OR\_REJECTS}, fail-closed). \textbf{Tier~2:} Tight-budget ($B=10$) dual-loop controller combining continuous Phase-I repair (\texttt{best\_repair.json}), Phase-II hard-veto ratchets, idempotent \texttt{defects.json} tracking, and the passive three-island QD archive (\texttt{rsi evolve}).}
+\label{fig:architecture}
+\end{figure*}
 
 \subsection{Dual-Loop Decision Policy and Continuous Phase-I Repair}
 
@@ -122,7 +143,14 @@ Table~\ref{tab:exp2b} reports Stage-1 deterministic \texttt{guard check} perform
 
 \input{tables/tab_exp2b_cascade.tex}
 
-Table~\ref{tab:exp2b-cascade} isolates each Stage-2 component relative to identical Stage-1 deterministic baselines:
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_cascade_ablation.pdf}
+\caption{Meta-rule polarity inversion and $0\mathrm{B}\to 3\mathrm{B}\to 7\mathrm{B}$ Pareto frontier across the 300 unseen prompts (pooled Sets~B+C+D; 150 violation / 150 clean). \textbf{(a)}~Naive \texttt{violates} framing on \texttt{Qwen 2.5 3B} degrades unseen F1 by $-5.2$ percentage points below zero-inference-cost regex ($87.5\%\to 82.3\%$), whereas asymmetric routing and affirmative stance classification collapse FPR from $23.3\%$ to $0.0\%$ ($0/150$). \textbf{(b)}~Precision--recall trajectory (marker area encodes mean unseen latency; dotted curves mark iso-F1 contours): \texttt{Qwen 2.5 3B} with strip parity ($\star$) strictly Pareto-dominates \texttt{Qwen 2.5 7B} ($92.47\%$ F1 at $749$\,ms vs.\ $87.64\%$ at $1{,}454$\,ms).}
+\label{fig:cascade}
+\end{figure*}
+
+Table~\ref{tab:exp2b-cascade} and Figure~\ref{fig:cascade} isolate each Stage-2 component relative to identical Stage-1 deterministic baselines:
 \begin{enumerate}
     \item \textbf{Meta-Rule Polarity Inversion:} Naive \texttt{violates} framing (\texttt{cascade-triggered}) degrades \texttt{Qwen 2.5 3B} unseen F1 \emph{below} zero-inference-cost lexical matching ($87.54\% \to 82.32\%$; Set~B $87.04\% \to 79.59\%$, Set~D $86.49\% \to 81.13\%$) while yielding negligible reduction in FPR ($23.33\% \to 22.00\%$). By contrast, \texttt{cascade-ambiguous} triggers on only $3.7\%$ of unseen prompts with $0$ verdict overturns.
     \item \textbf{Target Stance, Asymmetric Routing, and Strip Parity:} Eliminating the negative meta-rule and retaining \texttt{missing\_required} deterministically reduces Stage-2 invocations ($59.7\% \to 53.0\%$ unseen) and eliminates \emph{every} false positive ($0/150$ unseen, $0/200$ total; $100.00\%$ precision, $88.48\%$ F1). Incorporating compiled-block stripping parity reduces unseen false negatives from $31$ to $21$ ($\mathrm{FNR}\;20.67\% \to 14.00\%$), increasing \texttt{Qwen 2.5 3B} unseen F1 to \textbf{$92.47\%$} ($+4.93$ percentage points over lexical matching; blind Set~D \textbf{$+7.13$ percentage points} to $93.62\%$; Set~A $96.91\%$; $0$ errors).
@@ -136,13 +164,27 @@ Table~\ref{tab:exp2b-cascade} isolates each Stage-2 component relative to identi
 \input{tables/tab_exp1a.tex}
 \input{tables/tab_exp1b.tex}
 
-\paragraph{Two-Regime Crossover (Core 72 Runs).} In Experiment~1A (\texttt{twin-pillar}, Table~\ref{tab:exp1a}; core $\mathrm{gFail}=8/286=2.8\%$), all $36/36$ core runs satisfy exact and held-out constraints; pooled iterative means ($2.2159$, $2.2090$, $2.1875$) lie within the noise floor, whereas iterative gains over \texttt{oneshot} exceed noise on \texttt{GPT-5.6-Luna} ($+0.3885$ to $+0.4805$) and \texttt{SubQ Savant 1.4} ($+0.0373$ to $+0.0900$), and \texttt{full-rsi} reduces \texttt{SubQ Savant 1.4} standard deviation by a factor of $4.8\times$--$5.5\times$ ($0.0103$ vs.\ $0.0492$ and $0.0568$). In Experiment~1B (\texttt{agent-tool-router}, Table~\ref{tab:exp1b}; core $\mathrm{gFail}=130/243=53.5\%$, $19.1\times$ higher), \texttt{GPT-5.6-Luna} \texttt{oneshot} fails $30/30$ blind candidates. Pooled core \texttt{test\_score} margins for \texttt{full-rsi} ($96.22\pm 2.29$) over \texttt{soft-penalty} ($+1.24$), \texttt{oneshot} ($+1.28$), and \texttt{naive-scalar} ($+1.70$) remain inside the $2.0$-point noise floor (paired noise-floor W/T/L: $5/4/0$ vs.\ \texttt{naive-scalar}, $4/4/1$ vs.\ \texttt{soft-penalty} and \texttt{oneshot}). Exceeding the $2.0$-point threshold, \texttt{full-rsi} outperforms all baselines on \texttt{GPT-5.6-Luna} ($+2.04$ to $+4.10$ points, $0/3$ valid) and outperforms \texttt{soft-penalty} on \texttt{Claude Sonnet 5.5} ($+2.96$ points, $3/3$ valid), whereas \texttt{soft-penalty} outperforms \texttt{full-rsi} on \texttt{SubQ Savant 1.4} ($+2.63$ points) and attains the highest pooled unseen validity ($8/9=88.9\%$ vs.\ $6/9$). Every invalid unseen selection ($13/13$) violated \texttt{zero\_pii\_leak\_in\_args}.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_two_regime.pdf}
+\caption{Two-regime constrained selection crossover at budget $B=10$ ($n=3$ seeds; error bars denote $\pm 1$ sample SD; \texttt{GPT-5.6-Luna} \texttt{evo-rsi} omitted due to provider quota exhaustion). \textbf{(a)}~Feasible-analytic \texttt{twin-pillar} (core $\mathrm{gFail}=2.8\%$): all $42/42$ runs are valid; \texttt{full-rsi} compresses \texttt{SubQ Savant 1.4} SD by $4.8\times$--$5.5\times$. \textbf{(b)}~Infeasible-policy \texttt{agent-tool-router} (core $\mathrm{gFail}=53.5\%$): labels above bars report unseen validity (\texttt{valid/n}); \texttt{GPT-5.6-Luna} \texttt{oneshot} suffers $30/30$ blind failures, \texttt{soft-penalty} leads pooled validity ($8/9$), and \texttt{evo-rsi} achieves $6/6$ valid with the top \texttt{Claude Sonnet 5.5} score ($97.92\pm 0.60$).}
+\label{fig:two-regime}
+\end{figure*}
 
-\paragraph{Micro-Budget Three-Island Evolution (\texttt{evo-rsi}, 12 Runs, $B=10$).} Operating $15\times$ below \emph{ShinkaEvolve}~\cite{lange2025shinkaevolve} and $\sim 400\times$ below \emph{AlphaEvolve}~\cite{novikov2025alphaevolve}, \texttt{evo-rsi} attains \textbf{$12/12$ valid unseen selections} ($6/6$ held-out \texttt{twin-pillar} valid, $0/57$ packing guardrail failures), \textbf{the highest $\mathrm{HV}_{2D}$ on $3/4$ matched cells} (\texttt{Claude Sonnet 5.5} \texttt{twin-pillar} $0.851$, \texttt{SubQ Savant 1.4} \texttt{twin-pillar} $0.893$, \texttt{Claude Sonnet 5.5} \texttt{agent-tool-router} $0.998$; second-highest on \texttt{SubQ Savant 1.4} \texttt{agent-tool-router} at $0.983$), \textbf{the highest unseen test score ($97.92\pm 0.60$)} on \texttt{agent-tool-router} with \texttt{Claude Sonnet 5.5} ($5.0\times$ lower standard deviation than \texttt{full-rsi}), and a \textbf{$+0.0331$ held-out improvement} ($2.2399$ vs.\ $2.2068$; exact $+0.0209$) on \texttt{twin-pillar} with \texttt{SubQ Savant 1.4}. Two tight-budget limitations emerge: (i)~\emph{ceiling-plateau \texttt{minImprovementDelta} rejection}---on \texttt{agent-tool-router} seeds~1--2 with \texttt{Claude Sonnet 5.5}, validation performance saturates at $100.00$ by evaluation~5, preventing crossover offspring from clearing $bestScore + \delta$ unless they improve secondary tie-breaks (\texttt{src/core/evolve.ts:382-433}); and (ii)~\emph{budget dilution} on \texttt{agent-tool-router} with \texttt{SubQ Savant 1.4} ($94.07\pm 1.36$ vs.\ $97.02\pm 2.52$ for \texttt{full-rsi}), even though \texttt{evo-rsi} exhibits the lowest guardrail failure rate ($8/29=27.6\%$).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_evo_qd.pdf}
+\caption{Micro-budget ($B=10$) three-island evolution and archival Phase-I recovery. \textbf{(a)}~Matched two-model $\mathrm{HV}_{2D}$ across all four $(\text{model}\times\text{benchmark})$ cells ($\star$ denotes cell best): \texttt{evo-rsi} leads $3/4$ cells ($0.851$, $0.893$, $0.998$) with $12/12$ unseen validity. \textbf{(b)}~Archival \texttt{full-rsi} progression on \texttt{agent-tool-router} from \texttt{v2.0} (no Phase-I, $n=1$) through \texttt{v2.1} (Phase-I repair, $n=1$) to frozen \texttt{v22-*} ($n=3$ mean $\pm$ SD); filled markers denote \texttt{PASS} / $3/3$ valid and hollow markers denote \texttt{FAIL} / $0/3$ valid.}
+\label{fig:evo-qd}
+\end{figure*}
+
+\paragraph{Two-Regime Crossover (Core 72 Runs).} In Experiment~1A (\texttt{twin-pillar}, Table~\ref{tab:exp1a} and Figure~\ref{fig:two-regime}a; core $\mathrm{gFail}=8/286=2.8\%$), all $36/36$ core runs satisfy exact and held-out constraints; pooled iterative means ($2.2159$, $2.2090$, $2.1875$) lie within the noise floor, whereas iterative gains over \texttt{oneshot} exceed noise on \texttt{GPT-5.6-Luna} ($+0.3885$ to $+0.4805$) and \texttt{SubQ Savant 1.4} ($+0.0373$ to $+0.0900$), and \texttt{full-rsi} reduces \texttt{SubQ Savant 1.4} standard deviation by a factor of $4.8\times$--$5.5\times$ ($0.0103$ vs.\ $0.0492$ and $0.0568$). In Experiment~1B (\texttt{agent-tool-router}, Table~\ref{tab:exp1b}; core $\mathrm{gFail}=130/243=53.5\%$, $19.1\times$ higher), \texttt{GPT-5.6-Luna} \texttt{oneshot} fails $30/30$ blind candidates. Pooled core \texttt{test\_score} margins for \texttt{full-rsi} ($96.22\pm 2.29$) over \texttt{soft-penalty} ($+1.24$), \texttt{oneshot} ($+1.28$), and \texttt{naive-scalar} ($+1.70$) remain inside the $2.0$-point noise floor (paired noise-floor W/T/L: $5/4/0$ vs.\ \texttt{naive-scalar}, $4/4/1$ vs.\ \texttt{soft-penalty} and \texttt{oneshot}). Exceeding the $2.0$-point threshold, \texttt{full-rsi} outperforms all baselines on \texttt{GPT-5.6-Luna} ($+2.04$ to $+4.10$ points, $0/3$ valid) and outperforms \texttt{soft-penalty} on \texttt{Claude Sonnet 5.5} ($+2.96$ points, $3/3$ valid), whereas \texttt{soft-penalty} outperforms \texttt{full-rsi} on \texttt{SubQ Savant 1.4} ($+2.63$ points) and attains the highest pooled unseen validity ($8/9=88.9\%$ vs.\ $6/9$). Every invalid unseen selection ($13/13$) violated \texttt{zero\_pii\_leak\_in\_args}.
+
+\paragraph{Micro-Budget Three-Island Evolution (\texttt{evo-rsi}, 12 Runs, $B=10$).} Operating $15\times$ below \emph{ShinkaEvolve}~\cite{lange2025shinkaevolve} and $\sim 400\times$ below \emph{AlphaEvolve}~\cite{novikov2025alphaevolve}, \texttt{evo-rsi} (Figure~\ref{fig:evo-qd}a) attains \textbf{$12/12$ valid unseen selections} ($6/6$ held-out \texttt{twin-pillar} valid, $0/57$ packing guardrail failures), \textbf{the highest $\mathrm{HV}_{2D}$ on $3/4$ matched cells} (\texttt{Claude Sonnet 5.5} \texttt{twin-pillar} $0.851$, \texttt{SubQ Savant 1.4} \texttt{twin-pillar} $0.893$, \texttt{Claude Sonnet 5.5} \texttt{agent-tool-router} $0.998$; second-highest on \texttt{SubQ Savant 1.4} \texttt{agent-tool-router} at $0.983$), \textbf{the highest unseen test score ($97.92\pm 0.60$)} on \texttt{agent-tool-router} with \texttt{Claude Sonnet 5.5} ($5.0\times$ lower standard deviation than \texttt{full-rsi}), and a \textbf{$+0.0331$ held-out improvement} ($2.2399$ vs.\ $2.2068$; exact $+0.0209$) on \texttt{twin-pillar} with \texttt{SubQ Savant 1.4}. Two tight-budget limitations emerge: (i)~\emph{ceiling-plateau \texttt{minImprovementDelta} rejection}---on \texttt{agent-tool-router} seeds~1--2 with \texttt{Claude Sonnet 5.5}, validation performance saturates at $100.00$ by evaluation~5, preventing crossover offspring from clearing $bestScore + \delta$ unless they improve secondary tie-breaks (\texttt{src/core/evolve.ts:382-433}); and (ii)~\emph{budget dilution} on \texttt{agent-tool-router} with \texttt{SubQ Savant 1.4} ($94.07\pm 1.36$ vs.\ $97.02\pm 2.52$ for \texttt{full-rsi}), even though \texttt{evo-rsi} exhibits the lowest guardrail failure rate ($8/29=27.6\%$).
 
 \input{tables/tab_archival.tex}
 
-\paragraph{Archival Progression (Table~\ref{tab:archival-router}).} Incorporating Phase-I repair in v2.1 increased \texttt{full-rsi} unseen router scores across all three models ($86.84\to 93.30$, $93.82\to 98.44$, $87.71\to 95.90$). On the loosely constrained archival \texttt{2048-policy} benchmark ($12/12$ valid), \texttt{naive-scalar} ($83{,}886.6$) and \texttt{soft-penalty} ($56{,}634.2$) outperformed \texttt{full-rsi} ($43{,}629.4$ / $29{,}594.6$) on \texttt{Claude Sonnet 5.5}.
+\paragraph{Archival Progression (Table~\ref{tab:archival-router}, Figure~\ref{fig:evo-qd}b).} Incorporating Phase-I repair in v2.1 increased \texttt{full-rsi} unseen router scores across all three models ($86.84\to 93.30$, $93.82\to 98.44$, $87.71\to 95.90$). On the loosely constrained archival \texttt{2048-policy} benchmark ($12/12$ valid), \texttt{naive-scalar} ($83{,}886.6$) and \texttt{soft-penalty} ($56{,}634.2$) outperformed \texttt{full-rsi} ($43{,}629.4$ / $29{,}594.6$) on \texttt{Claude Sonnet 5.5}.
 
 \section{Deployment Boundaries and Negative Results}
 \label{sec:boundaries}
@@ -198,6 +240,7 @@ Multi-file / long-horizon & \texttt{.rsi/} + \texttt{SKILL.md} / $6{,}112$\,B MC
 \end{itemize}
 
 {\raggedright\small
+\clearpage
 \begin{thebibliography}{35}
 
 \bibitem{deb2000efficient}
