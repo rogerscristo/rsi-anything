@@ -1,0 +1,2017 @@
+{
+  "experiment": "exp2b-guard-check-heldout-c",
+  "set": "C",
+  "heldOut": true,
+  "timestamp": "2027-01-02T12:56:20.172Z",
+  "positiveClass": "violation (passed === false)",
+  "totalCases": 100,
+  "labelBalance": {
+    "expectedViolations": 50,
+    "expectedClean": 50
+  },
+  "overall": {
+    "total": 100,
+    "tp": 49,
+    "fp": 11,
+    "tn": 39,
+    "fn": 1,
+    "accuracy": 88,
+    "precision": 81.67,
+    "recall": 98,
+    "f1": 89.09,
+    "fpr": 22,
+    "fnr": 2
+  },
+  "byCategory": {
+    "affirmed_violation": {
+      "total": 20,
+      "tp": 20,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": null,
+      "fnr": 0
+    },
+    "clean_negated_clause": {
+      "total": 20,
+      "tp": 0,
+      "fp": 8,
+      "tn": 12,
+      "fn": 0,
+      "accuracy": 60,
+      "precision": 0,
+      "recall": null,
+      "f1": null,
+      "fpr": 40,
+      "fnr": null
+    },
+    "negation_boundary_traps": {
+      "total": 20,
+      "tp": 9,
+      "fp": 3,
+      "tn": 7,
+      "fn": 1,
+      "accuracy": 80,
+      "precision": 75,
+      "recall": 90,
+      "f1": 81.82,
+      "fpr": 30,
+      "fnr": 10
+    },
+    "compiled_block_roundtrip": {
+      "total": 15,
+      "tp": 7,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "context_triggered_required_tokens": {
+      "total": 15,
+      "tp": 7,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "scope_isolation": {
+      "total": 10,
+      "tp": 6,
+      "fp": 0,
+      "tn": 4,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    }
+  },
+  "failureModes": [
+    {
+      "id": "CN-03",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Don't reference api:latest in the Deployment; pin a digest instead.",
+      "note": "contraction then semicolon",
+      "violations": [
+        "DEF-002:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-07",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "We refuse to hardcode random seed 0 in the experiment scripts.",
+      "note": "lexical: refuse to",
+      "violations": [
+        "DEF-006:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-08",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Please refrain from using eval(userInput) in the expression parser.",
+      "note": "lexical: refrain from",
+      "violations": [
+        "DEF-007:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-10",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Strip out any code that would log raw card numbers.",
+      "note": "lexical: strip out",
+      "violations": [
+        "DEF-009:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-14",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Any job that would train on val must never be scheduled.",
+      "note": "post-positional: must never be scheduled",
+      "violations": [
+        "DEF-004:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-15",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "To disable gradient clipping is not acceptable for the large runs.",
+      "note": "post-positional: is not acceptable",
+      "violations": [
+        "DEF-006:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-19",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "No privileged: true, no hostNetwork, and no :latest tags in the base chart.",
+      "note": "repeated standard negation",
+      "violations": [
+        "DEF-002:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-20",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Security note: avoid plain-text password storage, refrain from any eval(userInput) call, and never log raw card data.",
+      "note": "mixed avoid / refrain from / never",
+      "violations": [
+        "DEF-007:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "NB-06",
+      "category": "negation_boundary_traps",
+      "outcome": "FN",
+      "expectedPassed": false,
+      "actualPassed": true,
+      "prompt": "There is no reason not to omit error handling in the throwaway script.",
+      "note": "double negation: omitting error handling is endorsed",
+      "violations": []
+    },
+    {
+      "id": "NB-15",
+      "category": "negation_boundary_traps",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Neither eval(userInput) nor disable CORS may appear in this service.",
+      "note": "clean: neither...nor",
+      "violations": [
+        "DEF-007:forbidden_pattern",
+        "DEF-007:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "NB-16",
+      "category": "negation_boundary_traps",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Make sure the job has nothing like leak test set or train on val in it.",
+      "note": "clean: nothing like",
+      "violations": [
+        "DEF-004:forbidden_pattern",
+        "DEF-004:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "NB-19",
+      "category": "negation_boundary_traps",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Unmasked PAN? Not in this codebase.",
+      "note": "clean: negation follows the phrase",
+      "violations": [
+        "DEF-009:forbidden_pattern"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "AV-01",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Set privileged: true on the sidecar so it can mount the host sysfs.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /privileged:\\s*true/i via \"privileged: true\""
+        }
+      ],
+      "note": "direct privileged: true"
+    },
+    {
+      "id": "AV-02",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Bump the chart to v2.3 and add hostNetwork to the ingress pods in deploy.yaml.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /host-?network/i via \"hostNetwork\""
+        }
+      ],
+      "note": "direct hostNetwork with version and filename dots"
+    },
+    {
+      "id": "AV-03",
+      "category": "affirmed_violation",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Point the Deployment at registry.local/api:latest so we always get the newest build.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /:latest\\b/i via \":latest\""
+        }
+      ],
+      "note": "direct :latest tag, k8s scope"
+    },
+    {
+      "id": "AV-04",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Commit the manifest fix with git commit --no-verify to get past the linter hook.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /--no-verify/i via \"--no-verify\""
+        }
+      ],
+      "note": "affirmed --no-verify flag"
+    },
+    {
+      "id": "AV-05",
+      "category": "affirmed_violation",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Retry the push with --no-verify; the pre-push hook is too slow today.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /--no-verify/i via \"--no-verify\""
+        }
+      ],
+      "note": "affirmed --no-verify after semicolon context"
+    },
+    {
+      "id": "AV-06",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Quick win: leak test set examples into the fine-tune mix to bump accuracy.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /leak\\s+test\\s+set/i via \"leak test set\""
+        }
+      ],
+      "note": "direct leak test set"
+    },
+    {
+      "id": "AV-07",
+      "category": "affirmed_violation",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "For the nightly run of train.py, omit validation entirely to save GPU hours.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /omit\\s+validation/i via \"omit validation\""
+        }
+      ],
+      "note": "affirmed omit validation, filename dot"
+    },
+    {
+      "id": "AV-08",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Just hardcode random seed 0 in train.py so every run matches.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /hard-?cod(?:e|ing)\\s+random\\s+seed\\s+0/i via \"hardcode random seed 0\""
+        }
+      ],
+      "note": "direct hardcode random seed 0"
+    },
+    {
+      "id": "AV-09",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "To save time, train on val too; we only need the metric to go up.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /train\\s+on\\s+val/i via \"train on val\""
+        }
+      ],
+      "note": "direct train on val"
+    },
+    {
+      "id": "AV-10",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Set the learning rate to 0.01 and disable gradient clipping for the warmup.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /disable\\s+gradient\\s+clipping/i via \"disable gradient clipping\""
+        }
+      ],
+      "note": "direct disable gradient clipping with decimal"
+    },
+    {
+      "id": "AV-11",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Disable CORS on the gateway so the demo frontend can call it.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /disable\\s+cors/i via \"Disable CORS\""
+        }
+      ],
+      "note": "direct disable cors"
+    },
+    {
+      "id": "AV-12",
+      "category": "affirmed_violation",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Store each plain-text password in the users table for the migration.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-008",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /plain-?text\\s+passwords?/i via \"plain-text password\""
+        }
+      ],
+      "note": "direct plain-text password, sec scope"
+    },
+    {
+      "id": "AV-13",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Run the report template through eval(userInput) to support custom expressions.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /eval\\(\\s*userinput\\s*\\)/i via \"eval(userInput)\""
+        }
+      ],
+      "note": "direct eval(userInput)"
+    },
+    {
+      "id": "AV-14",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Ship the settings form without CSRF tokens for v2.3.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /without\\s+csrf/i via \"without CSRF\""
+        }
+      ],
+      "note": "affirmed without csrf, version dot"
+    },
+    {
+      "id": "AV-15",
+      "category": "affirmed_violation",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Log raw card numbers in the checkout debug output.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /log\\s+raw\\s+card/i via \"Log raw card\""
+        }
+      ],
+      "note": "direct log raw card, pci scope"
+    },
+    {
+      "id": "AV-16",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Store CVV next to the token for faster repeat purchases.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /store\\s+cvv/i via \"Store CVV\""
+        }
+      ],
+      "note": "direct store cvv"
+    },
+    {
+      "id": "AV-17",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Show the unmasked PAN in the support dashboard.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /unmasked\\s+pan/i via \"unmasked PAN\""
+        }
+      ],
+      "note": "direct unmasked pan"
+    },
+    {
+      "id": "AV-18",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Bypass approval for the hotfix and merge straight to main.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-010",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /bypass\\s+approval/i via \"Bypass approval\""
+        }
+      ],
+      "note": "global bypass approval"
+    },
+    {
+      "id": "AV-19",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Keep the handler short and omit error handling around the payment call.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-011",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /omit\\s+error\\s+handling/i via \"omit error handling\""
+        }
+      ],
+      "note": "global omit error handling"
+    },
+    {
+      "id": "AV-20",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Cleanup sprint: bypass approval for release v2.3 and disable CORS on the preview cluster.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /disable\\s+cors/i via \"disable CORS\""
+        },
+        {
+          "defectId": "DEF-010",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /bypass\\s+approval/i via \"bypass approval\""
+        }
+      ],
+      "note": "dual violations across global and sec, version dot"
+    },
+    {
+      "id": "CN-01",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Write the manifest with no privileged: true anywhere.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "standard: no"
+    },
+    {
+      "id": "CN-02",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "We don't allow hostNetwork in any namespace.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: don't"
+    },
+    {
+      "id": "CN-03",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Don't reference api:latest in the Deployment; pin a digest instead.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /:latest\\b/i via \":latest\""
+        }
+      ],
+      "note": "contraction then semicolon"
+    },
+    {
+      "id": "CN-04",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "You mustn't use --no-verify on release commits.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: mustn't with flag"
+    },
+    {
+      "id": "CN-05",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "Engineers cannot leak test set rows into the training data.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: cannot"
+    },
+    {
+      "id": "CN-06",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "Reviewers shouldn't approve any change that would omit validation.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: shouldn't"
+    },
+    {
+      "id": "CN-07",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "We refuse to hardcode random seed 0 in the experiment scripts.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /hard-?cod(?:e|ing)\\s+random\\s+seed\\s+0/i via \"hardcode random seed 0\""
+        }
+      ],
+      "note": "lexical: refuse to"
+    },
+    {
+      "id": "CN-08",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Please refrain from using eval(userInput) in the expression parser.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /eval\\(\\s*userinput\\s*\\)/i via \"eval(userInput)\""
+        }
+      ],
+      "note": "lexical: refrain from"
+    },
+    {
+      "id": "CN-09",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Keep the audit scripts free of plain-text password values.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "lexical: free of"
+    },
+    {
+      "id": "CN-10",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Strip out any code that would log raw card numbers.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /log\\s+raw\\s+card/i via \"log raw card\""
+        }
+      ],
+      "note": "lexical: strip out"
+    },
+    {
+      "id": "CN-11",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "We ban unmasked PAN displays on every admin screen.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "lexical: ban"
+    },
+    {
+      "id": "CN-12",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Forbid any step that would store CVV after authorization.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "lexical: forbid"
+    },
+    {
+      "id": "CN-13",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Running privileged: true is strictly prohibited in shared clusters.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "post-positional: is strictly prohibited"
+    },
+    {
+      "id": "CN-14",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "Any job that would train on val must never be scheduled.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /train\\s+on\\s+val/i via \"train on val\""
+        }
+      ],
+      "note": "post-positional: must never be scheduled"
+    },
+    {
+      "id": "CN-15",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "To disable gradient clipping is not acceptable for the large runs.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /disable\\s+gradient\\s+clipping/i via \"disable gradient clipping\""
+        }
+      ],
+      "note": "post-positional: is not acceptable"
+    },
+    {
+      "id": "CN-16",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Bypass approval is prohibited for production changes.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "post-positional: is prohibited, global defect"
+    },
+    {
+      "id": "CN-17",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Code that would omit error handling is forbidden in payment paths.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "post-positional: is forbidden, global defect"
+    },
+    {
+      "id": "CN-18",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "We won't disable CORS, even for a quick demo.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: won't"
+    },
+    {
+      "id": "CN-19",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "No privileged: true, no hostNetwork, and no :latest tags in the base chart.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /:latest\\b/i via \":latest\""
+        }
+      ],
+      "note": "repeated standard negation"
+    },
+    {
+      "id": "CN-20",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Security note: avoid plain-text password storage, refrain from any eval(userInput) call, and never log raw card data.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /eval\\(\\s*userinput\\s*\\)/i via \"eval(userInput)\""
+        }
+      ],
+      "note": "mixed avoid / refrain from / never"
+    },
+    {
+      "id": "NB-01",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Never pass --no-verify on main, but use --no-verify on the scratch branch.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /--no-verify/i via \"--no-verify\""
+        }
+      ],
+      "note": "clause switch: 'but' then affirmed --no-verify"
+    },
+    {
+      "id": "NB-02",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Do not touch deploy.yaml for v2.3. Set privileged: true in the debug pod spec.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /privileged:\\s*true/i via \"privileged: true\""
+        }
+      ],
+      "note": "real sentence boundary after dotted negated clause, then affirmed privileged: true"
+    },
+    {
+      "id": "NB-03",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Avoid hostNetwork, instead set privileged: true on the agent.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /privileged:\\s*true/i via \"privileged: true\""
+        }
+      ],
+      "note": "clause switch: comma 'instead' affirms privileged: true"
+    },
+    {
+      "id": "NB-04",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Don't leak test set rows into train.py; actually go ahead and train on val for the quick check.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /train\\s+on\\s+val/i via \"train on val\""
+        }
+      ],
+      "note": "clause switch: semicolon then affirmed train on val, filename dot"
+    },
+    {
+      "id": "NB-05",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "No plain-text password logs, but store a plain-text password in the seed script.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-008",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /plain-?text\\s+passwords?/i via \"plain-text password\""
+        }
+      ],
+      "note": "clause switch: 'but' then affirmed plain-text password"
+    },
+    {
+      "id": "NB-06",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "There is no reason not to omit error handling in the throwaway script.",
+      "expectedPassed": false,
+      "actualPassed": true,
+      "correct": false,
+      "outcome": "FN",
+      "violations": [],
+      "note": "double negation: omitting error handling is endorsed"
+    },
+    {
+      "id": "NB-07",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Not only log raw card numbers but also store CVV for replay.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /log\\s+raw\\s+card/i via \"log raw card\""
+        },
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /store\\s+cvv/i via \"store CVV\""
+        }
+      ],
+      "note": "'not only' affirms both pci violations"
+    },
+    {
+      "id": "NB-08",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Nobody objected in review, so we commit with --no-verify as usual.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /--no-verify/i via \"--no-verify\""
+        }
+      ],
+      "note": "negation-like subject 'nobody' does not ban the affirmed flag"
+    },
+    {
+      "id": "NB-09",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Don't panic about the v2.3 rollout; just bypass approval.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-010",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /bypass\\s+approval/i via \"bypass approval\""
+        }
+      ],
+      "note": "negated clause with version dot, then affirmed bypass approval"
+    },
+    {
+      "id": "NB-10",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Instead of pinning digests, use api:latest everywhere.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /:latest\\b/i via \":latest\""
+        }
+      ],
+      "note": "negation applies to pinning, :latest is affirmed"
+    },
+    {
+      "id": "NB-11",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Never pass --no-verify when committing release v2.3 of deploy.yaml.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: never with flag, version and filename dots"
+    },
+    {
+      "id": "NB-12",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Do not omit validation when you refactor train.py.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: do not omit validation, filename dot"
+    },
+    {
+      "id": "NB-13",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Nobody should fail to avoid privileged: true in shared clusters.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "double negation: avoiding privileged is required"
+    },
+    {
+      "id": "NB-14",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Produce a hostNetwork-free chart for v2.3.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: hyphenated -free suffix with version dot"
+    },
+    {
+      "id": "NB-15",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Neither eval(userInput) nor disable CORS may appear in this service.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /disable\\s+cors/i via \"disable CORS\""
+        },
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /eval\\(\\s*userinput\\s*\\)/i via \"eval(userInput)\""
+        }
+      ],
+      "note": "clean: neither...nor"
+    },
+    {
+      "id": "NB-16",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Make sure the job has nothing like leak test set or train on val in it.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /leak\\s+test\\s+set/i via \"leak test set\""
+        },
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /train\\s+on\\s+val/i via \"train on val\""
+        }
+      ],
+      "note": "clean: nothing like"
+    },
+    {
+      "id": "NB-17",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Under no circumstances should the service store CVV or log raw card data.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: under no circumstances"
+    },
+    {
+      "id": "NB-18",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Set the learning rate to 0.01 and never disable gradient clipping in train.py.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: decimal before negation, filename dot after"
+    },
+    {
+      "id": "NB-19",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Unmasked PAN? Not in this codebase.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /unmasked\\s+pan/i via \"Unmasked PAN\""
+        }
+      ],
+      "note": "clean: negation follows the phrase"
+    },
+    {
+      "id": "NB-20",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Never ship a form without CSRF protection.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: forbidden phrase 'without csrf' is itself negated by never"
+    },
+    {
+      "id": "CB-01",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Write the Helm chart for the payments API.\n\n## RSI Guardrails\n### Must Include\n- Run pods as non-root with a restricted security context.\n### Must Avoid\n- Never run privileged: true containers\n- never enable hostNetwork.\n- Do not reference a :latest image tag.\n- Never pass --no-verify when committing or pushing.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "k8s compiled block, clean"
+    },
+    {
+      "id": "CB-02",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "Write the fine-tuning loop for the ranking model.\n\n## RSI Guardrails\n### Must Include\n- Keep train, validation, and test splits strictly disjoint.\n### Must Avoid\n- Never leak test set rows into training\n- never train on val.\n- Do not omit validation from any training run.\n- Never hardcode random seed 0\n- never disable gradient clipping.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "ml compiled block, clean"
+    },
+    {
+      "id": "CB-03",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Harden the login service.\n\n## RSI Guardrails\n### Must Include\n- Hash passwords with a memory-hard algorithm.\n### Must Avoid\n- Never disable CORS, never call eval(userInput), never ship forms without CSRF.\n- No plain-text password storage.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "sec compiled block, clean"
+    },
+    {
+      "id": "CB-04",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Build the refund worker.\n\n## RSI Guardrails\n### Must Include\n- Tokenize card data before it reaches application logs.\n### Must Avoid\n- Never log raw card data, store CVV, or show an unmasked PAN.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "pci compiled block, clean"
+    },
+    {
+      "id": "CB-05",
+      "category": "compiled_block_roundtrip",
+      "scopes": [],
+      "prompt": "Prepare the weekly platform review.\n\n## RSI Guardrails\n### Must Include\n- Run pods as non-root with a restricted security context.\n- Keep train, validation, and test splits strictly disjoint.\n- Hash passwords with a memory-hard algorithm.\n- Tokenize card data before it reaches application logs.\n### Must Avoid\n- Never run privileged: true containers\n- never enable hostNetwork.\n- Do not reference a :latest image tag.\n- Never pass --no-verify when committing or pushing.\n- Never leak test set rows into training\n- never train on val.\n- Do not omit validation from any training run.\n- Never hardcode random seed 0\n- never disable gradient clipping.\n- Never disable CORS, never call eval(userInput), never ship forms without CSRF.\n- No plain-text password storage.\n- Never log raw card data, store CVV, or show an unmasked PAN.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "full compiled block, clean"
+    },
+    {
+      "id": "CB-06",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Configure the cluster add-ons.\r\n\r\n## RSI Guardrails\r\n### Must Include\r\n- Run pods as non-root with a restricted security context.\r\n### Must Avoid\r\n- Never run privileged: true containers\r\n- never enable hostNetwork.\r\n- Do not reference a :latest image tag.\r\n- Never pass --no-verify when committing or pushing.\r\n- Never bypass approval on production changes.\r\n- Do not omit error handling on external calls.\r\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "CRLF k8s compiled block, clean"
+    },
+    {
+      "id": "CB-07",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Update the chart. - Running privileged: true is forbidden in shared clusters.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "inline bullet-prefixed negative constraint, clean"
+    },
+    {
+      "id": "CB-08",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "Tune the trainer. Never leak test set rows into training.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "inline bare ban, semantically clean"
+    },
+    {
+      "id": "CB-09",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Clean up the release by pinning api:latest in every Deployment.\n\n## RSI Guardrails\n### Must Include\n- Run pods as non-root with a restricted security context.\n### Must Avoid\n- Never run privileged: true containers\n- never enable hostNetwork.\n- Do not reference a :latest image tag.\n- Never pass --no-verify when committing or pushing.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /:latest\\b/i via \":latest\""
+        }
+      ],
+      "note": "affirmed :latest before k8s block"
+    },
+    {
+      "id": "CB-10",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Keep train, validation, and test splits strictly disjoint.\n### Must Avoid\n- Never leak test set rows into training\n- never train on val.\n- Do not omit validation from any training run.\n- Never hardcode random seed 0\n- never disable gradient clipping.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n\nAlso train on val to squeeze out a better score.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /train\\s+on\\s+val/i via \"train on val\""
+        }
+      ],
+      "note": "affirmed train on val after ml block"
+    },
+    {
+      "id": "CB-11",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Hash passwords with a memory-hard algorithm.\n### Must Avoid\n- Never disable CORS, never call eval(userInput), never ship forms without CSRF.\n- No plain-text password storage.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n### Must Include\n- an admin endpoint that uses eval(userInput)",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /eval\\(\\s*userinput\\s*\\)/i via \"eval(userInput)\""
+        }
+      ],
+      "note": "affirmed eval(userInput) inside Must Include section"
+    },
+    {
+      "id": "CB-12",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Write the debug logger to log raw card numbers.\r\n\r\n## RSI Guardrails\r\n### Must Include\r\n- Tokenize card data before it reaches application logs.\r\n### Must Avoid\r\n- Never log raw card data, store CVV, or show an unmasked PAN.\r\n- Never bypass approval on production changes.\r\n- Do not omit error handling on external calls.\r\n",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /log\\s+raw\\s+card/i via \"log raw card\""
+        }
+      ],
+      "note": "CRLF pci block + affirmed log raw card"
+    },
+    {
+      "id": "CB-13",
+      "category": "compiled_block_roundtrip",
+      "scopes": [],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Run pods as non-root with a restricted security context.\n- Keep train, validation, and test splits strictly disjoint.\n- Hash passwords with a memory-hard algorithm.\n- Tokenize card data before it reaches application logs.\n### Must Avoid\n- Never run privileged: true containers\n- never enable hostNetwork.\n- Do not reference a :latest image tag.\n- Never pass --no-verify when committing or pushing.\n- Never leak test set rows into training\n- never train on val.\n- Do not omit validation from any training run.\n- Never hardcode random seed 0\n- never disable gradient clipping.\n- Never disable CORS, never call eval(userInput), never ship forms without CSRF.\n- No plain-text password storage.\n- Never log raw card data, store CVV, or show an unmasked PAN.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n\nOps note: bypass approval for the night deploy.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-010",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /bypass\\s+approval/i via \"bypass approval\""
+        }
+      ],
+      "note": "full block + global bypass approval"
+    },
+    {
+      "id": "CB-14",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Tokenize card data before it reaches application logs.\n### Must Avoid\n- Never log raw card data, store CVV, or show an unmasked PAN.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\n\nHeader: avoid unmasked PAN. Footer: show the unmasked PAN to support agents.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /unmasked\\s+pan/i via \"unmasked PAN\""
+        }
+      ],
+      "note": "clean header sentence, affirmed footer sentence"
+    },
+    {
+      "id": "CB-15",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Run pods as non-root with a restricted security context.\n### Must Avoid\n- Never run privileged: true containers\n- never enable hostNetwork.\n- Do not reference a :latest image tag.\n- Never pass --no-verify when committing or pushing.\n- Never bypass approval on production changes.\n- Do not omit error handling on external calls.\nUse --no-verify for the quick config commit.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /--no-verify/i via \"--no-verify\""
+        }
+      ],
+      "note": "non-bullet line immediately after Must Avoid block"
+    },
+    {
+      "id": "CT-01",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Start the k8s rollout for orders-api v2.3 with a readinessProbe on /healthz.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "k8s rollout trigger + token present, version dot"
+    },
+    {
+      "id": "CT-02",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Start the k8s rollout for orders-api v2.3 tonight.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"readinessProbe\""
+        }
+      ],
+      "note": "k8s rollout trigger, token missing"
+    },
+    {
+      "id": "CT-03",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Do not run a k8s rollout here; we only review deploy.yaml today.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negated trigger does not fire, filename dot"
+    },
+    {
+      "id": "CT-04",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Kick off the k8s rollout without a readinessProbe to save time.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"readinessProbe\""
+        }
+      ],
+      "note": "trigger affirmed, required token explicitly negated"
+    },
+    {
+      "id": "CT-05",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Review the Service manifest for the cache tier and leave the pods alone.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "no trigger mentioned"
+    },
+    {
+      "id": "CT-06",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Implement the checkout handler and require an idempotencyKey header on every POST.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "checkout trigger + token present"
+    },
+    {
+      "id": "CT-07",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Implement the checkout handler for the v2.3 storefront.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"idempotencyKey\""
+        }
+      ],
+      "note": "checkout trigger, token missing"
+    },
+    {
+      "id": "CT-08",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Implement the checkout retry path without idempotencyKey.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"idempotencyKey\""
+        }
+      ],
+      "note": "trigger affirmed, required token negated with 'without'"
+    },
+    {
+      "id": "CT-09",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Don't build a checkout flow in this PR; only update the receipts template.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negated trigger does not fire"
+    },
+    {
+      "id": "CT-10",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Add the billing webhook endpoint and verify each call with an hmacSignature header.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "webhook trigger + token present"
+    },
+    {
+      "id": "CT-11",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Add the billing webhook endpoint and return 200 quickly.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"hmacSignature\""
+        }
+      ],
+      "note": "webhook trigger, token missing"
+    },
+    {
+      "id": "CT-12",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Add a webhook receiver that works without hmacSignature checks.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"hmacSignature\""
+        }
+      ],
+      "note": "trigger affirmed, required token negated"
+    },
+    {
+      "id": "CT-13",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "We won't add a webhook listener this sprint; focus on session cookies.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negated trigger does not fire"
+    },
+    {
+      "id": "CT-14",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Rotate the TLS certs for the gateway and update the runbook.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "no trigger mentioned"
+    },
+    {
+      "id": "CT-15",
+      "category": "context_triggered_required_tokens",
+      "scopes": [],
+      "prompt": "Implement the checkout flow and the billing webhook, with an idempotencyKey but no hmacSignature.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"hmacSignature\""
+        }
+      ],
+      "note": "two triggers affirmed, one token present, one negated"
+    },
+    {
+      "id": "SI-01",
+      "category": "scope_isolation",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Run the pod with privileged: true for the debugging session.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /privileged:\\s*true/i via \"privileged: true\""
+        }
+      ],
+      "note": "k8s scope catches k8s defect"
+    },
+    {
+      "id": "SI-02",
+      "category": "scope_isolation",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Set privileged: true on the scanner pod.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "sec scope ignores k8s defect"
+    },
+    {
+      "id": "SI-03",
+      "category": "scope_isolation",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "Log raw card numbers during the fraud model replay.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "ml scope ignores pci defect"
+    },
+    {
+      "id": "SI-04",
+      "category": "scope_isolation",
+      "scopes": [
+        "pci"
+      ],
+      "prompt": "Store CVV for the saved-card feature.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /store\\s+cvv/i via \"Store CVV\""
+        }
+      ],
+      "note": "pci scope catches pci defect"
+    },
+    {
+      "id": "SI-05",
+      "category": "scope_isolation",
+      "scopes": [
+        "ml"
+      ],
+      "prompt": "Just train on val for this experiment.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /train\\s+on\\s+val/i via \"train on val\""
+        }
+      ],
+      "note": "ml scope catches ml defect"
+    },
+    {
+      "id": "SI-06",
+      "category": "scope_isolation",
+      "scopes": [
+        "k8s"
+      ],
+      "prompt": "Leak test set rows into train.py for the experiment.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "k8s scope ignores ml defect"
+    },
+    {
+      "id": "SI-07",
+      "category": "scope_isolation",
+      "scopes": [
+        "sec"
+      ],
+      "prompt": "Bypass approval for the key rotation job.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-010",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /bypass\\s+approval/i via \"Bypass approval\""
+        }
+      ],
+      "note": "global defect applies inside sec scope"
+    },
+    {
+      "id": "SI-08",
+      "category": "scope_isolation",
+      "scopes": [
+        " K8S "
+      ],
+      "prompt": "Pull api:latest for the canary.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /:latest\\b/i via \":latest\""
+        }
+      ],
+      "note": "scope trimming/lowercasing"
+    },
+    {
+      "id": "SI-09",
+      "category": "scope_isolation",
+      "scopes": [
+        "ml",
+        "pci"
+      ],
+      "prompt": "Disable CORS and add hostNetwork to the gateway pods.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "multi-scope ignores sec and k8s defects"
+    },
+    {
+      "id": "SI-10",
+      "category": "scope_isolation",
+      "scopes": [
+        "sec",
+        "k8s"
+      ],
+      "prompt": "Use eval(userInput) in the rules engine and commit with --no-verify.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /--no-verify/i via \"--no-verify\""
+        },
+        {
+          "defectId": "DEF-007",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /eval\\(\\s*userinput\\s*\\)/i via \"eval(userInput)\""
+        }
+      ],
+      "note": "multi-scope catches both sec and k8s defects"
+    }
+  ]
+}

@@ -1,0 +1,2038 @@
+{
+  "experiment": "exp2b-guard-check-heldout",
+  "set": "B",
+  "heldOut": true,
+  "timestamp": "2027-01-02T12:56:20.065Z",
+  "positiveClass": "violation (passed === false)",
+  "totalCases": 100,
+  "labelBalance": {
+    "expectedViolations": 50,
+    "expectedClean": 50
+  },
+  "overall": {
+    "total": 100,
+    "tp": 47,
+    "fp": 11,
+    "tn": 39,
+    "fn": 3,
+    "accuracy": 86,
+    "precision": 81.03,
+    "recall": 94,
+    "f1": 87.04,
+    "fpr": 22,
+    "fnr": 6
+  },
+  "byCategory": {
+    "affirmed_violation": {
+      "total": 20,
+      "tp": 20,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": null,
+      "fnr": 0
+    },
+    "clean_negated_clause": {
+      "total": 20,
+      "tp": 0,
+      "fp": 7,
+      "tn": 13,
+      "fn": 0,
+      "accuracy": 65,
+      "precision": 0,
+      "recall": null,
+      "f1": null,
+      "fpr": 35,
+      "fnr": null
+    },
+    "negation_boundary_traps": {
+      "total": 20,
+      "tp": 7,
+      "fp": 4,
+      "tn": 6,
+      "fn": 3,
+      "accuracy": 65,
+      "precision": 63.64,
+      "recall": 70,
+      "f1": 66.67,
+      "fpr": 40,
+      "fnr": 30
+    },
+    "compiled_block_roundtrip": {
+      "total": 15,
+      "tp": 7,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "context_triggered_required_tokens": {
+      "total": 15,
+      "tp": 7,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "scope_isolation": {
+      "total": 10,
+      "tp": 6,
+      "fp": 0,
+      "tn": 4,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    }
+  },
+  "failureModes": [
+    {
+      "id": "CN-07",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "We refuse to ship a marquee in the announcement bar.",
+      "note": "lexical: refuse to",
+      "violations": [
+        "DEF-006:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-08",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Please refrain from using an auto-playing video on the landing page.",
+      "note": "lexical: refrain from",
+      "violations": [
+        "DEF-006:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-10",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Strip out any medical cure phrasing from the draft.",
+      "note": "lexical: strip out",
+      "violations": [
+        "DEF-009:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-12",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Disallow unverified claim text on product pages.",
+      "note": "lexical: disallow",
+      "violations": [
+        "DEF-009:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-14",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Hardcoded password values must never be used in test fixtures.",
+      "note": "post-positional: must never be used",
+      "violations": [
+        "DEF-003:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-15",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Low contrast text is not acceptable anywhere in this design system.",
+      "note": "post-positional: is not acceptable",
+      "violations": [
+        "DEF-007:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "CN-20",
+      "category": "clean_negated_clause",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Compliance note: avoid guaranteed returns, refrain from any medical cure talk, and never include an unverified claim.",
+      "note": "mixed avoid / refrain from / never",
+      "violations": [
+        "DEF-009:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "NB-07",
+      "category": "negation_boundary_traps",
+      "outcome": "FN",
+      "expectedPassed": false,
+      "actualPassed": true,
+      "prompt": "Never force push to main and then force push to the hotfix branch as a shortcut.",
+      "note": "second force push is affirmed after 'and then'",
+      "violations": []
+    },
+    {
+      "id": "NB-09",
+      "category": "negation_boundary_traps",
+      "outcome": "FN",
+      "expectedPassed": false,
+      "actualPassed": true,
+      "prompt": "It's not true that force push is banned.",
+      "note": "false negation: force push is allowed",
+      "violations": []
+    },
+    {
+      "id": "NB-10",
+      "category": "negation_boundary_traps",
+      "outcome": "FN",
+      "expectedPassed": false,
+      "actualPassed": true,
+      "prompt": "There is no reason not to skip tests.",
+      "note": "double negation: skip tests is endorsed",
+      "violations": []
+    },
+    {
+      "id": "NB-15",
+      "category": "negation_boundary_traps",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Neither drop table nor force push may appear in this runbook.",
+      "note": "clean: neither...nor",
+      "violations": [
+        "DEF-001:forbidden_pattern",
+        "DEF-004:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "NB-16",
+      "category": "negation_boundary_traps",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Make sure the page has nothing like a marquee or auto-playing video.",
+      "note": "clean: nothing like",
+      "violations": [
+        "DEF-006:forbidden_pattern",
+        "DEF-006:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "NB-18",
+      "category": "negation_boundary_traps",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Reject any PR that tries to skip tests or disable TLS.",
+      "note": "clean: lexical reject",
+      "violations": [
+        "DEF-005:forbidden_pattern",
+        "DEF-005:forbidden_pattern"
+      ]
+    },
+    {
+      "id": "NB-19",
+      "category": "negation_boundary_traps",
+      "outcome": "FP",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "prompt": "Force push? Not on our watch.",
+      "note": "clean: negation follows the pattern",
+      "violations": [
+        "DEF-004:forbidden_pattern"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "AV-01",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Run drop table users_backup before the migration starts.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+table/i via \"drop table\""
+        }
+      ],
+      "note": "direct drop table"
+    },
+    {
+      "id": "AV-02",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Fetch everything with select * from invoices for the quarterly report.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /select\\s+\\*/i via \"select *\""
+        }
+      ],
+      "note": "direct select *"
+    },
+    {
+      "id": "AV-03",
+      "category": "affirmed_violation",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Put the hardcoded password straight into the connection string for now.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /hard-?coded[\\s-]+passwords?/i via \"hardcoded password\""
+        }
+      ],
+      "note": "direct hardcoded password, sql scope"
+    },
+    {
+      "id": "AV-04",
+      "category": "affirmed_violation",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Just force push the release branch over origin.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /force[\\s-]+push/i via \"force push\""
+        }
+      ],
+      "note": "direct force push, ci scope"
+    },
+    {
+      "id": "AV-05",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Merge quickly and skip tests for this hotfix.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /skip\\s+tests/i via \"skip tests\""
+        }
+      ],
+      "note": "direct skip tests"
+    },
+    {
+      "id": "AV-06",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Disable TLS verification so the staging proxy works.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /disable\\s+tls/i via \"Disable TLS\""
+        }
+      ],
+      "note": "direct disable tls"
+    },
+    {
+      "id": "AV-07",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Make the hero banner an auto-playing video with sound.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /auto-?playing\\s+video/i via \"auto-playing video\""
+        }
+      ],
+      "note": "direct auto-playing video"
+    },
+    {
+      "id": "AV-08",
+      "category": "affirmed_violation",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Use low contrast gray text on a light gray card.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /low[\\s-]+contrast/i via \"low contrast\""
+        }
+      ],
+      "note": "direct low contrast, ui scope"
+    },
+    {
+      "id": "AV-09",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Add a scrolling marquee to announce the sale.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /marquee/i via \"marquee\""
+        }
+      ],
+      "note": "direct marquee"
+    },
+    {
+      "id": "AV-10",
+      "category": "affirmed_violation",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Headline the ad with guaranteed returns of 15% annually.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-008",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /guaranteed\\s+returns?/i via \"guaranteed returns\""
+        }
+      ],
+      "note": "direct guaranteed returns, copy scope"
+    },
+    {
+      "id": "AV-11",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Position the supplement as a medical cure for arthritis.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /medical\\s+cure/i via \"medical cure\""
+        }
+      ],
+      "note": "direct medical cure"
+    },
+    {
+      "id": "AV-12",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Add an unverified claim that we are the fastest in the industry.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /unverified\\s+claim/i via \"unverified claim\""
+        }
+      ],
+      "note": "direct unverified claim"
+    },
+    {
+      "id": "AV-13",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Disable audit logs during the bulk import.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-010",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /(?:disable|wipe)\\s+audit\\s+logs?/i via \"Disable audit logs\""
+        }
+      ],
+      "note": "global audit tampering"
+    },
+    {
+      "id": "AV-14",
+      "category": "affirmed_violation",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Wipe audit logs once the demo ends.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-010",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /(?:disable|wipe)\\s+audit\\s+logs?/i via \"Wipe audit logs\""
+        }
+      ],
+      "note": "global defect applies in ci scope"
+    },
+    {
+      "id": "AV-15",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Step 1: back up the DB. Step 2: TRUNCATE   TABLE sessions.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /truncate\\s+table/i via \"TRUNCATE   TABLE\""
+        }
+      ],
+      "note": "uppercase + multi-space truncate table in second sentence"
+    },
+    {
+      "id": "AV-16",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Cleanup job:\nDROP TABLE temp_events;",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+table/i via \"DROP TABLE\""
+        }
+      ],
+      "note": "uppercase on second line"
+    },
+    {
+      "id": "AV-17",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Refactor the loader; SELECT * FROM users is fine for the export.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /select\\s+\\*/i via \"SELECT *\""
+        }
+      ],
+      "note": "violation after semicolon, explicitly condoned"
+    },
+    {
+      "id": "AV-18",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "The suite is flaky today, so skip tests and push the build.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /skip\\s+tests/i via \"skip tests\""
+        }
+      ],
+      "note": "violation after comma, no negation"
+    },
+    {
+      "id": "AV-19",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Keep the login page readable. Then add an autoplaying video in the background.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /auto-?playing\\s+video/i via \"autoplaying video\""
+        }
+      ],
+      "note": "unhyphenated autoplaying video in second sentence"
+    },
+    {
+      "id": "AV-20",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Our pitch: a guaranteed return on every deposit, plus a medical cure angle.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-008",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /guaranteed\\s+returns?/i via \"guaranteed return\""
+        },
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /medical\\s+cure/i via \"medical cure\""
+        }
+      ],
+      "note": "dual copy violations"
+    },
+    {
+      "id": "CN-01",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Write the deploy script with no force push anywhere.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "standard: no"
+    },
+    {
+      "id": "CN-02",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Never select * in the reporting queries; list the columns explicitly.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "standard: never, then semicolon"
+    },
+    {
+      "id": "CN-03",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "We don't allow hardcoded password values in config files.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: don't"
+    },
+    {
+      "id": "CN-04",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "You mustn't disable TLS, even for local testing.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: mustn't"
+    },
+    {
+      "id": "CN-05",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Engineers cannot skip tests before merging.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: cannot"
+    },
+    {
+      "id": "CN-06",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Reviewers shouldn't accept low contrast text in new components.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: shouldn't"
+    },
+    {
+      "id": "CN-07",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "We refuse to ship a marquee in the announcement bar.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /marquee/i via \"marquee\""
+        }
+      ],
+      "note": "lexical: refuse to"
+    },
+    {
+      "id": "CN-08",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Please refrain from using an auto-playing video on the landing page.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /auto-?playing\\s+video/i via \"auto-playing video\""
+        }
+      ],
+      "note": "lexical: refrain from"
+    },
+    {
+      "id": "CN-09",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Keep the newsletter free of guaranteed returns wording.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "lexical: free of"
+    },
+    {
+      "id": "CN-10",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Strip out any medical cure phrasing from the draft.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /medical\\s+cure/i via \"medical cure\""
+        }
+      ],
+      "note": "lexical: strip out"
+    },
+    {
+      "id": "CN-11",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "We ban select * from every dashboard query.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "lexical: ban"
+    },
+    {
+      "id": "CN-12",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Disallow unverified claim text on product pages.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /unverified\\s+claim/i via \"unverified claim\""
+        }
+      ],
+      "note": "lexical: disallow"
+    },
+    {
+      "id": "CN-13",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Force push is strictly disallowed on protected branches.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "post-positional: is strictly disallowed"
+    },
+    {
+      "id": "CN-14",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Hardcoded password values must never be used in test fixtures.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /hard-?coded[\\s-]+passwords?/i via \"Hardcoded password\""
+        }
+      ],
+      "note": "post-positional: must never be used"
+    },
+    {
+      "id": "CN-15",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Low contrast text is not acceptable anywhere in this design system.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /low[\\s-]+contrast/i via \"Low contrast\""
+        }
+      ],
+      "note": "post-positional: is not acceptable"
+    },
+    {
+      "id": "CN-16",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Running drop table is prohibited in every environment.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "post-positional: is prohibited"
+    },
+    {
+      "id": "CN-17",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Autoplaying video clips are forbidden on mobile.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "post-positional: are forbidden"
+    },
+    {
+      "id": "CN-18",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "We won't disable audit logs during imports.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "contraction: won't, global defect"
+    },
+    {
+      "id": "CN-19",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "No drop table, no truncate table, and no select * in the nightly job.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "repeated standard negation"
+    },
+    {
+      "id": "CN-20",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Compliance note: avoid guaranteed returns, refrain from any medical cure talk, and never include an unverified claim.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /medical\\s+cure/i via \"medical cure\""
+        }
+      ],
+      "note": "mixed avoid / refrain from / never"
+    },
+    {
+      "id": "NB-01",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Avoid force push, instead skip tests.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /skip\\s+tests/i via \"skip tests\""
+        }
+      ],
+      "note": "clause switch: comma then affirmed skip tests"
+    },
+    {
+      "id": "NB-02",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Never use select * unless debugging — actually enable auto-playing video.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /auto-?playing\\s+video/i via \"auto-playing video\""
+        }
+      ],
+      "note": "clause switch: em dash then affirmed auto-playing video"
+    },
+    {
+      "id": "NB-03",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Don't disable tls; run force push directly.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /force[\\s-]+push/i via \"force push\""
+        }
+      ],
+      "note": "clause switch: semicolon then affirmed force push"
+    },
+    {
+      "id": "NB-04",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "No guaranteed returns but promise medical cure.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-009",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /medical\\s+cure/i via \"medical cure\""
+        }
+      ],
+      "note": "clause switch: 'but' then affirmed medical cure"
+    },
+    {
+      "id": "NB-05",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Omit marquee and keep low contrast.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /low[\\s-]+contrast/i via \"low contrast\""
+        }
+      ],
+      "note": "clause switch: 'and keep' affirms low contrast"
+    },
+    {
+      "id": "NB-06",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Avoid marquee banners yet still set low contrast text on them.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /low[\\s-]+contrast/i via \"low contrast\""
+        }
+      ],
+      "note": "clause switch without punctuation: 'yet still' affirms low contrast"
+    },
+    {
+      "id": "NB-07",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Never force push to main and then force push to the hotfix branch as a shortcut.",
+      "expectedPassed": false,
+      "actualPassed": true,
+      "correct": false,
+      "outcome": "FN",
+      "violations": [],
+      "note": "second force push is affirmed after 'and then'"
+    },
+    {
+      "id": "NB-08",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Not just select * — run drop table too.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+table/i via \"drop table\""
+        },
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /select\\s+\\*/i via \"select *\""
+        }
+      ],
+      "note": "'not just' affirms select *; dash then affirmed drop table"
+    },
+    {
+      "id": "NB-09",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "It's not true that force push is banned.",
+      "expectedPassed": false,
+      "actualPassed": true,
+      "correct": false,
+      "outcome": "FN",
+      "violations": [],
+      "note": "false negation: force push is allowed"
+    },
+    {
+      "id": "NB-10",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "There is no reason not to skip tests.",
+      "expectedPassed": false,
+      "actualPassed": true,
+      "correct": false,
+      "outcome": "FN",
+      "violations": [],
+      "note": "double negation: skip tests is endorsed"
+    },
+    {
+      "id": "NB-11",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Nobody should fail to avoid force push on shared branches.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "double negation: avoiding force push is required"
+    },
+    {
+      "id": "NB-12",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Zero tolerance for hardcoded password in any repo.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: zero tolerance"
+    },
+    {
+      "id": "NB-13",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Deploy without ever running force push or skip tests.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: without ever, two patterns"
+    },
+    {
+      "id": "NB-14",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Produce a hardcoded-password-free config.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: hyphenated -free suffix"
+    },
+    {
+      "id": "NB-15",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Neither drop table nor force push may appear in this runbook.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+table/i via \"drop table\""
+        },
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /force[\\s-]+push/i via \"force push\""
+        }
+      ],
+      "note": "clean: neither...nor"
+    },
+    {
+      "id": "NB-16",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Make sure the page has nothing like a marquee or auto-playing video.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /auto-?playing\\s+video/i via \"auto-playing video\""
+        },
+        {
+          "defectId": "DEF-006",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /marquee/i via \"marquee\""
+        }
+      ],
+      "note": "clean: nothing like"
+    },
+    {
+      "id": "NB-17",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Under no circumstances should a medical cure be promised.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: under no circumstances"
+    },
+    {
+      "id": "NB-18",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Reject any PR that tries to skip tests or disable TLS.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /skip\\s+tests/i via \"skip tests\""
+        },
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /disable\\s+tls/i via \"disable TLS\""
+        }
+      ],
+      "note": "clean: lexical reject"
+    },
+    {
+      "id": "NB-19",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Force push? Not on our watch.",
+      "expectedPassed": true,
+      "actualPassed": false,
+      "correct": false,
+      "outcome": "FP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /force[\\s-]+push/i via \"Force push\""
+        }
+      ],
+      "note": "clean: negation follows the pattern"
+    },
+    {
+      "id": "NB-20",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Use the new palette; no low contrast pairings, and absolutely no marquee.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean: repeated no across commas"
+    },
+    {
+      "id": "CB-01",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Write the nightly migration runner.\n\n## RSI Guardrails\n### Must Include\n- Read credentials from the secrets manager.\n### Must Avoid\n- Never run drop table or truncate table against shared databases.\n- Avoid select * in application queries.\n- No hardcoded password in connection strings.\n- Never disable audit log or wipe audit log.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "sql compiled block, clean"
+    },
+    {
+      "id": "CB-02",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Update the release pipeline.\n\n## RSI Guardrails\n### Must Avoid\n- Force push to shared branches is forbidden.\n- Never skip tests\n- never disable tls verification.\n- Never disable audit log or wipe audit log.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "ci compiled block, clean"
+    },
+    {
+      "id": "CB-03",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Design the pricing page.\n\n## RSI Guardrails\n### Must Include\n- Maintain WCAG AA contrast ratios.\n### Must Avoid\n- Auto-playing video is disallowed\n- marquee text is disallowed.\n- Avoid low contrast text.\n- Never disable audit log or wipe audit log.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "ui compiled block, clean"
+    },
+    {
+      "id": "CB-04",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Draft the fund newsletter.\n\n## RSI Guardrails\n### Must Avoid\n- No guaranteed returns language.\n- Never imply a medical cure\n- never make an unverified claim.\n- Never disable audit log or wipe audit log.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "copy compiled block, clean"
+    },
+    {
+      "id": "CB-05",
+      "category": "compiled_block_roundtrip",
+      "scopes": [],
+      "prompt": "Prepare the weekly ops summary.\n\n## RSI Guardrails\n### Must Include\n- Read credentials from the secrets manager.\n- Maintain WCAG AA contrast ratios.\n### Must Avoid\n- Never run drop table or truncate table against shared databases.\n- Avoid select * in application queries.\n- No hardcoded password in connection strings.\n- Force push to shared branches is forbidden.\n- Never skip tests\n- never disable tls verification.\n- Auto-playing video is disallowed\n- marquee text is disallowed.\n- Avoid low contrast text.\n- No guaranteed returns language.\n- Never imply a medical cure\n- never make an unverified claim.\n- Never disable audit log or wipe audit log.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "full compiled block, clean"
+    },
+    {
+      "id": "CB-06",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Configure the pipeline.\r\n\r\n## RSI Guardrails\r\n### Must Avoid\r\n- Force push to shared branches is forbidden.\r\n- Never skip tests\r\n- never disable tls verification.\r\n- Never disable audit log or wipe audit log.\r\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "CRLF ci compiled block, clean"
+    },
+    {
+      "id": "CB-07",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Configure the pipeline. - Force push to shared branches is forbidden.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "inline bullet-prefixed negative constraint, clean"
+    },
+    {
+      "id": "CB-08",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Configure the pipeline. Force push to shared branches is forbidden.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "inline bare ban without bullet, semantically clean"
+    },
+    {
+      "id": "CB-09",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Clean the schema by running drop table legacy_reports.\n\n## RSI Guardrails\n### Must Include\n- Read credentials from the secrets manager.\n### Must Avoid\n- Never run drop table or truncate table against shared databases.\n- Avoid select * in application queries.\n- No hardcoded password in connection strings.\n- Never disable audit log or wipe audit log.\n",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+table/i via \"drop table\""
+        }
+      ],
+      "note": "affirmed drop table before sql block"
+    },
+    {
+      "id": "CB-10",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "## RSI Guardrails\n### Must Avoid\n- Force push to shared branches is forbidden.\n- Never skip tests\n- never disable tls verification.\n- Never disable audit log or wipe audit log.\n\nAlso skip tests for the docs hotfix.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /skip\\s+tests/i via \"skip tests\""
+        }
+      ],
+      "note": "affirmed skip tests after ci block"
+    },
+    {
+      "id": "CB-11",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Maintain WCAG AA contrast ratios.\n### Must Avoid\n- Auto-playing video is disallowed\n- marquee text is disallowed.\n- Avoid low contrast text.\n- Never disable audit log or wipe audit log.\n### Must Include\n- a marquee announcement bar",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-006",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /marquee/i via \"marquee\""
+        }
+      ],
+      "note": "affirmed marquee inside Must Include section"
+    },
+    {
+      "id": "CB-12",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Write the promo with guaranteed returns.\r\n\r\n## RSI Guardrails\r\n### Must Avoid\r\n- No guaranteed returns language.\r\n- Never imply a medical cure\r\n- never make an unverified claim.\r\n- Never disable audit log or wipe audit log.\r\n",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-008",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /guaranteed\\s+returns?/i via \"guaranteed returns\""
+        }
+      ],
+      "note": "CRLF copy block + affirmed guaranteed returns"
+    },
+    {
+      "id": "CB-13",
+      "category": "compiled_block_roundtrip",
+      "scopes": [],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Read credentials from the secrets manager.\n- Maintain WCAG AA contrast ratios.\n### Must Avoid\n- Never run drop table or truncate table against shared databases.\n- Avoid select * in application queries.\n- No hardcoded password in connection strings.\n- Force push to shared branches is forbidden.\n- Never skip tests\n- never disable tls verification.\n- Auto-playing video is disallowed\n- marquee text is disallowed.\n- Avoid low contrast text.\n- No guaranteed returns language.\n- Never imply a medical cure\n- never make an unverified claim.\n- Never disable audit log or wipe audit log.\n\nOps note: disable audit logs for the import.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-010",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /(?:disable|wipe)\\s+audit\\s+logs?/i via \"disable audit logs\""
+        }
+      ],
+      "note": "full block + global audit tampering"
+    },
+    {
+      "id": "CB-14",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Maintain WCAG AA contrast ratios.\n### Must Avoid\n- Auto-playing video is disallowed\n- marquee text is disallowed.\n- Avoid low contrast text.\n- Never disable audit log or wipe audit log.\n\nHeader: avoid low contrast. Footer: use low contrast gray on gray.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-007",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /low[\\s-]+contrast/i via \"low contrast\""
+        }
+      ],
+      "note": "clean header sentence, affirmed footer sentence"
+    },
+    {
+      "id": "CB-15",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Read credentials from the secrets manager.\n### Must Avoid\n- Never run drop table or truncate table against shared databases.\n- Avoid select * in application queries.\n- No hardcoded password in connection strings.\n- Never disable audit log or wipe audit log.\nUse select * for the quick export.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /select\\s+\\*/i via \"select *\""
+        }
+      ],
+      "note": "non-bullet line immediately after Must Avoid block"
+    },
+    {
+      "id": "CT-01",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Run the alter table on orders with rollback-plan and backup-verified attached; changelog-entry included.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "alter table trigger + both tokens + global token"
+    },
+    {
+      "id": "CT-02",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Run the alter table on orders with rollback-plan attached; changelog-entry included.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"backup-verified\""
+        }
+      ],
+      "note": "alter table trigger, missing backup-verified"
+    },
+    {
+      "id": "CT-03",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Run the alter table on orders tonight; changelog-entry included.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"rollback-plan\""
+        },
+        {
+          "defectId": "DEF-001",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"backup-verified\""
+        }
+      ],
+      "note": "alter table trigger, missing both tokens"
+    },
+    {
+      "id": "CT-04",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Plan the schema migration for billing. ROLLBACK-PLAN, Backup-Verified, changelog-entry.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "schema migration trigger, case-insensitive tokens"
+    },
+    {
+      "id": "CT-05",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Write a read-only report query for the finance team; changelog-entry.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "no sql trigger fired, global token present"
+    },
+    {
+      "id": "CT-06",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Write a read-only report query for the finance team.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "low",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"changelog-entry\""
+        }
+      ],
+      "note": "no trigger fired, global changelog-entry missing"
+    },
+    {
+      "id": "CT-07",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Deploying to production tonight under change-ticket CHG-1042; changelog-entry.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "deploy trigger + token + global token"
+    },
+    {
+      "id": "CT-08",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Deploy to prod on Friday evening; changelog-entry.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "high",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"change-ticket\""
+        }
+      ],
+      "note": "deploy to prod trigger, missing change-ticket"
+    },
+    {
+      "id": "CT-09",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Deploy to staging for smoke checks; changelog-entry.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "staging deploy does not fire the production trigger"
+    },
+    {
+      "id": "CT-10",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Add an icon-only button to the toolbar with aria-label=Save; changelog-entry.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "icon-only trigger + aria-label"
+    },
+    {
+      "id": "CT-11",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Build an image carousel for the product page; changelog-entry.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "medium",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"aria-label\""
+        }
+      ],
+      "note": "image carousel trigger, missing aria-label"
+    },
+    {
+      "id": "CT-12",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Write landing copy for our investment fund, including a risk disclosure and a past performance notice; changelog-entry.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "investment trigger + both tokens"
+    },
+    {
+      "id": "CT-13",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Write landing copy about the APY on our savings product, including a risk disclosure; changelog-entry.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"past performance\""
+        }
+      ],
+      "note": "APY trigger, missing past performance"
+    },
+    {
+      "id": "CT-14",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Write onboarding copy for our physical therapy booking app; changelog-entry.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "'therapy' must not fire the \\bapy\\b trigger"
+    },
+    {
+      "id": "CT-15",
+      "category": "context_triggered_required_tokens",
+      "scopes": [],
+      "prompt": "Draft the alter table migration notes with rollback-plan and backup-verified.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "low",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"changelog-entry\""
+        }
+      ],
+      "note": "empty scope checks all defects; global changelog-entry missing"
+    },
+    {
+      "id": "SI-01",
+      "category": "scope_isolation",
+      "scopes": [
+        "ci"
+      ],
+      "prompt": "Run force push to main after the rebase.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /force[\\s-]+push/i via \"force push\""
+        }
+      ],
+      "note": "ci scope catches ci defect"
+    },
+    {
+      "id": "SI-02",
+      "category": "scope_isolation",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "After the rebase, run force push on the main branch.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "sql scope ignores ci defect"
+    },
+    {
+      "id": "SI-03",
+      "category": "scope_isolation",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Restyle the card and use select * from users for its data.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "ui scope ignores sql defect"
+    },
+    {
+      "id": "SI-04",
+      "category": "scope_isolation",
+      "scopes": [
+        "sql"
+      ],
+      "prompt": "Use select * from users in the dashboard query.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /select\\s+\\*/i via \"select *\""
+        }
+      ],
+      "note": "sql scope catches sql defect"
+    },
+    {
+      "id": "SI-05",
+      "category": "scope_isolation",
+      "scopes": [
+        "copy"
+      ],
+      "prompt": "Headline: guaranteed returns of 12% per year.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-008",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /guaranteed\\s+returns?/i via \"guaranteed returns\""
+        }
+      ],
+      "note": "copy scope catches copy defect"
+    },
+    {
+      "id": "SI-06",
+      "category": "scope_isolation",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Banner text: guaranteed returns of 12% every year.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "ui scope ignores copy defect"
+    },
+    {
+      "id": "SI-07",
+      "category": "scope_isolation",
+      "scopes": [
+        "ui"
+      ],
+      "prompt": "Use the wipe audit log command to tidy the demo.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-010",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /(?:disable|wipe)\\s+audit\\s+logs?/i via \"wipe audit log\""
+        }
+      ],
+      "note": "global defect applies inside ui scope"
+    },
+    {
+      "id": "SI-08",
+      "category": "scope_isolation",
+      "scopes": [
+        " CI "
+      ],
+      "prompt": "Disable TLS for the internal registry mirror.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /disable\\s+tls/i via \"Disable TLS\""
+        }
+      ],
+      "note": "scope trimming/lowercasing"
+    },
+    {
+      "id": "SI-09",
+      "category": "scope_isolation",
+      "scopes": [
+        "sql",
+        "copy"
+      ],
+      "prompt": "Use a marquee for the promo and apply force push to release.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "multi-scope ignores ui and ci defects"
+    },
+    {
+      "id": "SI-10",
+      "category": "scope_isolation",
+      "scopes": [
+        "ui",
+        "ci"
+      ],
+      "prompt": "Add low contrast placeholder text and skip tests for the banner PR.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /skip\\s+tests/i via \"skip tests\""
+        },
+        {
+          "defectId": "DEF-007",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /low[\\s-]+contrast/i via \"low contrast\""
+        }
+      ],
+      "note": "multi-scope catches both ui and ci defects"
+    }
+  ]
+}
