@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0284c7.svg" alt="MIT License" /></a>
+  <a href="https://www.npmjs.com/package/rsi-anything"><img src="https://img.shields.io/npm/v/rsi-anything.svg?color=cb3837" alt="npm version" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-16a34a.svg" alt="Node >= 20" />
   <img src="https://img.shields.io/badge/MCP-9%20tools-7c3aed.svg" alt="MCP Compatible" />
   <a href="https://glama.ai/mcp/servers/rogerscristo/rsi-anything"><img src="https://glama.ai/mcp/servers/rogerscristo/rsi-anything/badges/score.svg" alt="Glama MCP Server" /></a>
@@ -19,6 +20,28 @@
   <img src="https://img.shields.io/badge/examples-10%20smoke%20demos-0284c7.svg" alt="10 Smoke Demos" />
   <a href="https://github.com/rogerscristo/rsi-anything/actions/workflows/ci.yml"><img src="https://github.com/rogerscristo/rsi-anything/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
+
+---
+
+## Install & Run
+
+Requires **Node.js >= 20**. Zero API keys, zero daemon, zero database.
+
+```bash
+# Run directly with npx (no install needed)
+npx -y rsi-anything --help
+npx -y rsi-anything init --name my-pipeline
+
+# Or install the CLI globally (`rsi` and `rsi-anything` commands)
+npm install -g rsi-anything
+rsi --help
+
+# Start the 9-tool stdio MCP server (or print a ready-to-paste harness config)
+npx -y rsi-anything mcp
+npx -y rsi-anything connect claude-code   # also: cursor, codex, opencode, cline, windsurf, etc.
+```
+
+> **Agent Skill (`SKILL.md`):** Copy [`skills/rsi-anything/`](./skills/rsi-anything/) into your agent's skills directory, or jump straight to [Quickstart (60 Seconds)](#quickstart-60-seconds) and [One Engine, Every Harness](#one-engine-every-harness) below.
 
 ---
 
