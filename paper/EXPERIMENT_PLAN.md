@@ -1,7 +1,7 @@
 # Preregistered Experimental Protocol (`rsi-anything` Paper Evaluation)
 
 Status: **PREREGISTERED** (authored before running full multi-seed experiments).  
-Base commit: `b501dec` (zero edits to `src/` or `challenges/`).
+Base commit: `b550465` (evaluator rigor flags `--blind-trace`, `--val-only`, `--test-seeds`, `--soft-penalty`, and `--variant` merged into `challenges/*/evaluate.mjs`; zero edits to `src/`).
 
 ## 1. Research Questions
 
@@ -24,8 +24,8 @@ Base commit: `b501dec` (zero edits to `src/` or `challenges/`).
 | Variant | Notch Cutout | Pillar Obstacle(s) |
 | --- | --- | --- |
 | `default` | `(0.55, 1] x (0.55, 1]` | `(0.28, 0.28), r = 0.11` |
-| `notch-b` | `(0.50, 1] x (0.50, 1]` | `(0.25, 0.25), r = 0.12` |
-| `twin-pillar` | `(0.58, 1] x (0.58, 1]` | `(0.25, 0.25), r = 0.09` and `(0.76, 0.28), r = 0.09` |
+| `notch-b` | `(0.48, 1] x (0.52, 1]` | `(0.24, 0.30), r = 0.12` |
+| `twin-pillar` | `(0.58, 1] x (0.58, 1]` | `(0.24, 0.26), r = 0.09` and `(0.74, 0.28), r = 0.08` |
 
 ## 3. Model Roster (Multi-Vendor, Non-DeepSeek)
 
@@ -42,7 +42,7 @@ Base commit: `b501dec` (zero edits to `src/` or `challenges/`).
 
 ### Exp 1: Core Ablation
 - **Tasks:** all 4 core tasks (+ `notch-b` and `twin-pillar` variants on `circle-packing-lshape` for a subset of models).
-- **Conditions:** `oneshot` (`B = 1`), `naive-scalar`, `soft-penalty`, `linear-rsi`, `full-rsi` (`B = 10` for iterative conditions).
+- **Conditions:** `oneshot` (budget-matched Best-of-B with `B = 10` blind samples; optionally also report single-shot `B = 1` as a reference baseline so compute parity is explicit), `naive-scalar`, `soft-penalty`, `linear-rsi`, `full-rsi` (`B = 10` for all iterative conditions).
 - **Seeds:** `n = 3` independent runs per `(task, model, condition)`.
 - **Outputs:** standardized JSON records in `paper/results/runs/<run-id>.json`, aggregated by `paper/harness/aggregate.mjs`.
 
