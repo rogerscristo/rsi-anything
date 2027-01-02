@@ -4,14 +4,16 @@ import type {
   DefectSeverity,
   EvaluationReport,
   OuterLoopPatch,
+  TieBreakRule,
 } from "../types.js";
 import { nowIso } from "./storage.js";
 
 export interface EvaluateDecisionInput {
   report: EvaluationReport;
-  baselineOrBest: { compositeScore: number } | null;
+  baselineOrBest: { compositeScore: number; metrics?: Record<string, number> } | null;
   minImprovementDelta: number;
   isBaseline?: boolean;
+  tieBreak?: TieBreakRule | null;
 }
 
 const SEVERITY_RANK: Record<DefectSeverity, number> = {
@@ -63,7 +65,13 @@ function extractOuterLoopPatches(
 }
 
 export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome {
-  const { report, baselineOrBest, minImprovementDelta, isBaseline = false } = input;
+  const {
+    report,
+    baselineOrBest,
+    minImprovementDelta,
+    isBaseline = false,
+    tieBreak = null,
+  } = input;
 
   if (!Number.isFinite(report.compositeScore)) {
     throw new Error(
@@ -73,6 +81,14 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
   if (!Number.isFinite(minImprovementDelta) || minImprovementDelta < 0) {
     throw new Error(
       `minImprovementDelta must be a non-negative finite number, received: ${String(minImprovementDelta)}`,
+    );
+  }
+  if (
+    tieBreak?.minDelta !== undefined &&
+    (!Number.isFinite(tieBreak.minDelta) || tieBreak.minDelta < 0)
+  ) {
+    throw new Error(
+      `tieBreak.minDelta must be a non-negative finite number, received: ${String(tieBreak.minDelta)}`,
     );
   }
 
@@ -142,6 +158,39 @@ export function evaluateDecision(input: EvaluateDecisionInput): DecisionOutcome 
       failedGuardrails,
       outerLoopPatches,
     };
+  }
+
+  // Secondary tie-breaker: only when all guardrails pass and primary score did not regress.
+  if (tieBreak && report.compositeScore + FLOAT_EPSILON >= bestScore) {
+    const candMetric = report.metrics[tieBreak.metric];
+    const bestMetric = baselineOrBest?.metrics?.[tieBreak.metric];
+    if (
+      typeof candMetric === "number" &&
+      Number.isFinite(candMetric) &&
+      typeof bestMetric === "number" &&
+      Number.isFinite(bestMetric)
+    ) {
+      const minDelta = tieBreak.minDelta ?? 0;
+      const improved =
+        tieBreak.direction === "min"
+          ? minDelta > 0
+            ? candMetric <= bestMetric - minDelta + FLOAT_EPSILON
+            : candMetric < bestMetric - FLOAT_EPSILON
+          : minDelta > 0
+            ? candMetric + FLOAT_EPSILON >= bestMetric + minDelta
+            : candMetric > bestMetric + FLOAT_EPSILON;
+      if (improved) {
+        const delta = candMetric - bestMetric;
+        const deltaText = delta >= 0 ? `+${delta.toFixed(4)}` : delta.toFixed(4);
+        return {
+          decision: "KEEP",
+          reason: `Tie-break KEEP on "${tieBreak.metric}" (${tieBreak.direction}): ${bestMetric.toFixed(4)} -> ${candMetric.toFixed(4)} (delta ${deltaText}) with composite score ${report.compositeScore.toFixed(4)} (best ${bestScore.toFixed(4)}).`,
+          scoreDelta,
+          failedGuardrails,
+          outerLoopPatches,
+        };
+      }
+    }
   }
 
   if (topBottleneck?.loopType === "OUTER_LOOP_GENERATION") {

@@ -1,0 +1,218 @@
+{
+  "xMetric": "runtime_ms",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 10,
+  "eligibleEntries": 10,
+  "paretoFront": [
+    {
+      "iteration": 10,
+      "label": "[H009] Ablation from H007: geometry, round-trip, remainder, creative-work prefix strip (dropped false combined-rate)",
+      "decision": "KEEP",
+      "parentIteration": 8,
+      "compositeScore": 66.67,
+      "xValue": 16.54,
+      "yValue": 66.67,
+      "metrics": {
+        "val_exact_match": 66.67,
+        "train_exact_match": 100,
+        "val_correct": 12,
+        "val_total": 18,
+        "train_correct": 12,
+        "train_total": 12,
+        "format_valid_count": 30,
+        "total_items": 30,
+        "prompt_chars": 880,
+        "tokens_used": 0,
+        "runtime_ms": 16.54
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "[H002] Stateful multi-step arithmetic clause ledger with rates, pct, splits, and relative multipliers",
+      "decision": "KEEP",
+      "parentIteration": 2,
+      "compositeScore": 27.78,
+      "xValue": 6.48,
+      "yValue": 27.78,
+      "metrics": {
+        "val_exact_match": 27.78,
+        "train_exact_match": 41.67,
+        "val_correct": 5,
+        "val_total": 18,
+        "train_correct": 5,
+        "train_total": 12,
+        "format_valid_count": 30,
+        "total_items": 30,
+        "prompt_chars": 207,
+        "tokens_used": 0,
+        "runtime_ms": 6.48
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 2,
+      "label": "[H001] Math unit-rate, container product, and percent discount v1",
+      "decision": "KEEP",
+      "parentIteration": 1,
+      "compositeScore": 22.22,
+      "xValue": 1.48,
+      "yValue": 22.22,
+      "metrics": {
+        "val_exact_match": 22.22,
+        "train_exact_match": 41.67,
+        "val_correct": 4,
+        "val_total": 18,
+        "train_correct": 5,
+        "train_total": 12,
+        "format_valid_count": 30,
+        "total_items": 30,
+        "prompt_chars": 207,
+        "tokens_used": 0,
+        "runtime_ms": 1.48
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 1,
+      "label": "[H000] Naive last-number/first-sentence seed",
+      "decision": "BASELINE",
+      "compositeScore": 11.11,
+      "xValue": 0.56,
+      "yValue": 11.11,
+      "metrics": {
+        "val_exact_match": 11.11,
+        "train_exact_match": 8.33,
+        "val_correct": 2,
+        "val_total": 18,
+        "train_correct": 1,
+        "train_total": 12,
+        "format_valid_count": 30,
+        "total_items": 30,
+        "prompt_chars": 207,
+        "tokens_used": 0,
+        "runtime_ms": 0.56
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 10,
+      "label": "[H009] Ablation from H007: geometry, round-trip, remainder, creative-work prefix strip (dropped false combined-rate)",
+      "decision": "KEEP",
+      "parentIteration": 8,
+      "compositeScore": 66.67,
+      "xValue": 16.54,
+      "yValue": 66.67,
+      "metrics": {
+        "val_exact_match": 66.67,
+        "train_exact_match": 100,
+        "val_correct": 12,
+        "val_total": 18,
+        "train_correct": 12,
+        "train_total": 12,
+        "format_valid_count": 30,
+        "total_items": 30,
+        "prompt_chars": 880,
+        "tokens_used": 0,
+        "runtime_ms": 16.54
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 8,
+      "label": "[H007] Deep audit round 2 + pre-compiled regexes: fractions, mph/slash rates, single-clause splits, expanded QA frames",
+      "decision": "KEEP",
+      "parentIteration": 7,
+      "compositeScore": 66.67,
+      "xValue": 16.8,
+      "yValue": 66.67,
+      "metrics": {
+        "val_exact_match": 66.67,
+        "train_exact_match": 100,
+        "val_correct": 12,
+        "val_total": 18,
+        "train_correct": 12,
+        "train_total": 12,
+        "format_valid_count": 30,
+        "total_items": 30,
+        "prompt_chars": 880,
+        "tokens_used": 0,
+        "runtime_ms": 16.8
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 7,
+      "label": "[H006] Blind-spot audit robustness: cross-sentence rates, safe containers, word-boundary bridges, case-sensitive typed NP",
+      "decision": "KEEP",
+      "parentIteration": 6,
+      "compositeScore": 66.67,
+      "xValue": 21.74,
+      "yValue": 66.67,
+      "metrics": {
+        "val_exact_match": 66.67,
+        "train_exact_match": 100,
+        "val_correct": 12,
+        "val_total": 18,
+        "train_correct": 12,
+        "train_total": 12,
+        "format_valid_count": 30,
+        "total_items": 30,
+        "prompt_chars": 880,
+        "tokens_used": 0,
+        "runtime_ms": 21.74
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 9,
+      "label": "[H008] Geometry, round-trip, remainder, combined rates, simple 'is in Y' location, creative-work prefix strip, single-word passive names",
+      "decision": "OUTER_ESCALATE",
+      "parentIteration": 8,
+      "compositeScore": 61.11,
+      "xValue": 16.98,
+      "yValue": 61.11,
+      "metrics": {
+        "val_exact_match": 61.11,
+        "train_exact_match": 91.67,
+        "val_correct": 11,
+        "val_total": 18,
+        "train_correct": 11,
+        "train_total": 12,
+        "format_valid_count": 30,
+        "total_items": 30,
+        "prompt_chars": 880,
+        "tokens_used": 0,
+        "runtime_ms": 16.98
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 6,
+      "label": "[H005] Rich syntactic and typed answer span extraction for 2-hop QA plus refined prompt.md",
+      "decision": "KEEP",
+      "parentIteration": 5,
+      "compositeScore": 61.11,
+      "xValue": 29.31,
+      "yValue": 61.11,
+      "metrics": {
+        "val_exact_match": 61.11,
+        "train_exact_match": 100,
+        "val_correct": 11,
+        "val_total": 18,
+        "train_correct": 12,
+        "train_total": 12,
+        "format_valid_count": 30,
+        "total_items": 30,
+        "prompt_chars": 880,
+        "tokens_used": 0,
+        "runtime_ms": 29.31
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

@@ -61,12 +61,23 @@ export const HARNESS_NAMES = [
 
 export type HarnessName = (typeof HARNESS_NAMES)[number];
 
+export type TieBreakDirection = "min" | "max";
+
+export interface TieBreakRule {
+  metric: string;
+  direction: TieBreakDirection;
+  minDelta?: number;
+}
+
 export interface RsiConfig {
   version: 1;
   name: string;
   template: TemplateName;
   description?: string;
   minImprovementDelta: number;
+  tieBreakMetric?: string;
+  tieBreakDirection?: TieBreakDirection;
+  tieBreakMinDelta?: number;
   defaultGenerator?: string;
   fingerprintPaths: string[];
   evalCommand?: string;
@@ -82,6 +93,7 @@ export interface BestConfigFile {
   iteration: number;
   compositeScore: number;
   params: Record<string, unknown>;
+  metrics?: Record<string, number>;
   sourceFingerprint: string;
   updatedAt: string;
 }
@@ -185,6 +197,7 @@ export interface DecisionOutcome {
 
 export interface ExperimentEntry {
   iteration: number;
+  parentIteration?: number;
   timestamp: string;
   label?: string;
   decision: Decision;

@@ -1,0 +1,156 @@
+{
+  "xMetric": "runtime_ms",
+  "xDirection": "min",
+  "yMetric": "val_composite_score",
+  "yDirection": "max",
+  "totalEntries": 9,
+  "eligibleEntries": 5,
+  "paretoFront": [
+    {
+      "iteration": 9,
+      "label": "[H008] Zero-split scanner, lazy EU context, fast prefix dispatch — Push runtime_ms further down without losing 100.00 score using indexOf line scan, fast ISO date/lineItem parsing, and exact-match key checks",
+      "decision": "REVERT",
+      "parentIteration": 8,
+      "compositeScore": 100,
+      "xValue": 3.36,
+      "yValue": 100,
+      "metrics": {
+        "val_composite_score": 100,
+        "val_perfect_rate": 100,
+        "val_arithmetic_consistency_pct": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "train_arithmetic_consistency_pct": 100,
+        "overall_arithmetic_consistency_pct": 100,
+        "schema_valid_docs": 30,
+        "grounded_docs": 30,
+        "hallucinated_docs": 0,
+        "total_docs": 30,
+        "runtime_ms": 3.36
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 9,
+      "label": "[H008] Zero-split scanner, lazy EU context, fast prefix dispatch — Push runtime_ms further down without losing 100.00 score using indexOf line scan, fast ISO date/lineItem parsing, and exact-match key checks",
+      "decision": "REVERT",
+      "parentIteration": 8,
+      "compositeScore": 100,
+      "xValue": 3.36,
+      "yValue": 100,
+      "metrics": {
+        "val_composite_score": 100,
+        "val_perfect_rate": 100,
+        "val_arithmetic_consistency_pct": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "train_arithmetic_consistency_pct": 100,
+        "overall_arithmetic_consistency_pct": 100,
+        "schema_valid_docs": 30,
+        "grounded_docs": 30,
+        "hallucinated_docs": 0,
+        "total_docs": 30,
+        "runtime_ms": 3.36
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 8,
+      "label": "[H007] Single-pass scan and fast-path runtime optimization — Optimize runtime_ms via single-pass line scan, integer leap-year date validation, combined ISO regex, and fast-path amount parsing",
+      "decision": "KEEP",
+      "parentIteration": 7,
+      "compositeScore": 100,
+      "xValue": 3.54,
+      "yValue": 100,
+      "metrics": {
+        "val_composite_score": 100,
+        "val_perfect_rate": 100,
+        "val_arithmetic_consistency_pct": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "train_arithmetic_consistency_pct": 100,
+        "overall_arithmetic_consistency_pct": 100,
+        "schema_valid_docs": 30,
+        "grounded_docs": 30,
+        "hallucinated_docs": 0,
+        "total_docs": 30,
+        "runtime_ms": 3.54
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 7,
+      "label": "[H006] Generalize headers, date hints, and paren-neg safety — Close heldout_generalization_gap via US$, broader docId/vendor headers, inline format hints, tax-inclusive verbs, and precompiled regexes",
+      "decision": "KEEP",
+      "parentIteration": 6,
+      "compositeScore": 100,
+      "xValue": 8.14,
+      "yValue": 100,
+      "metrics": {
+        "val_composite_score": 100,
+        "val_perfect_rate": 100,
+        "val_arithmetic_consistency_pct": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "train_arithmetic_consistency_pct": 100,
+        "overall_arithmetic_consistency_pct": 100,
+        "schema_valid_docs": 30,
+        "grounded_docs": 30,
+        "hallucinated_docs": 0,
+        "total_docs": 30,
+        "runtime_ms": 8.14
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 6,
+      "label": "[H005] OCR and locale date normalization — Fix OCR digit confusions, DD/MM/YYYY hints, dot dates, and month-name dates",
+      "decision": "KEEP",
+      "parentIteration": 5,
+      "compositeScore": 99.44,
+      "xValue": 8.66,
+      "yValue": 99.44,
+      "metrics": {
+        "val_composite_score": 99.44,
+        "val_perfect_rate": 94.44,
+        "val_arithmetic_consistency_pct": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "train_arithmetic_consistency_pct": 100,
+        "overall_arithmetic_consistency_pct": 100,
+        "schema_valid_docs": 30,
+        "grounded_docs": 30,
+        "hallucinated_docs": 0,
+        "total_docs": 30,
+        "runtime_ms": 8.66
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 5,
+      "label": "[H004] Tax-inclusive back-calc and missing-field defaults — Resolve tax_inclusive_subtotal and missing_optional_fields to pass arithmetic_consistency_rate guardrail",
+      "decision": "BASELINE",
+      "parentIteration": 4,
+      "compositeScore": 97.78,
+      "xValue": 4.42,
+      "yValue": 97.78,
+      "metrics": {
+        "val_composite_score": 97.78,
+        "val_perfect_rate": 77.78,
+        "val_arithmetic_consistency_pct": 100,
+        "train_composite_score": 98.33,
+        "train_perfect_rate": 83.33,
+        "train_arithmetic_consistency_pct": 100,
+        "overall_arithmetic_consistency_pct": 100,
+        "schema_valid_docs": 30,
+        "grounded_docs": 30,
+        "hallucinated_docs": 0,
+        "total_docs": 30,
+        "runtime_ms": 4.42
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

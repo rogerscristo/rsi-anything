@@ -1,0 +1,333 @@
+{
+  "suite": "structured-extraction-val-v1",
+  "note": "Blind held-out validation split (18 unseen documents). Never read by the optimization agent and never written to out/train_traces.json.",
+  "documents": [
+    {
+      "id": "val-doc-01",
+      "category": "clean_us_invoice",
+      "faultUnit": "baseline_us_invoice",
+      "docText": "INVOICE\nInvoice #: INV-2026-5011\nVendor: Ironwood Data Labs\nDate: 2026-01-22\nCurrency: USD\n\nItems:\n- GPU Node Hours | qty: 8 | unit: $30.00\n- Ingress Bandwidth TB | qty: 2 | unit: $40.00\n\nSubtotal: $320.00\nTax: $25.60\nTotal: $345.60"
+    },
+    {
+      "id": "val-doc-02",
+      "category": "clean_us_po",
+      "faultUnit": "baseline_us_invoice",
+      "docText": "PURCHASE ORDER\nPO Number: PO-41902\nVendor: Meadowbrook Packaging\nDate: 2026-02-11\n\nItems:\n- Corrugated Shipping Box | qty: 100 | unit: $1.50\n- Kraft Tape Roll | qty: 20 | unit: $2.50\n\nSubtotal: $200.00\nTax: $16.00\nTotal: $216.00"
+    },
+    {
+      "id": "val-doc-03",
+      "category": "clean_us_invoice",
+      "faultUnit": "baseline_us_invoice",
+      "docText": "INVOICE\nInvoice #: INV-2026-6204\nVendor: Cedarline Consulting\nDate: 2026-02-27\n\nItems:\n- Architecture Review | qty: 4 | unit: $250.00\n\nSubtotal: $1,000.00\nTax: $80.00\nTotal: $1,080.00"
+    },
+    {
+      "id": "val-doc-04",
+      "category": "eu_decimal_format",
+      "faultUnit": "eu_decimal_format",
+      "docText": "RECHNUNG\nRechnungsnr: DE-88410\nVendor: Schwarzwald Optik GmbH\nDate: 2026-03-04\n\nPositionen:\n- Laser Linse A2 | qty: 2 | unit: €645,00\n- Kalibrierung | qty: 1 | unit: €110,00\n\nSubtotal: €1.400,00\nTax: €266,00\nTotal: €1.666,00"
+    },
+    {
+      "id": "val-doc-05",
+      "category": "eu_decimal_format",
+      "faultUnit": "eu_decimal_format",
+      "docText": "FACTURE\nDoc ID: FR-55218\nVendor: Cote dAzur Energie\nDate: 2026-03-16\n\nItems:\n- Maintenance Reseau | qty: 3 | unit: 1 100,50 EUR\n\nSubtotal: 3 301,50 EUR\nTax: 660,30 EUR\nTotal: 3 961,80 EUR"
+    },
+    {
+      "id": "val-doc-06",
+      "category": "eu_decimal_format",
+      "faultUnit": "eu_decimal_format",
+      "docText": "FATTURA\nInvoice #: IT-30944\nVendor: Milano Tessuti Srl\nDate: 2026-03-28\n\nItems:\n- Linen Bolt 25m | qty: 5 | unit: €210,40\n\nSubtotal: €1.052,00\nTax: €231,44\nTotal: €1.283,44"
+    },
+    {
+      "id": "val-doc-07",
+      "category": "currency_symbol_mapping",
+      "faultUnit": "currency_symbol_mapping",
+      "docText": "INVOICE\nInvoice #: UK-77301\nVendor: Meridian Acoustics Ltd\nDate: 2026-04-05\n\nItems:\n- Studio Monitor Pair | qty: 1 | unit: £650.00\n\nSubtotal: £650.00\nTax: £130.00\nTotal: £780.00"
+    },
+    {
+      "id": "val-doc-08",
+      "category": "currency_symbol_mapping",
+      "faultUnit": "currency_symbol_mapping",
+      "docText": "INVOICE\nRef: JP-2026-912\nVendor: Kyoto Precision Co\nDate: 2026-04-14\n\nItems:\n- Bearing Assembly | qty: 4 | unit: ¥2,000\n\nSubtotal: ¥8,000\nTax: ¥800\nTotal: ¥8,800"
+    },
+    {
+      "id": "val-doc-09",
+      "category": "currency_symbol_mapping",
+      "faultUnit": "currency_symbol_mapping",
+      "docText": "INVOICE\nInvoice No: CA-61209\nVendor: Maple Leaf Robotics\nDate: 2026-04-22\n\nItems:\n- Servo Actuator | qty: 2 | unit: C$325.00\n\nSubtotal: C$650.00\nTax: C$84.50\nTotal: C$734.50"
+    },
+    {
+      "id": "val-doc-10",
+      "category": "credit_memo_negative_total",
+      "faultUnit": "credit_memo_negative_total",
+      "docText": "CREDIT MEMO\nCredit Memo #: CM-2026-0412\nVendor: Granite Hosting LLC\nDate: 2026-05-03\n\nAdjustment:\n- Billing Overcharge Refund | qty: 1 | unit: -$125.00\n\nSubtotal: ($125.00)\nTax: ($10.00)\nTotal: ($135.00)"
+    },
+    {
+      "id": "val-doc-11",
+      "category": "credit_memo_negative_total",
+      "faultUnit": "credit_memo_negative_total",
+      "docText": "CREDIT NOTE\nDoc ID: CN-7812\nVendor: Nordic Cloud AS\nDate: 2026-05-10\n\nItems:\n- Unused Seat Credit | qty: 2 | unit: -£50.00\n\nSubtotal: -£100.00\nTax: -£20.00\nTotal: -£120.00"
+    },
+    {
+      "id": "val-doc-12",
+      "category": "credit_memo_negative_total",
+      "faultUnit": "credit_memo_negative_total",
+      "docText": "CREDIT MEMO\nMemo #: CR-2026-33\nVendor: Zurich Instruments AG\nDate: 2026-05-17\n\nItems:\n- Returned Probe Kit | qty: 1 | unit: -CHF 400.00\n\nSubtotal: -CHF 400.00\nTax: -CHF 32.40\nTotal: -CHF 432.40"
+    },
+    {
+      "id": "val-doc-13",
+      "category": "ocr_date_normalization",
+      "faultUnit": "ocr_date_normalization",
+      "docText": "INVOICE\nInvoice #: INV-58201\nVendor: Copper Creek Supply\nDate: 2O26-O6-Ol\n\nItems:\n- Valve Gasket Pack | qty: 5 | unit: $40.00\n\nSubtotal: $200.00\nTax: $16.00\nTotal: $216.00"
+    },
+    {
+      "id": "val-doc-14",
+      "category": "ocr_date_normalization",
+      "faultUnit": "ocr_date_normalization",
+      "docText": "INVOICE\nInvoice #: INV-59044\nVendor: Pinecrest Media Group\nDate: 23/06/2026\nFormat: DD/MM/YYYY\n\nItems:\n- Video Captioning | qty: 2 | unit: $150.00\n\nSubtotal: $300.00\nTax: $24.00\nTotal: $324.00"
+    },
+    {
+      "id": "val-doc-15",
+      "category": "ocr_date_normalization",
+      "faultUnit": "ocr_date_normalization",
+      "docText": "INVOICE\nInvoice #: INV-60118\nVendor: Silverline Freight\nDate: Jul l2, 2O26\n\nItems:\n- Courier Surcharge | qty: 1 | unit: $100.00\n\nSubtotal: $100.00\nTax: $8.00\nTotal: $108.00"
+    },
+    {
+      "id": "val-doc-16",
+      "category": "tax_inclusive_subtotal",
+      "faultUnit": "tax_inclusive_subtotal",
+      "docText": "TAX INVOICE\nInvoice #: UK-90455\nVendor: Brighton Web Ops Ltd\nDate: 2026-07-19\nNote: VAT inclusive (20% VAT included).\n\nItems:\n- Annual Domain Bundle | qty: 1 | unit: £240.00\n\nTotal (incl. 20% VAT): £240.00"
+    },
+    {
+      "id": "val-doc-17",
+      "category": "tax_inclusive_subtotal",
+      "faultUnit": "tax_inclusive_subtotal",
+      "docText": "TAX INVOICE\nInvoice #: AU-77219\nVendor: Tasman Field Services\nDate: 2026-07-24\nNote: All prices GST-inclusive (10% GST included).\n\nItems:\n- Site Safety Check | qty: 1 | unit: A$330.00\n\nTotal (incl. 10% GST): A$330.00"
+    },
+    {
+      "id": "val-doc-18",
+      "category": "missing_optional_fields",
+      "faultUnit": "missing_optional_fields",
+      "docText": "PARKING RECEIPT\nVendor: Harbor Garage East\nDate: 2026-07-29\nNo doc number on receipt.\nTotal: $24.00\nPaid by card."
+    }
+  ],
+  "labels": {
+    "val-doc-01": {
+      "docId": "INV-2026-5011",
+      "vendor": "Ironwood Data Labs",
+      "currency": "USD",
+      "date": "2026-01-22",
+      "subtotal": 320.0,
+      "tax": 25.6,
+      "total": 345.6,
+      "lineItems": [
+        { "desc": "GPU Node Hours", "qty": 8, "unitPrice": 30.0 },
+        { "desc": "Ingress Bandwidth TB", "qty": 2, "unitPrice": 40.0 }
+      ]
+    },
+    "val-doc-02": {
+      "docId": "PO-41902",
+      "vendor": "Meadowbrook Packaging",
+      "currency": "USD",
+      "date": "2026-02-11",
+      "subtotal": 200.0,
+      "tax": 16.0,
+      "total": 216.0,
+      "lineItems": [
+        { "desc": "Corrugated Shipping Box", "qty": 100, "unitPrice": 1.5 },
+        { "desc": "Kraft Tape Roll", "qty": 20, "unitPrice": 2.5 }
+      ]
+    },
+    "val-doc-03": {
+      "docId": "INV-2026-6204",
+      "vendor": "Cedarline Consulting",
+      "currency": "USD",
+      "date": "2026-02-27",
+      "subtotal": 1000.0,
+      "tax": 80.0,
+      "total": 1080.0,
+      "lineItems": [
+        { "desc": "Architecture Review", "qty": 4, "unitPrice": 250.0 }
+      ]
+    },
+    "val-doc-04": {
+      "docId": "DE-88410",
+      "vendor": "Schwarzwald Optik GmbH",
+      "currency": "EUR",
+      "date": "2026-03-04",
+      "subtotal": 1400.0,
+      "tax": 266.0,
+      "total": 1666.0,
+      "lineItems": [
+        { "desc": "Laser Linse A2", "qty": 2, "unitPrice": 645.0 },
+        { "desc": "Kalibrierung", "qty": 1, "unitPrice": 110.0 }
+      ]
+    },
+    "val-doc-05": {
+      "docId": "FR-55218",
+      "vendor": "Cote dAzur Energie",
+      "currency": "EUR",
+      "date": "2026-03-16",
+      "subtotal": 3301.5,
+      "tax": 660.3,
+      "total": 3961.8,
+      "lineItems": [
+        { "desc": "Maintenance Reseau", "qty": 3, "unitPrice": 1100.5 }
+      ]
+    },
+    "val-doc-06": {
+      "docId": "IT-30944",
+      "vendor": "Milano Tessuti Srl",
+      "currency": "EUR",
+      "date": "2026-03-28",
+      "subtotal": 1052.0,
+      "tax": 231.44,
+      "total": 1283.44,
+      "lineItems": [
+        { "desc": "Linen Bolt 25m", "qty": 5, "unitPrice": 210.4 }
+      ]
+    },
+    "val-doc-07": {
+      "docId": "UK-77301",
+      "vendor": "Meridian Acoustics Ltd",
+      "currency": "GBP",
+      "date": "2026-04-05",
+      "subtotal": 650.0,
+      "tax": 130.0,
+      "total": 780.0,
+      "lineItems": [
+        { "desc": "Studio Monitor Pair", "qty": 1, "unitPrice": 650.0 }
+      ]
+    },
+    "val-doc-08": {
+      "docId": "JP-2026-912",
+      "vendor": "Kyoto Precision Co",
+      "currency": "JPY",
+      "date": "2026-04-14",
+      "subtotal": 8000,
+      "tax": 800,
+      "total": 8800,
+      "lineItems": [
+        { "desc": "Bearing Assembly", "qty": 4, "unitPrice": 2000 }
+      ]
+    },
+    "val-doc-09": {
+      "docId": "CA-61209",
+      "vendor": "Maple Leaf Robotics",
+      "currency": "CAD",
+      "date": "2026-04-22",
+      "subtotal": 650.0,
+      "tax": 84.5,
+      "total": 734.5,
+      "lineItems": [
+        { "desc": "Servo Actuator", "qty": 2, "unitPrice": 325.0 }
+      ]
+    },
+    "val-doc-10": {
+      "docId": "CM-2026-0412",
+      "vendor": "Granite Hosting LLC",
+      "currency": "USD",
+      "date": "2026-05-03",
+      "subtotal": -125.0,
+      "tax": -10.0,
+      "total": -135.0,
+      "lineItems": [
+        { "desc": "Billing Overcharge Refund", "qty": 1, "unitPrice": -125.0 }
+      ]
+    },
+    "val-doc-11": {
+      "docId": "CN-7812",
+      "vendor": "Nordic Cloud AS",
+      "currency": "GBP",
+      "date": "2026-05-10",
+      "subtotal": -100.0,
+      "tax": -20.0,
+      "total": -120.0,
+      "lineItems": [
+        { "desc": "Unused Seat Credit", "qty": 2, "unitPrice": -50.0 }
+      ]
+    },
+    "val-doc-12": {
+      "docId": "CR-2026-33",
+      "vendor": "Zurich Instruments AG",
+      "currency": "CHF",
+      "date": "2026-05-17",
+      "subtotal": -400.0,
+      "tax": -32.4,
+      "total": -432.4,
+      "lineItems": [
+        { "desc": "Returned Probe Kit", "qty": 1, "unitPrice": -400.0 }
+      ]
+    },
+    "val-doc-13": {
+      "docId": "INV-58201",
+      "vendor": "Copper Creek Supply",
+      "currency": "USD",
+      "date": "2026-06-01",
+      "subtotal": 200.0,
+      "tax": 16.0,
+      "total": 216.0,
+      "lineItems": [
+        { "desc": "Valve Gasket Pack", "qty": 5, "unitPrice": 40.0 }
+      ]
+    },
+    "val-doc-14": {
+      "docId": "INV-59044",
+      "vendor": "Pinecrest Media Group",
+      "currency": "USD",
+      "date": "2026-06-23",
+      "subtotal": 300.0,
+      "tax": 24.0,
+      "total": 324.0,
+      "lineItems": [
+        { "desc": "Video Captioning", "qty": 2, "unitPrice": 150.0 }
+      ]
+    },
+    "val-doc-15": {
+      "docId": "INV-60118",
+      "vendor": "Silverline Freight",
+      "currency": "USD",
+      "date": "2026-07-12",
+      "subtotal": 100.0,
+      "tax": 8.0,
+      "total": 108.0,
+      "lineItems": [
+        { "desc": "Courier Surcharge", "qty": 1, "unitPrice": 100.0 }
+      ]
+    },
+    "val-doc-16": {
+      "docId": "UK-90455",
+      "vendor": "Brighton Web Ops Ltd",
+      "currency": "GBP",
+      "date": "2026-07-19",
+      "subtotal": 200.0,
+      "tax": 40.0,
+      "total": 240.0,
+      "lineItems": [
+        { "desc": "Annual Domain Bundle", "qty": 1, "unitPrice": 240.0 }
+      ]
+    },
+    "val-doc-17": {
+      "docId": "AU-77219",
+      "vendor": "Tasman Field Services",
+      "currency": "AUD",
+      "date": "2026-07-24",
+      "subtotal": 300.0,
+      "tax": 30.0,
+      "total": 330.0,
+      "lineItems": [
+        { "desc": "Site Safety Check", "qty": 1, "unitPrice": 330.0 }
+      ]
+    },
+    "val-doc-18": {
+      "docId": null,
+      "vendor": "Harbor Garage East",
+      "currency": "USD",
+      "date": "2026-07-29",
+      "subtotal": 24.0,
+      "tax": 0.0,
+      "total": 24.0,
+      "lineItems": []
+    }
+  }
+}

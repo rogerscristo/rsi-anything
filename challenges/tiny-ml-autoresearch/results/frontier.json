@@ -1,0 +1,275 @@
+{
+  "xMetric": "train_wall_clock_ms",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 11,
+  "eligibleEntries": 11,
+  "paretoFront": [
+    {
+      "iteration": 11,
+      "label": "[H010] 3-family ensemble: Softmax + MKN-6 + Digit-collapsed MKN-6",
+      "decision": "KEEP",
+      "parentIteration": 10,
+      "compositeScore": 8.5074,
+      "xValue": 1380.77,
+      "yValue": 8.5074,
+      "metrics": {
+        "val_bpc": 1.4926,
+        "train_bpc": 0.2876,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 1395269,
+        "max_prob_sum_err": 6.66e-16,
+        "min_prob": 0.00001,
+        "train_wall_clock_ms": 1380.77,
+        "runtime_ms": 1445.87
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 10,
+      "label": "[H009] Hybrid ensemble: Rich structural softmax + MKN order-6 pool",
+      "decision": "KEEP",
+      "parentIteration": 8,
+      "compositeScore": 8.4253,
+      "xValue": 873.66,
+      "yValue": 8.4253,
+      "metrics": {
+        "val_bpc": 1.5747,
+        "train_bpc": 0.2687,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 1389403,
+        "max_prob_sum_err": 5.55e-16,
+        "min_prob": 0.00000293,
+        "train_wall_clock_ms": 873.66,
+        "runtime_ms": 915.48
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 7,
+      "label": "[H006] Hashed n-gram + skip-gram + class logreg (AdaGrad)",
+      "decision": "KEEP",
+      "parentIteration": 4,
+      "compositeScore": 8.2506,
+      "xValue": 515.93,
+      "yValue": 8.2506,
+      "metrics": {
+        "val_bpc": 1.7494,
+        "train_bpc": 0.3403,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 715225,
+        "max_prob_sum_err": 5.55e-16,
+        "min_prob": 7.53e-8,
+        "train_wall_clock_ms": 515.93,
+        "runtime_ms": 541.54
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 4,
+      "label": "[H003] Modified Kneser-Ney order-6 (continuation counts, D1/D2/D3+)",
+      "decision": "KEEP",
+      "parentIteration": 3,
+      "compositeScore": 8.0713,
+      "xValue": 19.81,
+      "yValue": 8.0713,
+      "metrics": {
+        "val_bpc": 1.9287,
+        "train_bpc": 0.4661,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 25685,
+        "max_prob_sum_err": 9.99e-16,
+        "min_prob": 3.24e-7,
+        "train_wall_clock_ms": 19.81,
+        "runtime_ms": 38.89
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "[H002] Interpolated order-4 Witten-Bell n-gram",
+      "decision": "KEEP",
+      "parentIteration": 2,
+      "compositeScore": 7.3736,
+      "xValue": 8.85,
+      "yValue": 7.3736,
+      "metrics": {
+        "val_bpc": 2.6264,
+        "train_bpc": 0.4679,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 11862,
+        "max_prob_sum_err": 8.88e-16,
+        "min_prob": 3.7e-12,
+        "train_wall_clock_ms": 8.85,
+        "runtime_ms": 20.98
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 2,
+      "label": "[H001] Interpolated order-3 n-gram (Dirichlet backoff)",
+      "decision": "KEEP",
+      "parentIteration": 1,
+      "compositeScore": 7.0547,
+      "xValue": 4.99,
+      "yValue": 7.0547,
+      "metrics": {
+        "val_bpc": 2.9453,
+        "train_bpc": 0.6765,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 6628,
+        "max_prob_sum_err": 4.44e-16,
+        "min_prob": 7.94e-12,
+        "train_wall_clock_ms": 4.99,
+        "runtime_ms": 14.06
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 1,
+      "label": "[H000] Unigram Laplace baseline seed",
+      "decision": "BASELINE",
+      "compositeScore": 4.651,
+      "xValue": 1.08,
+      "yValue": 4.651,
+      "metrics": {
+        "val_bpc": 5.349,
+        "train_bpc": 5.3226,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 67,
+        "max_prob_sum_err": 0,
+        "min_prob": 0.000623,
+        "train_wall_clock_ms": 1.08,
+        "runtime_ms": 5.75
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 11,
+      "label": "[H010] 3-family ensemble: Softmax + MKN-6 + Digit-collapsed MKN-6",
+      "decision": "KEEP",
+      "parentIteration": 10,
+      "compositeScore": 8.5074,
+      "xValue": 1380.77,
+      "yValue": 8.5074,
+      "metrics": {
+        "val_bpc": 1.4926,
+        "train_bpc": 0.2876,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 1395269,
+        "max_prob_sum_err": 6.66e-16,
+        "min_prob": 0.00001,
+        "train_wall_clock_ms": 1380.77,
+        "runtime_ms": 1445.87
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 10,
+      "label": "[H009] Hybrid ensemble: Rich structural softmax + MKN order-6 pool",
+      "decision": "KEEP",
+      "parentIteration": 8,
+      "compositeScore": 8.4253,
+      "xValue": 873.66,
+      "yValue": 8.4253,
+      "metrics": {
+        "val_bpc": 1.5747,
+        "train_bpc": 0.2687,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 1389403,
+        "max_prob_sum_err": 5.55e-16,
+        "min_prob": 0.00000293,
+        "train_wall_clock_ms": 873.66,
+        "runtime_ms": 915.48
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 8,
+      "label": "[H007] Rich structural hashed softmax (32K, tokens, digits, syntax, shuffled)",
+      "decision": "KEEP",
+      "parentIteration": 7,
+      "compositeScore": 8.406,
+      "xValue": 1123.9,
+      "yValue": 8.406,
+      "metrics": {
+        "val_bpc": 1.594,
+        "train_bpc": 0.234,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 1363718,
+        "max_prob_sum_err": 4.44e-16,
+        "min_prob": 5.49e-7,
+        "train_wall_clock_ms": 1123.9,
+        "runtime_ms": 1165.92
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 9,
+      "label": "[H008] Structural RLE-skeleton hashed softmax (64K, diff L2, dropout)",
+      "decision": "REVERT",
+      "parentIteration": 8,
+      "compositeScore": 8.3843,
+      "xValue": 1707.87,
+      "yValue": 8.3843,
+      "metrics": {
+        "val_bpc": 1.6157,
+        "train_bpc": 0.2463,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 1722771,
+        "max_prob_sum_err": 4.44e-16,
+        "min_prob": 1.85e-7,
+        "train_wall_clock_ms": 1707.87,
+        "runtime_ms": 1757.22
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 7,
+      "label": "[H006] Hashed n-gram + skip-gram + class logreg (AdaGrad)",
+      "decision": "KEEP",
+      "parentIteration": 4,
+      "compositeScore": 8.2506,
+      "xValue": 515.93,
+      "yValue": 8.2506,
+      "metrics": {
+        "val_bpc": 1.7494,
+        "train_bpc": 0.3403,
+        "vocab_size": 67,
+        "train_chars": 24000,
+        "val_chars": 4000,
+        "params": 715225,
+        "max_prob_sum_err": 5.55e-16,
+        "min_prob": 7.53e-8,
+        "train_wall_clock_ms": 515.93,
+        "runtime_ms": 541.54
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

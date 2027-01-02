@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 680" width="680" height="680">
+  <rect width="680" height="680" fill="#0b1120"/>
+  <text x="70" y="42" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">Heilbronn Triangle (n = 11)</text>
+  <text x="610" y="42" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" text-anchor="end">VALID</text>
+  <text x="70" y="70" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">min_area = <tspan fill="#22d3ee" font-weight="700">0.036530</tspan>  |  worst = <tspan fill="#fbbf24" font-weight="700">(2, 3, 10)</tspan>  |  iter 12</text>
+  <text x="70" y="94" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">runtime = 178.1 ms  |  mean = 0.16516  max = 0.6095  |  100.1% of ref SOTA (~0.0365)</text>
+  <polygon points="70.00,607.65 610.00,607.65 340.00,140.00" fill="#0f172a" stroke="#475569" stroke-width="2.2"/>
+  <line x1="219.82" y1="607.65" x2="460.18" y2="607.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="219.82" y1="607.65" x2="149.83" y2="469.39" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="219.82" y1="607.65" x2="530.17" y2="469.39" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="219.82" y1="607.65" x2="301.11" y2="207.36" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="219.82" y1="607.65" x2="378.89" y2="207.36" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="219.82" y1="607.65" x2="291.04" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="219.82" y1="607.65" x2="388.96" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="219.82" y1="607.65" x2="127.36" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="219.82" y1="607.65" x2="552.64" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="219.82" y1="607.65" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="460.18" y1="607.65" x2="149.83" y2="469.39" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="460.18" y1="607.65" x2="530.17" y2="469.39" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="460.18" y1="607.65" x2="301.11" y2="207.36" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="460.18" y1="607.65" x2="378.89" y2="207.36" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="460.18" y1="607.65" x2="291.04" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="460.18" y1="607.65" x2="388.96" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="460.18" y1="607.65" x2="127.36" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="460.18" y1="607.65" x2="552.64" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="460.18" y1="607.65" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="149.83" y1="469.39" x2="530.17" y2="469.39" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="149.83" y1="469.39" x2="301.11" y2="207.36" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="149.83" y1="469.39" x2="378.89" y2="207.36" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="149.83" y1="469.39" x2="291.04" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="149.83" y1="469.39" x2="388.96" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="149.83" y1="469.39" x2="127.36" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="149.83" y1="469.39" x2="552.64" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="149.83" y1="469.39" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="530.17" y1="469.39" x2="301.11" y2="207.36" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="530.17" y1="469.39" x2="378.89" y2="207.36" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="530.17" y1="469.39" x2="291.04" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="530.17" y1="469.39" x2="388.96" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="530.17" y1="469.39" x2="127.36" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="530.17" y1="469.39" x2="552.64" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="530.17" y1="469.39" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="301.11" y1="207.36" x2="378.89" y2="207.36" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="301.11" y1="207.36" x2="291.04" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="301.11" y1="207.36" x2="388.96" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="301.11" y1="207.36" x2="127.36" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="301.11" y1="207.36" x2="552.64" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="301.11" y1="207.36" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="378.89" y1="207.36" x2="291.04" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="378.89" y1="207.36" x2="388.96" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="378.89" y1="207.36" x2="127.36" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="378.89" y1="207.36" x2="552.64" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="378.89" y1="207.36" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="291.04" y1="370.44" x2="388.96" y2="370.44" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="291.04" y1="370.44" x2="127.36" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="291.04" y1="370.44" x2="552.64" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="291.04" y1="370.44" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="388.96" y1="370.44" x2="127.36" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="388.96" y1="370.44" x2="552.64" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="388.96" y1="370.44" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="127.36" y1="569.27" x2="552.64" y2="569.27" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="127.36" y1="569.27" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <line x1="552.64" y1="569.27" x2="340.00" y2="493.65" stroke="#1e293b" stroke-width="0.7" opacity="0.65"/>
+  <polygon points="149.83,469.39 530.17,469.39 340.00,493.65" fill="rgba(239, 68, 68, 0.32)" stroke="#f87171" stroke-width="2.4"/>
+  <g>
+        <circle cx="219.82" cy="607.65" r="5" fill="#22d3ee" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="228.82" y="600.65" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400">0</text>
+      </g>
+  <g>
+        <circle cx="460.18" cy="607.65" r="5" fill="#22d3ee" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="469.18" y="600.65" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400">1</text>
+      </g>
+  <g>
+        <circle cx="149.83" cy="469.39" r="6.5" fill="#fbbf24" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="158.83" y="462.39" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">2</text>
+      </g>
+  <g>
+        <circle cx="530.17" cy="469.39" r="6.5" fill="#fbbf24" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="539.17" y="462.39" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">3</text>
+      </g>
+  <g>
+        <circle cx="301.11" cy="207.36" r="5" fill="#22d3ee" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="310.11" y="200.36" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400">4</text>
+      </g>
+  <g>
+        <circle cx="378.89" cy="207.36" r="5" fill="#22d3ee" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="387.89" y="200.36" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400">5</text>
+      </g>
+  <g>
+        <circle cx="291.04" cy="370.44" r="5" fill="#22d3ee" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="300.04" y="363.44" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400">6</text>
+      </g>
+  <g>
+        <circle cx="388.96" cy="370.44" r="5" fill="#22d3ee" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="397.96" y="363.44" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400">7</text>
+      </g>
+  <g>
+        <circle cx="127.36" cy="569.27" r="5" fill="#22d3ee" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="136.36" y="562.27" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400">8</text>
+      </g>
+  <g>
+        <circle cx="552.64" cy="569.27" r="5" fill="#22d3ee" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="561.64" y="562.27" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400">9</text>
+      </g>
+  <g>
+        <circle cx="340.00" cy="493.65" r="6.5" fill="#fbbf24" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="349.00" y="486.65" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">10</text>
+      </g>
+  <text x="70.0" y="629.7" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">(0, 0)</text>
+  <text x="610.0" y="629.7" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" text-anchor="end">(1.520, 0)</text>
+  <text x="340.0" y="128.0" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" text-anchor="middle">(0.760, 1.316)</text>
+</svg>

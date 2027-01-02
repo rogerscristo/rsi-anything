@@ -1,0 +1,15 @@
+{
+  "experiment": "lshape-grok45-rsiv2",
+  "model": "cursor/grok-4.5",
+  "benchmark": "circle-packing-lshape",
+  "condition": "rsi-anything-v2",
+  "baseline_score": 1.857143,
+  "first_shot_score": 2.219258,
+  "best_valid_score": 2.255231,
+  "best_valid_coverage_pct": 84.1,
+  "best_valid_runtime_ms": 285.89,
+  "iterations_total": 8,
+  "kept": 6,
+  "reverted_or_vetoed": 1,
+  "guardrail_vetoes": 0
+}

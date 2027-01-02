@@ -41,6 +41,14 @@ export type {
 export { evaluateDecision } from "./core/decision.js";
 export type { EvaluateDecisionInput } from "./core/decision.js";
 
+export { computeFrontier, getWorkspaceFrontier } from "./core/frontier.js";
+export type {
+  ComputeFrontierOptions,
+  FrontierEntry,
+  FrontierResult,
+  WorkspaceFrontierOptions,
+} from "./core/frontier.js";
+
 export { runIteration } from "./core/runner.js";
 export type { RunIterationOptions, RunIterationResult } from "./core/runner.js";
 

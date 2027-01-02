@@ -211,4 +211,96 @@ describe("Decision engine", () => {
     });
     expect(nonBaselineNoBest.decision).toBe("OUTER_ESCALATE");
   });
+
+  it("promotes via secondary min tie-breaker when primary ties and guardrails pass", () => {
+    const report: EvaluationReport = {
+      compositeScore: 0.8,
+      metrics: { quality: 0.8, runtime_ms: 85 },
+      guardrails: [{ name: "valid", passed: true }],
+      bottlenecks: [],
+    };
+    const kept = evaluateDecision({
+      report,
+      baselineOrBest: { compositeScore: 0.8, metrics: { quality: 0.8, runtime_ms: 100 } },
+      minImprovementDelta: 0.01,
+      tieBreak: { metric: "runtime_ms", direction: "min", minDelta: 15 },
+    });
+    expect(kept.decision).toBe("KEEP");
+    expect(kept.reason).toContain("runtime_ms");
+    expect(kept.reason).toContain("100.0000");
+    expect(kept.reason).toContain("85.0000");
+    expect(kept.reason).toContain("0.8000");
+
+    const tooSmall = evaluateDecision({
+      report: { ...report, metrics: { quality: 0.8, runtime_ms: 90 } },
+      baselineOrBest: { compositeScore: 0.8, metrics: { quality: 0.8, runtime_ms: 100 } },
+      minImprovementDelta: 0.01,
+      tieBreak: { metric: "runtime_ms", direction: "min", minDelta: 15 },
+    });
+    expect(tooSmall.decision).toBe("REVERT");
+
+    const zeroMinDeltaEqual = evaluateDecision({
+      report: { ...report, metrics: { quality: 0.8, runtime_ms: 100 } },
+      baselineOrBest: { compositeScore: 0.8, metrics: { quality: 0.8, runtime_ms: 100 } },
+      minImprovementDelta: 0.01,
+      tieBreak: { metric: "runtime_ms", direction: "min" },
+    });
+    expect(zeroMinDeltaEqual.decision).toBe("REVERT");
+  });
+
+  it("promotes via secondary max tie-breaker when primary ties or has tiny non-regressing gain", () => {
+    const report: EvaluationReport = {
+      compositeScore: 0.805,
+      metrics: { quality: 0.805, throughput: 120 },
+      guardrails: [{ name: "valid", passed: true }],
+      bottlenecks: [],
+    };
+    const kept = evaluateDecision({
+      report,
+      baselineOrBest: { compositeScore: 0.8, metrics: { quality: 0.8, throughput: 100 } },
+      minImprovementDelta: 0.02,
+      tieBreak: { metric: "throughput", direction: "max", minDelta: 20 },
+    });
+    expect(kept.decision).toBe("KEEP");
+    expect(kept.reason).toContain("throughput");
+    expect(kept.reason).toContain("100.0000");
+    expect(kept.reason).toContain("120.0000");
+
+    const missingBestMetric = evaluateDecision({
+      report,
+      baselineOrBest: { compositeScore: 0.8, metrics: { quality: 0.8 } },
+      minImprovementDelta: 0.02,
+      tieBreak: { metric: "throughput", direction: "max" },
+    });
+    expect(missingBestMetric.decision).toBe("REVERT");
+  });
+
+  it("rejects tie-break promotion on primary score regression or failed guardrail", () => {
+    const regressed = evaluateDecision({
+      report: {
+        compositeScore: 0.799,
+        metrics: { runtime_ms: 10 },
+        guardrails: [{ name: "valid", passed: true }],
+        bottlenecks: [],
+      },
+      baselineOrBest: { compositeScore: 0.8, metrics: { runtime_ms: 100 } },
+      minImprovementDelta: 0.01,
+      tieBreak: { metric: "runtime_ms", direction: "min" },
+    });
+    expect(regressed.decision).toBe("REVERT");
+
+    const vetoed = evaluateDecision({
+      report: {
+        compositeScore: 0.8,
+        metrics: { runtime_ms: 10 },
+        guardrails: [{ name: "accuracy_floor", passed: false }],
+        bottlenecks: [],
+      },
+      baselineOrBest: { compositeScore: 0.8, metrics: { runtime_ms: 100 } },
+      minImprovementDelta: 0.01,
+      tieBreak: { metric: "runtime_ms", direction: "min" },
+    });
+    expect(vetoed.decision).toBe("REVERT");
+    expect(vetoed.failedGuardrails.map((g) => g.name)).toEqual(["accuracy_floor"]);
+  });
 });

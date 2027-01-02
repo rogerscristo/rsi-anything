@@ -1,0 +1,163 @@
+{
+  "xMetric": "runtime_ms",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 12,
+  "eligibleEntries": 12,
+  "paretoFront": [
+    {
+      "iteration": 12,
+      "label": "[H011] Sparse J*J^T + Cholesky LL^T polish with H009 ALM schedule",
+      "decision": "KEEP",
+      "parentIteration": 10,
+      "compositeScore": 2.635983,
+      "xValue": 159.41,
+      "yValue": 2.635983,
+      "metrics": {
+        "sum_radii": 2.635983,
+        "coverage_area_pct": 86.27,
+        "min_radius": 0.069181,
+        "max_radius": 0.13701,
+        "overlap_count": 0,
+        "bounds_violations": 0,
+        "runtime_ms": 159.41
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 11,
+      "label": "[H010] Sparse J*J^T assembly + Cholesky LL^T SPD solver in Active-Set polish",
+      "decision": "REVERT",
+      "parentIteration": 10,
+      "compositeScore": 2.635977,
+      "xValue": 153.8,
+      "yValue": 2.635977,
+      "metrics": {
+        "sum_radii": 2.635977,
+        "coverage_area_pct": 86.27,
+        "min_radius": 0.069357,
+        "max_radius": 0.135128,
+        "overlap_count": 0,
+        "bounds_violations": 0,
+        "runtime_ms": 153.8
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 1,
+      "label": "[H000] Naive 6x5 grid seed",
+      "decision": "BASELINE",
+      "compositeScore": 2.166667,
+      "xValue": 0.05,
+      "yValue": 2.166667,
+      "metrics": {
+        "sum_radii": 2.166667,
+        "coverage_area_pct": 56.72,
+        "min_radius": 0.083333,
+        "max_radius": 0.083333,
+        "overlap_count": 0,
+        "bounds_violations": 0,
+        "runtime_ms": 0.05
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 12,
+      "label": "[H011] Sparse J*J^T + Cholesky LL^T polish with H009 ALM schedule",
+      "decision": "KEEP",
+      "parentIteration": 10,
+      "compositeScore": 2.635983,
+      "xValue": 159.41,
+      "yValue": 2.635983,
+      "metrics": {
+        "sum_radii": 2.635983,
+        "coverage_area_pct": 86.27,
+        "min_radius": 0.069181,
+        "max_radius": 0.13701,
+        "overlap_count": 0,
+        "bounds_violations": 0,
+        "runtime_ms": 159.41
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 10,
+      "label": "[H009] Symmetry-reduced seeds + zero-alloc ALM + flat-buffer Active-Set polish",
+      "decision": "KEEP",
+      "parentIteration": 8,
+      "compositeScore": 2.635983,
+      "xValue": 341.88,
+      "yValue": 2.635983,
+      "metrics": {
+        "sum_radii": 2.635983,
+        "coverage_area_pct": 86.27,
+        "min_radius": 0.069181,
+        "max_radius": 0.13701,
+        "overlap_count": 0,
+        "bounds_violations": 0,
+        "runtime_ms": 341.88
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 8,
+      "label": "[H007] Center-weighted radial radius prior + sinusoidal row-density warp + Active-Set polish",
+      "decision": "KEEP",
+      "parentIteration": 7,
+      "compositeScore": 2.635983,
+      "xValue": 621.43,
+      "yValue": 2.635983,
+      "metrics": {
+        "sum_radii": 2.635983,
+        "coverage_area_pct": 86.27,
+        "min_radius": 0.069181,
+        "max_radius": 0.13701,
+        "overlap_count": 0,
+        "bounds_violations": 0,
+        "runtime_ms": 621.43
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 11,
+      "label": "[H010] Sparse J*J^T assembly + Cholesky LL^T SPD solver in Active-Set polish",
+      "decision": "REVERT",
+      "parentIteration": 10,
+      "compositeScore": 2.635977,
+      "xValue": 153.8,
+      "yValue": 2.635977,
+      "metrics": {
+        "sum_radii": 2.635977,
+        "coverage_area_pct": 86.27,
+        "min_radius": 0.069357,
+        "max_radius": 0.135128,
+        "overlap_count": 0,
+        "bounds_violations": 0,
+        "runtime_ms": 153.8
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 9,
+      "label": "[H008] Zero-alloc ring-buffer ALM + two-stage top-2 screening for runtime tie-break",
+      "decision": "REVERT",
+      "parentIteration": 8,
+      "compositeScore": 2.635977,
+      "xValue": 194.18,
+      "yValue": 2.635977,
+      "metrics": {
+        "sum_radii": 2.635977,
+        "coverage_area_pct": 86.27,
+        "min_radius": 0.069357,
+        "max_radius": 0.135128,
+        "overlap_count": 0,
+        "bounds_violations": 0,
+        "runtime_ms": 194.18
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

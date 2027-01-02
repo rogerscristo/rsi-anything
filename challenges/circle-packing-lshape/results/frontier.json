@@ -1,0 +1,211 @@
+{
+  "xMetric": "runtime_ms",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 8,
+  "eligibleEntries": 7,
+  "paretoFront": [
+    {
+      "iteration": 7,
+      "label": "H006: sqrt PHR-ALM + symmetry + Metropolis ILS",
+      "decision": "KEEP",
+      "parentIteration": 6,
+      "compositeScore": 2.267776,
+      "xValue": 3503.41,
+      "yValue": 2.267776,
+      "metrics": {
+        "sum_radii": 2.267776,
+        "coverage_area_pct": 84.64,
+        "min_radius": 0.056268,
+        "max_radius": 0.113895,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 3503.41
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 6,
+      "label": "H005: L-arm seeds + Jensen split/teleport ILS",
+      "decision": "KEEP",
+      "parentIteration": 5,
+      "compositeScore": 2.267127,
+      "xValue": 2805.82,
+      "yValue": 2.267127,
+      "metrics": {
+        "sum_radii": 2.267127,
+        "coverage_area_pct": 84.5,
+        "min_radius": 0.054436,
+        "max_radius": 0.111823,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 2805.82
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 5,
+      "label": "H004: equal-radius-first + PHR-ALM L-BFGS",
+      "decision": "KEEP",
+      "parentIteration": 3,
+      "compositeScore": 2.263319,
+      "xValue": 946.11,
+      "yValue": 2.263319,
+      "metrics": {
+        "sum_radii": 2.263319,
+        "coverage_area_pct": 84.54,
+        "min_radius": 0.05708,
+        "max_radius": 0.124178,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 946.11
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "H002: multi-start balanced penalty continuation",
+      "decision": "KEEP",
+      "parentIteration": 2,
+      "compositeScore": 2.26217,
+      "xValue": 111.28,
+      "yValue": 2.26217,
+      "metrics": {
+        "sum_radii": 2.26217,
+        "coverage_area_pct": 83.94,
+        "min_radius": 0.058448,
+        "max_radius": 0.118456,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 111.28
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 1,
+      "label": "naive uniform grid seed",
+      "decision": "BASELINE",
+      "compositeScore": 1.857143,
+      "xValue": 0.08,
+      "yValue": 1.857143,
+      "metrics": {
+        "sum_radii": 1.857143,
+        "coverage_area_pct": 54.87,
+        "min_radius": 0.071429,
+        "max_radius": 0.071429,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 0.08
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 7,
+      "label": "H006: sqrt PHR-ALM + symmetry + Metropolis ILS",
+      "decision": "KEEP",
+      "parentIteration": 6,
+      "compositeScore": 2.267776,
+      "xValue": 3503.41,
+      "yValue": 2.267776,
+      "metrics": {
+        "sum_radii": 2.267776,
+        "coverage_area_pct": 84.64,
+        "min_radius": 0.056268,
+        "max_radius": 0.113895,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 3503.41
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 6,
+      "label": "H005: L-arm seeds + Jensen split/teleport ILS",
+      "decision": "KEEP",
+      "parentIteration": 5,
+      "compositeScore": 2.267127,
+      "xValue": 2805.82,
+      "yValue": 2.267127,
+      "metrics": {
+        "sum_radii": 2.267127,
+        "coverage_area_pct": 84.5,
+        "min_radius": 0.054436,
+        "max_radius": 0.111823,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 2805.82
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 5,
+      "label": "H004: equal-radius-first + PHR-ALM L-BFGS",
+      "decision": "KEEP",
+      "parentIteration": 3,
+      "compositeScore": 2.263319,
+      "xValue": 946.11,
+      "yValue": 2.263319,
+      "metrics": {
+        "sum_radii": 2.263319,
+        "coverage_area_pct": 84.54,
+        "min_radius": 0.05708,
+        "max_radius": 0.124178,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 946.11
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "H002: multi-start balanced penalty continuation",
+      "decision": "KEEP",
+      "parentIteration": 2,
+      "compositeScore": 2.26217,
+      "xValue": 111.28,
+      "yValue": 2.26217,
+      "metrics": {
+        "sum_radii": 2.26217,
+        "coverage_area_pct": 83.94,
+        "min_radius": 0.058448,
+        "max_radius": 0.118456,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 111.28
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 4,
+      "label": "H003: PHR-ALM + L-BFGS quasi-Newton",
+      "decision": "OUTER_ESCALATE",
+      "parentIteration": 3,
+      "compositeScore": 2.261208,
+      "xValue": 618.15,
+      "yValue": 2.261208,
+      "metrics": {
+        "sum_radii": 2.261208,
+        "coverage_area_pct": 84.12,
+        "min_radius": 0.055869,
+        "max_radius": 0.121893,
+        "overlap_count": 0,
+        "domain_violations": 0,
+        "obstacle_violations": 0,
+        "runtime_ms": 618.15
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

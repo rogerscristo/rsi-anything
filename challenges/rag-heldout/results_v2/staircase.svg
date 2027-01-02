@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460" role="img" aria-label="rag-heldout-frontier — RSI Progression">
+  <defs>
+    <linearGradient id="rsi-area-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.01" />
+    </linearGradient>
+    <filter id="rsi-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <clipPath id="rsi-plot-clip">
+      <rect x="72" y="114" width="812" height="292" />
+    </clipPath>
+  </defs>
+  <rect x="0.5" y="0.5" width="919" height="459" rx="12" fill="#0B1020" stroke="#1E293B" stroke-width="1" />
+  <g font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Inter, Helvetica, Arial, sans-serif">
+    <text x="32" y="39" fill="#E2E8F0" font-size="18" font-weight="700" letter-spacing="-0.01em">rag-heldout-frontier — RSI Progression</text>
+    <text x="32" y="61" fill="#94A3B8" font-size="12.5" font-weight="500">Baseline 33.3 -&gt; Best 100 (+66.7) · 4 kept · 5 reverted/vetoed</text>
+    <g font-size="11.5" fill="#94A3B8">
+      <line x1="32" y1="85" x2="52" y2="85" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" />
+      <text x="58" y="89">Best staircase</text>
+      <circle cx="164" cy="85" r="4.5" fill="#10B981" stroke="#0B1020" stroke-width="1.2" />
+      <text x="175" y="89">Kept</text>
+      <circle cx="228" cy="85" r="4.5" fill="#10B981" stroke="#0B1020" stroke-width="1.2" />
+      <circle cx="228" cy="85" r="7" fill="none" stroke="#10B981" stroke-opacity="0.45" stroke-width="1.2" />
+      <text x="241" y="89">Baseline</text>
+      <g stroke="#EF4444" stroke-width="2.1" stroke-linecap="round">
+        <line x1="312" y1="81" x2="320" y2="89" />
+        <line x1="320" y1="81" x2="312" y2="89" />
+      </g>
+      <text x="328" y="89">Reverted / Vetoed</text>
+    </g>
+    <line x1="32" y1="100" x2="888" y2="100" stroke="#1E293B" stroke-width="1" />
+    <line x1="72" y1="404" x2="884" y2="404" stroke="#334155" stroke-width="1" />
+    <text x="62" y="408" fill="#94A3B8" font-size="11" text-anchor="end">20</text>
+    <line x1="72" y1="346.4" x2="884" y2="346.4" stroke="#1E293B" stroke-width="1" />
+    <text x="62" y="350.4" fill="#94A3B8" font-size="11" text-anchor="end">40</text>
+    <line x1="72" y1="288.8" x2="884" y2="288.8" stroke="#1E293B" stroke-width="1" />
+    <text x="62" y="292.8" fill="#94A3B8" font-size="11" text-anchor="end">60</text>
+    <line x1="72" y1="231.2" x2="884" y2="231.2" stroke="#1E293B" stroke-width="1" />
+    <text x="62" y="235.2" fill="#94A3B8" font-size="11" text-anchor="end">80</text>
+    <line x1="72" y1="173.6" x2="884" y2="173.6" stroke="#1E293B" stroke-width="1" />
+    <text x="62" y="177.6" fill="#94A3B8" font-size="11" text-anchor="end">100</text>
+    <line x1="72" y1="116" x2="884" y2="116" stroke="#1E293B" stroke-width="1" />
+    <text x="62" y="120" fill="#94A3B8" font-size="11" text-anchor="end">120</text>
+    <line x1="72" y1="116" x2="72" y2="404" stroke="#1E293B" stroke-width="1" />
+    <line x1="72" y1="404" x2="884" y2="404" stroke="#334155" stroke-width="1.2" />
+    <line x1="108.5" y1="404" x2="108.5" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="108.5" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">1</text>
+    <line x1="190.6" y1="404" x2="190.6" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="190.6" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">2</text>
+    <line x1="272.7" y1="404" x2="272.7" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="272.7" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">3</text>
+    <line x1="354.8" y1="404" x2="354.8" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="354.8" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">4</text>
+    <line x1="436.9" y1="404" x2="436.9" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="436.9" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">5</text>
+    <line x1="519.1" y1="404" x2="519.1" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="519.1" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">6</text>
+    <line x1="601.2" y1="404" x2="601.2" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="601.2" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">7</text>
+    <line x1="683.3" y1="404" x2="683.3" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="683.3" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">8</text>
+    <line x1="765.4" y1="404" x2="765.4" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="765.4" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">9</text>
+    <line x1="847.5" y1="404" x2="847.5" y2="409" stroke="#334155" stroke-width="1" />
+    <text x="847.5" y="424" fill="#94A3B8" font-size="11" text-anchor="middle">10</text>
+    <text x="478" y="444" fill="#64748B" font-size="11.5" font-weight="500" text-anchor="middle">Iteration</text>
+    <g clip-path="url(#rsi-plot-clip)">
+      <path d="M 108.5 365.6 H 190.6 V 173.6 H 272.7 H 354.8 H 436.9 H 519.1 H 601.2 H 683.3 H 765.4 H 847.5 V 404 H 108.5 Z" fill="url(#rsi-area-grad)" />
+      <path d="M 108.5 365.6 H 190.6 V 173.6 H 272.7 H 354.8 H 436.9 H 519.1 H 601.2 H 683.3 H 765.4 H 847.5" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <line x1="601.2" y1="181.4" x2="601.2" y2="173.6" stroke="#EF4444" stroke-opacity="0.5" stroke-width="1.3" stroke-dasharray="3 3" />
+    <circle cx="108.5" cy="365.6" r="8" fill="#10B981" fill-opacity="0.2" stroke="#10B981" stroke-opacity="0.55" stroke-width="1.3" />
+    <circle cx="108.5" cy="365.6" r="4.6" fill="#10B981" stroke="#0B1020" stroke-width="1.4" filter="url(#rsi-glow)" />
+    <text x="108.5" y="352.6" fill="#10B981" font-size="10.5" font-weight="600" text-anchor="middle">33.3</text>
+    <circle cx="190.6" cy="173.6" r="7.5" fill="#10B981" fill-opacity="0.18" />
+    <circle cx="190.6" cy="173.6" r="4.5" fill="#10B981" stroke="#0B1020" stroke-width="1.4" filter="url(#rsi-glow)" />
+    <text x="190.6" y="161.6" fill="#E2E8F0" font-size="10.5" font-weight="600" text-anchor="middle">100</text>
+    <circle cx="272.7" cy="173.6" r="7.5" fill="#10B981" fill-opacity="0.18" />
+    <circle cx="272.7" cy="173.6" r="4.5" fill="#10B981" stroke="#0B1020" stroke-width="1.4" filter="url(#rsi-glow)" />
+    <text x="272.7" y="161.6" fill="#E2E8F0" font-size="10.5" font-weight="600" text-anchor="middle">100</text>
+    <g class="rsi-marker-reject">
+      <circle cx="354.8" cy="177" r="8" fill="#EF4444" fill-opacity="0.14" />
+      <line x1="349.8" y1="172" x2="359.8" y2="182" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <line x1="359.8" y1="172" x2="349.8" y2="182" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <text x="354.8" y="195" fill="#EF4444" font-size="10" font-weight="600" text-anchor="middle">revert</text>
+    </g>
+    <g class="rsi-marker-reject">
+      <circle cx="436.9" cy="177" r="8" fill="#EF4444" fill-opacity="0.14" />
+      <line x1="431.9" y1="172" x2="441.9" y2="182" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <line x1="441.9" y1="172" x2="431.9" y2="182" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <text x="436.9" y="195" fill="#EF4444" font-size="10" font-weight="600" text-anchor="middle">revert</text>
+    </g>
+    <g class="rsi-marker-reject">
+      <circle cx="519.1" cy="177" r="8" fill="#EF4444" fill-opacity="0.14" />
+      <line x1="514.1" y1="172" x2="524.1" y2="182" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <line x1="524.1" y1="172" x2="514.1" y2="182" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <text x="519.1" y="195" fill="#EF4444" font-size="10" font-weight="600" text-anchor="middle">revert</text>
+    </g>
+    <g class="rsi-marker-reject">
+      <circle cx="601.2" cy="181.4" r="8" fill="#EF4444" fill-opacity="0.14" />
+      <line x1="596.2" y1="176.4" x2="606.2" y2="186.4" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <line x1="606.2" y1="176.4" x2="596.2" y2="186.4" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <text x="601.2" y="199.4" fill="#EF4444" font-size="10" font-weight="600" text-anchor="middle">revert</text>
+    </g>
+    <circle cx="683.3" cy="173.6" r="7.5" fill="#10B981" fill-opacity="0.18" />
+    <circle cx="683.3" cy="173.6" r="4.5" fill="#10B981" stroke="#0B1020" stroke-width="1.4" filter="url(#rsi-glow)" />
+    <text x="683.3" y="161.6" fill="#E2E8F0" font-size="10.5" font-weight="600" text-anchor="middle">100</text>
+    <circle cx="765.4" cy="173.6" r="7.5" fill="#10B981" fill-opacity="0.18" />
+    <circle cx="765.4" cy="173.6" r="4.5" fill="#10B981" stroke="#0B1020" stroke-width="1.4" filter="url(#rsi-glow)" />
+    <text x="765.4" y="161.6" fill="#E2E8F0" font-size="10.5" font-weight="600" text-anchor="middle">100</text>
+    <g class="rsi-marker-reject">
+      <circle cx="847.5" cy="173.6" r="8" fill="#EF4444" fill-opacity="0.14" />
+      <line x1="842.5" y1="168.6" x2="852.5" y2="178.6" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <line x1="852.5" y1="168.6" x2="842.5" y2="178.6" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" />
+      <text x="847.5" y="161.6" fill="#EF4444" font-size="10" font-weight="600" text-anchor="middle">revert</text>
+    </g>
+    <text x="888" y="444" fill="#64748B" font-size="10.5" text-anchor="end">rsi-anything</text>
+  </g>
+</svg>

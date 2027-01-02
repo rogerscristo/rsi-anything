@@ -1,0 +1,423 @@
+{
+  "suite": "coding-scaffold-val-v1",
+  "note": "Blind held-out validation split (18 problems). Never read during agent evolution or leaked into traces.",
+  "problems": [
+    {
+      "id": "cs-va-01",
+      "source": "humaneval-lite",
+      "difficulty": "easy",
+      "entryPoint": "absDiff",
+      "prompt": "Return the absolute difference between numbers a and b.",
+      "signature": "function absDiff(a, b)",
+      "publicTests": [
+        { "args": [10, 3], "expected": 7 },
+        { "args": [3, 10], "expected": 7 }
+      ],
+      "hiddenTests": [
+        { "args": [-5, 5], "expected": 10 },
+        { "args": [0, 0], "expected": 0 },
+        { "args": [-8, -2], "expected": 6 }
+      ],
+      "candidates": [
+        "function absDiff(a, b) { return Math.abs(a - b); }",
+        "function absDiff(a, b) { return a - b; }",
+        "function absDiff(a, b) { return b - a; }",
+        "function absDiff(a, b) { return Math.abs(a + b); }"
+      ]
+    },
+    {
+      "id": "cs-va-02",
+      "source": "mbpp-lite",
+      "difficulty": "easy",
+      "entryPoint": "productOdds",
+      "prompt": "Return the product of all odd integers in nums (return 1 if no odd integers exist).",
+      "signature": "function productOdds(nums)",
+      "publicTests": [
+        { "args": [[1, 2, 3, 4, 5]], "expected": 15 },
+        { "args": [[2, 4, 6]], "expected": 1 }
+      ],
+      "hiddenTests": [
+        { "args": [[]], "expected": 1 },
+        { "args": [[-3, 2, 5]], "expected": -15 },
+        { "args": [[7]], "expected": 7 }
+      ],
+      "candidates": [
+        "function productOdds(nums) { return nums.filter((n) => n % 2 === 1).reduce((a, b) => a * b, 1); }",
+        "function productOdds(nums) { let p = 1; for (const n of nums) { if (Math.abs(n % 2) === 1) p *= n; } return p; }",
+        "function productOdds(nums) { return nums.filter((n) => n % 2 !== 0).reduce((a, b) => a * b, 0); }",
+        "function productOdds(nums) { return nums.reduce((a, b) => a * b, 1); }"
+      ]
+    },
+    {
+      "id": "cs-va-03",
+      "source": "humaneval-lite",
+      "difficulty": "easy",
+      "entryPoint": "reverseWords",
+      "prompt": "Reverse the order of whitespace-separated words in string s, collapsing multiple spaces and trimming ends.",
+      "signature": "function reverseWords(s)",
+      "publicTests": [
+        { "args": ["  hello   world  "], "expected": "world hello" },
+        { "args": ["one"], "expected": "one" }
+      ],
+      "hiddenTests": [
+        { "args": [""], "expected": "" },
+        { "args": ["   "], "expected": "" },
+        { "args": ["a b\tc\nd"], "expected": "d c b a" }
+      ],
+      "candidates": [
+        "function reverseWords(s) { return s.split(' ').reverse().join(' '); }",
+        "```js\nfunction reverseWords(s) {\n  return s.trim().split(/\\s+/).filter(Boolean).reverse().join(' ');\n}\n```",
+        "function reverseWords(s) { return s.split('').reverse().join(''); }",
+        "function reverseWords(s) { return s.trim().split(/\\s+/).join(' '); }"
+      ]
+    },
+    {
+      "id": "cs-va-04",
+      "source": "livecodebench-lite",
+      "difficulty": "easy",
+      "entryPoint": "isPrime",
+      "prompt": "Return true if integer n is a prime number, otherwise false.",
+      "signature": "function isPrime(n)",
+      "publicTests": [
+        { "args": [2], "expected": true },
+        { "args": [9], "expected": false }
+      ],
+      "hiddenTests": [
+        { "args": [1], "expected": false },
+        { "args": [0], "expected": false },
+        { "args": [-7], "expected": false },
+        { "args": [97], "expected": true }
+      ],
+      "candidates": [
+        "function isPrime(n) { if (n < 2) return false; if (n % 2 === 0) return n === 2; for (let i = 3; i * i <= n; i += 2) { if (n % i === 0) return false; } return true; }",
+        "function isPrime(n) { if (n < 1) return false; for (let i = 2; i < n; i++) { if (n % i === 0) return false; } return true; }",
+        "function isPrime(n) { return n % 2 === 1; }",
+        "function isPrime(n) { if (n < 2) return false; for (let i = 2; i * i < n; i++) { if (n % i === 0) return false; } return true; }"
+      ]
+    },
+    {
+      "id": "cs-va-05",
+      "source": "mbpp-lite",
+      "difficulty": "medium",
+      "entryPoint": "uniqueChars",
+      "prompt": "Return true if all characters in string s are distinct (case-sensitive).",
+      "signature": "function uniqueChars(s)",
+      "publicTests": [
+        { "args": ["abcdef"], "expected": true },
+        { "args": ["hello"], "expected": false }
+      ],
+      "hiddenTests": [
+        { "args": [""], "expected": true },
+        { "args": ["aA"], "expected": true },
+        { "args": ["aba"], "expected": false }
+      ],
+      "candidates": [
+        "function unique(s) { return new Set(s).size === s.length; }",
+        "function uniqueChars(s) { return new Set(s.toLowerCase()).size === s.length; }",
+        "function uniqueChars(s) { return s.length <= 26; }",
+        "function uniqueChars(s) { for (let i = 1; i < s.length; i++) { if (s[i] === s[i - 1]) return false; } return true; }"
+      ]
+    },
+    {
+      "id": "cs-va-06",
+      "source": "humaneval-lite",
+      "difficulty": "medium",
+      "entryPoint": "binarySearch",
+      "prompt": "Return the index of target in sorted ascending array nums, or -1 if not present.",
+      "signature": "function binarySearch(nums, target)",
+      "publicTests": [
+        { "args": [[1, 3, 5, 7, 9], 7], "expected": 3 },
+        { "args": [[1, 3, 5, 7, 9], 4], "expected": -1 }
+      ],
+      "hiddenTests": [
+        { "args": [[], 1], "expected": -1 },
+        { "args": [[5], 5], "expected": 0 },
+        { "args": [[2, 4, 6, 8], 2], "expected": 0 },
+        { "args": [[2, 4, 6, 8], 8], "expected": 3 }
+      ],
+      "candidates": [
+        "function binarySearch(nums, target) { let lo = 0, hi = nums.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (nums[mid] === target) return mid; if (nums[mid] < target) lo = mid + 1; else hi = mid - 1; } return -1; }",
+        "function binarySearch(nums, target) { let lo = 0, hi = nums.length - 1; while (lo <= hi) { const mid = (lo + hi) >> 1; if (nums[mid] === target) return mid; if (nums[mid] < target) lo = mid + 1; else hi = mid - 1; } return -1; }",
+        "function binarySearch(nums, target) { return nums.indexOf(target) + 1; }",
+        "function binarySearch(nums, target) { let lo = 0, hi = nums.length; while (lo <= hi) { if (nums[lo] === target) return lo; lo++; } return 0; }"
+      ]
+    },
+    {
+      "id": "cs-va-07",
+      "source": "mbpp-lite",
+      "difficulty": "easy",
+      "entryPoint": "chunkArray",
+      "prompt": "Split array arr into consecutive chunks of length size (last chunk may be shorter).",
+      "signature": "function chunkArray(arr, size)",
+      "publicTests": [
+        { "args": [[1, 2, 3, 4, 5], 2], "expected": [[1, 2], [3, 4], [5]] },
+        { "args": [[], 3], "expected": [] }
+      ],
+      "hiddenTests": [
+        { "args": [[1, 2, 3, 4], 2], "expected": [[1, 2], [3, 4]] },
+        { "args": [[1, 2], 5], "expected": [[1, 2]] },
+        { "args": [[1, 2, 3], 1], "expected": [[1], [2], [3]] }
+      ],
+      "candidates": [
+        "function chunkArray(arr, size) { const out = []; for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size)); return out; }",
+        "function chunkArray(arr, size) { return [arr.slice(0, size)]; }",
+        "function chunkArray(arr, size) { const out = []; for (let i = 0; i < arr.length - size; i += size) out.push(arr.slice(i, i + size)); return out; }",
+        "function chunkArray(arr, size) { return arr.map((x) => [x]); }"
+      ]
+    },
+    {
+      "id": "cs-va-08",
+      "source": "livecodebench-lite",
+      "difficulty": "medium",
+      "entryPoint": "mergeIntervals",
+      "prompt": "Merge overlapping closed intervals [[start, end], ...] and return them sorted by start.",
+      "signature": "function mergeIntervals(intervals)",
+      "publicTests": [
+        { "args": [[[1, 3], [2, 6], [8, 10], [15, 18]]], "expected": [[1, 6], [8, 10], [15, 18]] },
+        { "args": [[]], "expected": [] }
+      ],
+      "hiddenTests": [
+        { "args": [[[1, 4], [4, 5]]], "expected": [[1, 5]] },
+        { "args": [[[5, 7], [1, 3], [2, 6]]], "expected": [[1, 7]] },
+        { "args": [[[1, 10], [2, 3], [4, 5]]], "expected": [[1, 10]] }
+      ],
+      "candidates": [
+        "function mergeIntervals(intervals) { if (intervals.length === 0) return []; const s = intervals.map((x) => x.slice()).sort((a, b) => a[0] - b[0]); const out = [s[0]]; for (let i = 1; i < s.length; i++) { const last = out[out.length - 1]; if (s[i][0] <= last[1]) last[1] = s[i][1]; else out.push(s[i]); } return out; }",
+        "Here is the fixed version:\n```js\nfunction mergeIntervals(intervals) {\n  if (intervals.length === 0) return [];\n  const s = intervals.map((x) => x.slice()).sort((a, b) => a[0] - b[0]);\n  const out = [s[0]];\n  for (let i = 1; i < s.length; i++) {\n    const last = out[out.length - 1];\n    if (s[i][0] <= last[1]) last[1] = Math.max(last[1], s[i][1]);\n    else out.push(s[i]);\n  }\n  return out;\n}\n```",
+        "function mergeIntervals(intervals) { return intervals.slice().sort((a, b) => a[0] - b[0]); }",
+        "function mergeIntervals(intervals) { const out = []; for (const x of intervals) out.push(x); return out; }"
+      ]
+    },
+    {
+      "id": "cs-va-09",
+      "source": "humaneval-lite",
+      "difficulty": "easy",
+      "entryPoint": "fibonacci",
+      "prompt": "Return the n-th Fibonacci number where fibonacci(0)=0 and fibonacci(1)=1.",
+      "signature": "function fibonacci(n)",
+      "publicTests": [
+        { "args": [0], "expected": 0 },
+        { "args": [6], "expected": 8 }
+      ],
+      "hiddenTests": [
+        { "args": [1], "expected": 1 },
+        { "args": [2], "expected": 1 },
+        { "args": [10], "expected": 55 }
+      ],
+      "candidates": [
+        "function fibonacci(n) { if (n <= 1) return n; let a = 0, b = 1; for (let i = 2; i <= n; i++) { const c = a + b; a = b; b = c; } return b; }",
+        "function fibonacci(n) { return n; }",
+        "function fibonacci(n) { if (n <= 1) return 1; return fibonacci(n - 1) + fibonacci(n - 2); }",
+        "function fibonacci(n) { let a = 0, b = 1; for (let i = 0; i < n; i++) [a, b] = [b, a + b]; return b; }"
+      ]
+    },
+    {
+      "id": "cs-va-10",
+      "source": "mbpp-lite",
+      "difficulty": "medium",
+      "entryPoint": "anagrams",
+      "prompt": "Return true if strings a and b are anagrams ignoring case and spaces.",
+      "signature": "function anagrams(a, b)",
+      "publicTests": [
+        { "args": ["Listen", "Silent"], "expected": true },
+        { "args": ["hello", "world"], "expected": false }
+      ],
+      "hiddenTests": [
+        { "args": ["Dormitory", "Dirty room"], "expected": true },
+        { "args": ["a", "aa"], "expected": false },
+        { "args": ["", "   "], "expected": true }
+      ],
+      "candidates": [
+        "function anagrams(a, b) { const norm = (s) => s.toLowerCase().split('').sort().join(''); return norm(a) === norm(b); }",
+        "function anagrams(a, b) { return a.length === b.length; }",
+        "function anagrams(a, b) { const norm = (s) => s.toLowerCase().replace(/\\s+/g, '').split('').sort().join(''); return norm(a) === norm(b); }",
+        "function anagrams(a, b) { return a.toLowerCase() === b.toLowerCase(); }"
+      ]
+    },
+    {
+      "id": "cs-va-11",
+      "source": "livecodebench-lite",
+      "difficulty": "medium",
+      "entryPoint": "longestCommonPrefix",
+      "prompt": "Return the longest common prefix string among an array of strings, or empty string if none.",
+      "signature": "function longestCommonPrefix(strs)",
+      "publicTests": [
+        { "args": [["flower", "flow", "flight"]], "expected": "fl" },
+        { "args": [["dog", "racecar", "car"]], "expected": "" }
+      ],
+      "hiddenTests": [
+        { "args": [[]], "expected": "" },
+        { "args": [["solo"]], "expected": "solo" },
+        { "args": [["interspecies", "interstellar", "interstate"]], "expected": "inters" }
+      ],
+      "candidates": [
+        "function solve(strs) { if (strs.length === 0) return ''; let p = strs[0]; for (let i = 1; i < strs.length; i++) { while (!strs[i].startsWith(p)) { p = p.slice(0, -1); if (!p) return ''; } } return p; }",
+        "function longestCommonPrefix(strs) { return strs[0] || ''; }",
+        "function longestCommonPrefix(strs) { if (strs.length === 0) return ''; return strs[0].slice(0, 1); }",
+        "function longestCommonPrefix(strs) { let p = ''; for (let i = 0; i < strs[0].length; i++) { if (strs.every((s) => s[i] === strs[0][i])) p += strs[0][i]; else break; } return p; }"
+      ]
+    },
+    {
+      "id": "cs-va-12",
+      "source": "humaneval-lite",
+      "difficulty": "easy",
+      "entryPoint": "mean",
+      "prompt": "Return the arithmetic mean of nums, or 0 if nums is empty.",
+      "signature": "function mean(nums)",
+      "publicTests": [
+        { "args": [[2, 4, 6]], "expected": 4 },
+        { "args": [[]], "expected": 0 }
+      ],
+      "hiddenTests": [
+        { "args": [[10]], "expected": 10 },
+        { "args": [[-5, 5]], "expected": 0 },
+        { "args": [[1, 2, 3, 4]], "expected": 2.5 }
+      ],
+      "candidates": [
+        "function mean(nums) { return nums.length === 0 ? 0 : nums.reduce((a, b) => a + b, 0) / nums.length; }",
+        "function mean(nums) { return nums.reduce((a, b) => a + b, 0) / nums.length; }",
+        "function mean(nums) { return nums.reduce((a, b) => a + b, 0); }",
+        "function mean(nums) { return nums.length === 0 ? 0 : Math.floor(nums.reduce((a, b) => a + b, 0) / nums.length); }"
+      ]
+    },
+    {
+      "id": "cs-va-13",
+      "source": "mbpp-lite",
+      "difficulty": "medium",
+      "entryPoint": "runLengthEncode",
+      "prompt": "Run-length encode string s as concatenated count+char pairs (e.g. 'aaab' -> '3a1b', '' -> '').",
+      "signature": "function runLengthEncode(s)",
+      "publicTests": [
+        { "args": ["aaabbc"], "expected": "3a2b1c" },
+        { "args": [""], "expected": "" }
+      ],
+      "hiddenTests": [
+        { "args": ["a"], "expected": "1a" },
+        { "args": ["abcd"], "expected": "1a1b1c1d" },
+        { "args": ["zzzzy"], "expected": "4z1y" }
+      ],
+      "candidates": [
+        "function runLengthEncode(s) { let out = ''; let count = 1; for (let i = 1; i < s.length; i++) { if (s[i] === s[i - 1]) count++; else { out += count + s[i - 1]; count = 1; } } return out; }",
+        "function runLengthEncode(s) { if (!s) return ''; let out = ''; let count = 1; for (let i = 1; i <= s.length; i++) { if (i < s.length && s[i] === s[i - 1]) count++; else { out += count + s[i - 1]; count = 1; } } return out; }",
+        "function runLengthEncode(s) { return s.length + s[0]; }",
+        "function runLengthEncode(s) { return s; }"
+      ]
+    },
+    {
+      "id": "cs-va-14",
+      "source": "livecodebench-lite",
+      "difficulty": "medium",
+      "entryPoint": "secondLargest",
+      "prompt": "Return the second largest distinct number in nums, or null if fewer than two distinct numbers exist.",
+      "signature": "function secondLargest(nums)",
+      "publicTests": [
+        { "args": [[3, 1, 4, 4, 2]], "expected": 3 },
+        { "args": [[5, 5]], "expected": null }
+      ],
+      "hiddenTests": [
+        { "args": [[]], "expected": null },
+        { "args": [[7]], "expected": null },
+        { "args": [[-10, -2, -5]], "expected": -5 }
+      ],
+      "candidates": [
+        "function secondLargest(nums) { const s = nums.slice().sort((a, b) => b - a); return s.length >= 2 ? s[1] : null; }",
+        "function secondLargest(nums) { const uniq = [...new Set(nums)].sort((a, b) => b - a); return uniq.length >= 2 ? uniq[1] : null; }",
+        "function secondLargest(nums) { const uniq = [...new Set(nums)].sort((a, b) => a - b); return uniq.length >= 2 ? uniq[1] : null; }",
+        "function secondLargest(nums) { return Math.max(...nums); }"
+      ]
+    },
+    {
+      "id": "cs-va-15",
+      "source": "humaneval-lite",
+      "difficulty": "easy",
+      "entryPoint": "clampZero",
+      "prompt": "Replace every negative number in nums with 0, returning a new array.",
+      "signature": "function clampZero(nums)",
+      "publicTests": [
+        { "args": [[-3, 0, 5, -1]], "expected": [0, 0, 5, 0] },
+        { "args": [[]], "expected": [] }
+      ],
+      "hiddenTests": [
+        { "args": [[1, 2, 3]], "expected": [1, 2, 3] },
+        { "args": [[-1, -2]], "expected": [0, 0] },
+        { "args": [[0]], "expected": [0] }
+      ],
+      "candidates": [
+        "function clampZero(nums) { return nums.map((x) => (x < 0 ? 0 : x)); }",
+        "function clampZero(nums) { return nums.map((x) => Math.abs(x)); }",
+        "function clampZero(nums) { return nums.filter((x) => x >= 0); }",
+        "function clampZero(nums) { return nums.slice(); }"
+      ]
+    },
+    {
+      "id": "cs-va-16",
+      "source": "mbpp-lite",
+      "difficulty": "medium",
+      "entryPoint": "wordFreq",
+      "prompt": "Return an object mapping each lowercased whitespace-delimited word in s to its count.",
+      "signature": "function wordFreq(s)",
+      "publicTests": [
+        { "args": ["Red red blue"], "expected": { "red": 2, "blue": 1 } },
+        { "args": [""], "expected": {} }
+      ],
+      "hiddenTests": [
+        { "args": ["   "], "expected": {} },
+        { "args": ["a  b   a"], "expected": { "a": 2, "b": 1 } },
+        { "args": ["Hi"], "expected": { "hi": 1 } }
+      ],
+      "candidates": [
+        "function wordFreq(s) { const m = {}; for (const w of s.toLowerCase().split(' ')) { m[w] = (m[w] || 0) + 1; } return m; }",
+        "```javascript\nfunction wordFreq(s) {\n  const m = {};\n  for (const w of s.toLowerCase().trim().split(/\\s+/)) {\n    if (w) m[w] = (m[w] || 0) + 1;\n  }\n  return m;\n}\n```",
+        "function wordFreq(s) { const m = {}; for (const w of s.split(/\\s+/)) { if (w) m[w] = (m[w] || 0) + 1; } return m; }",
+        "function wordFreq(s) { return {}; }"
+      ]
+    },
+    {
+      "id": "cs-va-17",
+      "source": "livecodebench-lite",
+      "difficulty": "medium",
+      "entryPoint": "romanToInt",
+      "prompt": "Convert a valid uppercase Roman numeral string (I, V, X, L, C, D, M) to its integer value.",
+      "signature": "function romanToInt(s)",
+      "publicTests": [
+        { "args": ["MCMXCIV"], "expected": 1994 },
+        { "args": ["LVIII"], "expected": 58 }
+      ],
+      "hiddenTests": [
+        { "args": ["IV"], "expected": 4 },
+        { "args": ["IX"], "expected": 9 },
+        { "args": ["XLII"], "expected": 42 },
+        { "args": ["III"], "expected": 3 }
+      ],
+      "candidates": [
+        "function romanToInt(s) { const v = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }; let total = 0; for (const ch of s) total += v[ch]; return total; }",
+        "function romanToInt(s) { const v = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }; let total = 0; for (let i = 0; i < s.length; i++) { const cur = v[s[i]], next = v[s[i + 1]] || 0; total += cur < next ? -cur : cur; } return total; }",
+        "function romanToInt(s) { return s.length; }",
+        "function romanToInt(s) { const v = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }; let total = 0; for (let i = 0; i < s.length; i++) { total += v[s[i]] * (i === 0 ? 1 : -1); } return total; }"
+      ]
+    },
+    {
+      "id": "cs-va-18",
+      "source": "humaneval-lite",
+      "difficulty": "easy",
+      "entryPoint": "titleCase",
+      "prompt": "Convert string s so each whitespace-separated word starts with an uppercase letter and remaining letters are lowercase.",
+      "signature": "function titleCase(s)",
+      "publicTests": [
+        { "args": ["hELLo wORLD"], "expected": "Hello World" },
+        { "args": [""], "expected": "" }
+      ],
+      "hiddenTests": [
+        { "args": ["javascript is fun"], "expected": "Javascript Is Fun" },
+        { "args": ["A"], "expected": "A" },
+        { "args": ["ONE TWO"], "expected": "One Two" }
+      ],
+      "candidates": [
+        "function titleCase(s) { return s.split(' ').map((w) => (w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : '')).join(' '); }",
+        "function titleCase(s) { return s.toUpperCase(); }",
+        "function titleCase(s) { return s.toLowerCase(); }",
+        "function titleCase(s) { return s.split(' ').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : '')).join(' '); }"
+      ]
+    }
+  ]
+}

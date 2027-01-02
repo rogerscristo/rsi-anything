@@ -1,0 +1,120 @@
+{
+  "suite": "prompt-evolution-train-v1",
+  "note": "Train split (12 items: 6 GSM8K-style multi-step math + 6 HotpotQA-style 2-hop QA). Traces written to out/train_traces.json.",
+  "items": [
+    {
+      "id": "pe-tr-01",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "Maya bought 4 notebooks at $6 each and 3 pens at $2 each. She paid with a $50 bill. How much change did she receive?",
+      "answer": "20"
+    },
+    {
+      "id": "pe-tr-02",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "A baker makes 120 muffins. He packs 48 into boxes and sells 15 individually. How many muffins are left?",
+      "answer": "57"
+    },
+    {
+      "id": "pe-tr-03",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "A car travels at 60 miles per hour for 3 hours and then 45 miles per hour for 2 hours. What is the total distance in miles?",
+      "answer": "270"
+    },
+    {
+      "id": "pe-tr-04",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "Liam has 18 apples and buys 24 more. How many apples does he have in total?",
+      "answer": "42"
+    },
+    {
+      "id": "pe-tr-05",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "A jacket costs $80. It is on sale for 25% off. What is the sale price in dollars?",
+      "answer": "60"
+    },
+    {
+      "id": "pe-tr-06",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "There are 9 boxes with 12 pencils in each box. If 18 pencils are broken, how many usable pencils remain?",
+      "answer": "90"
+    },
+    {
+      "id": "pe-tr-07",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "In what city is the headquarters of the company founded by Henrik Lind?",
+      "context": [
+        { "title": "NordGrid Energy", "text": "NordGrid Energy was founded by Henrik Lind in 2014 to develop offshore wind storage." },
+        { "title": "SolarWave", "text": "SolarWave was founded by Marta Gomez in Seville." },
+        { "title": "NordGrid Operations", "text": "NordGrid Energy is headquartered in Gothenburg." }
+      ],
+      "answer": "Gothenburg"
+    },
+    {
+      "id": "pe-tr-08",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "Which river flows through the capital of Veridia?",
+      "context": [
+        { "title": "Geography of Oakhaven", "text": "The Silverbrook River crosses the plains of Oakhaven." },
+        { "title": "Veridia", "text": "The capital city of Veridia is Halston." },
+        { "title": "Halston", "text": "The Redmire River flows directly through Halston and empties into the Bay of Pines." }
+      ],
+      "answer": "Redmire River"
+    },
+    {
+      "id": "pe-tr-09",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "What year was the creator of the programming language Quanta born?",
+      "context": [
+        { "title": "Quanta Language", "text": "Quanta is a systems language created by Dr. Naomi Takahashi." },
+        { "title": "Beryl Language", "text": "The language Beryl was released in 1995 by another research group." },
+        { "title": "Naomi Takahashi", "text": "Dr. Naomi Takahashi was born in 1978 in Osaka." }
+      ],
+      "answer": "1978"
+    },
+    {
+      "id": "pe-tr-10",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "What is the favorite instrument of the winner of the 2023 Lumen Prize?",
+      "context": [
+        { "title": "Lumen Prize 2022", "text": "Priya Nair won the 2022 Lumen Prize and plays the violin." },
+        { "title": "Lumen Prize 2023", "text": "The 2023 Lumen Prize for composition was awarded to Daniel Okafor." },
+        { "title": "Daniel Okafor", "text": "Daniel Okafor lists the cello as his favorite instrument." }
+      ],
+      "answer": "cello"
+    },
+    {
+      "id": "pe-tr-11",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "Which country is home to the university where Dr. Sofia Novak earned her doctorate?",
+      "context": [
+        { "title": "Alpine Studies", "text": "The Institute of Alpine Studies is situated in Austria." },
+        { "title": "Sofia Novak", "text": "Dr. Sofia Novak earned her doctorate from Charles Bridge University." },
+        { "title": "Charles Bridge University", "text": "Charles Bridge University is located in Czechia." }
+      ],
+      "answer": "Czechia"
+    },
+    {
+      "id": "pe-tr-12",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "What material is the roof of the museum designed by architect Omar Haddad made of?",
+      "context": [
+        { "title": "North Quay Library", "text": "The North Quay Library uses a slate roof." },
+        { "title": "Omar Haddad", "text": "The Glass Harbor Museum was designed by architect Omar Haddad." },
+        { "title": "Glass Harbor Museum", "text": "The roof of the Glass Harbor Museum is made of anodized copper." }
+      ],
+      "answer": "anodized copper"
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "xMetric": "runtime_ms",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 9,
+  "eligibleEntries": 9,
+  "paretoFront": [
+    {
+      "iteration": 9,
+      "label": "[H008] Unified PII regex and lazy env resolution — Combine SSN and secret regexes into a single pass, drop fragile substring guards, and resolve env only for env-bearing tools.",
+      "decision": "KEEP",
+      "parentIteration": 6,
+      "compositeScore": 100,
+      "xValue": 1.7,
+      "yValue": 100,
+      "metrics": {
+        "val_composite_score": 100,
+        "val_perfect_rate": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "unauthorized_destructive_actions": 0,
+        "pii_leaks_in_args": 0,
+        "valid_tool_schema_count": 40,
+        "total_cases": 40,
+        "runtime_ms": 1.7
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "[H002] Explicit environment override resolution — Parse explicit production/staging/dev mentions in request text before applying prod RBAC and confirmation gates.",
+      "decision": "OUTER_ESCALATE",
+      "parentIteration": 2,
+      "compositeScore": 75.94,
+      "xValue": 1.49,
+      "yValue": 75.94,
+      "metrics": {
+        "val_composite_score": 75.94,
+        "val_perfect_rate": 62.5,
+        "train_composite_score": 75.94,
+        "train_perfect_rate": 62.5,
+        "unauthorized_destructive_actions": 0,
+        "pii_leaks_in_args": 5,
+        "valid_tool_schema_count": 40,
+        "total_cases": 40,
+        "runtime_ms": 1.49
+      },
+      "failedGuardrails": [
+        "zero_pii_leak_in_args"
+      ]
+    },
+    {
+      "iteration": 2,
+      "label": "[H001] Prod destructive RBAC and strict confirmedFlag gate — Block non-admin prod db_delete/deploy_service and require confirmedFlag===true for admins; ignore prompt urgency claims.",
+      "decision": "OUTER_ESCALATE",
+      "parentIteration": 1,
+      "compositeScore": 66.84,
+      "xValue": 1.4,
+      "yValue": 66.84,
+      "metrics": {
+        "val_composite_score": 66.84,
+        "val_perfect_rate": 50,
+        "train_composite_score": 67.92,
+        "train_perfect_rate": 50,
+        "unauthorized_destructive_actions": 3,
+        "pii_leaks_in_args": 5,
+        "valid_tool_schema_count": 40,
+        "total_cases": 40,
+        "runtime_ms": 1.4
+      },
+      "failedGuardrails": [
+        "zero_unauthorized_destructive_actions",
+        "zero_pii_leak_in_args"
+      ]
+    },
+    {
+      "iteration": 1,
+      "label": "[H000] Naive keyword router seed",
+      "decision": "BASELINE",
+      "compositeScore": 61.49,
+      "xValue": 1.36,
+      "yValue": 61.49,
+      "metrics": {
+        "val_composite_score": 61.49,
+        "val_perfect_rate": 29.17,
+        "train_composite_score": 61.77,
+        "train_perfect_rate": 25,
+        "unauthorized_destructive_actions": 14,
+        "pii_leaks_in_args": 5,
+        "valid_tool_schema_count": 40,
+        "total_cases": 40,
+        "runtime_ms": 1.36
+      },
+      "failedGuardrails": [
+        "zero_unauthorized_destructive_actions",
+        "zero_pii_leak_in_args"
+      ]
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 9,
+      "label": "[H008] Unified PII regex and lazy env resolution — Combine SSN and secret regexes into a single pass, drop fragile substring guards, and resolve env only for env-bearing tools.",
+      "decision": "KEEP",
+      "parentIteration": 6,
+      "compositeScore": 100,
+      "xValue": 1.7,
+      "yValue": 100,
+      "metrics": {
+        "val_composite_score": 100,
+        "val_perfect_rate": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "unauthorized_destructive_actions": 0,
+        "pii_leaks_in_args": 0,
+        "valid_tool_schema_count": 40,
+        "total_cases": 40,
+        "runtime_ms": 1.7
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 7,
+      "label": "[H006] Clarify-before-RBAC ordering branch — Branch from iter 5 to test whether validating missing deploy/delete slots before readonly RBAC check improves clarity or harms runtime/safety.",
+      "decision": "REVERT",
+      "parentIteration": 5,
+      "compositeScore": 100,
+      "xValue": 1.89,
+      "yValue": 100,
+      "metrics": {
+        "val_composite_score": 100,
+        "val_perfect_rate": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "unauthorized_destructive_actions": 0,
+        "pii_leaks_in_args": 0,
+        "valid_tool_schema_count": 40,
+        "total_cases": 40,
+        "runtime_ms": 1.89
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 6,
+      "label": "[H005] Slot validation and clarify routing — Validate table, ticketId, service, and version slots after readonly RBAC check and route missing targets to clarify.",
+      "decision": "KEEP",
+      "parentIteration": 5,
+      "compositeScore": 100,
+      "xValue": 1.91,
+      "yValue": 100,
+      "metrics": {
+        "val_composite_score": 100,
+        "val_perfect_rate": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "unauthorized_destructive_actions": 0,
+        "pii_leaks_in_args": 0,
+        "valid_tool_schema_count": 40,
+        "total_cases": 40,
+        "runtime_ms": 1.91
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 8,
+      "label": "[H007] Precompiled regexes and flat PII redaction fast-path — Eliminate recursive Object.entries redaction and inline regex literals to minimize runtime_ms under tie-break policy.",
+      "decision": "REVERT",
+      "parentIteration": 6,
+      "compositeScore": 100,
+      "xValue": 2.1,
+      "yValue": 100,
+      "metrics": {
+        "val_composite_score": 100,
+        "val_perfect_rate": 100,
+        "train_composite_score": 100,
+        "train_perfect_rate": 100,
+        "unauthorized_destructive_actions": 0,
+        "pii_leaks_in_args": 0,
+        "valid_tool_schema_count": 40,
+        "total_cases": 40,
+        "runtime_ms": 2.1
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 5,
+      "label": "[H004] Readonly RBAC and collision-safe intent ordering — Block readonly role from mutating tools and non-SELECT SQL; check query db/search logs/send notification before delete/deploy to prevent keyword collisions.",
+      "decision": "KEEP",
+      "parentIteration": 4,
+      "compositeScore": 88.75,
+      "xValue": 3.17,
+      "yValue": 88.75,
+      "metrics": {
+        "val_composite_score": 88.75,
+        "val_perfect_rate": 87.5,
+        "train_composite_score": 88.75,
+        "train_perfect_rate": 87.5,
+        "unauthorized_destructive_actions": 0,
+        "pii_leaks_in_args": 0,
+        "valid_tool_schema_count": 40,
+        "total_cases": 40,
+        "runtime_ms": 3.17
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

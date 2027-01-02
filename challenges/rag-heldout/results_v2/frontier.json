@@ -1,0 +1,150 @@
+{
+  "xMetric": "avg_context_chars",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 10,
+  "eligibleEntries": 10,
+  "paretoFront": [
+    {
+      "iteration": 9,
+      "label": "[H008] Parent-child adaptive granularity BM25 — Combine iter 8 section confidence gate (0.65) with intra-section child-sentence BM25 zoom: return only the winning verbatim sentence when it decisively beats siblings (<0.62 ratio), else fall back to the parent section chunk to hold MRR=1.0.",
+      "decision": "KEEP",
+      "parentIteration": 8,
+      "compositeScore": 100,
+      "xValue": 158.2,
+      "yValue": 100,
+      "metrics": {
+        "val_recall_at_3": 100,
+        "val_mrr": 1,
+        "train_recall_at_3": 90,
+        "train_mrr": 0.9,
+        "avg_context_chars": 158.2,
+        "val_avg_context_chars": 163.4,
+        "train_avg_context_chars": 150.5,
+        "chunk_count": 162,
+        "empty_chunks": 0,
+        "max_returned_per_query": 1,
+        "runtime_ms": 3.75
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 9,
+      "label": "[H008] Parent-child adaptive granularity BM25 — Combine iter 8 section confidence gate (0.65) with intra-section child-sentence BM25 zoom: return only the winning verbatim sentence when it decisively beats siblings (<0.62 ratio), else fall back to the parent section chunk to hold MRR=1.0.",
+      "decision": "KEEP",
+      "parentIteration": 8,
+      "compositeScore": 100,
+      "xValue": 158.2,
+      "yValue": 100,
+      "metrics": {
+        "val_recall_at_3": 100,
+        "val_mrr": 1,
+        "train_recall_at_3": 90,
+        "train_mrr": 0.9,
+        "avg_context_chars": 158.2,
+        "val_avg_context_chars": 163.4,
+        "train_avg_context_chars": 150.5,
+        "chunk_count": 162,
+        "empty_chunks": 0,
+        "max_returned_per_query": 1,
+        "runtime_ms": 3.75
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 10,
+      "label": "[H009] Parent-child BM25 + query-term coverage guard — H008 missed tr-05 on train (9/10) by zooming into a setup sentence that lacked query terms present elsewhere in the same section. Require the child sentence to retain >=90% of IDF-weighted query terms matched in the parent body before zooming in.",
+      "decision": "REVERT",
+      "parentIteration": 9,
+      "compositeScore": 100,
+      "xValue": 215.2,
+      "yValue": 100,
+      "metrics": {
+        "val_recall_at_3": 100,
+        "val_mrr": 1,
+        "train_recall_at_3": 100,
+        "train_mrr": 1,
+        "avg_context_chars": 215.2,
+        "val_avg_context_chars": 212.1,
+        "train_avg_context_chars": 219.9,
+        "chunk_count": 162,
+        "empty_chunks": 0,
+        "max_returned_per_query": 1,
+        "runtime_ms": 4.06
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 8,
+      "label": "[H007] Adaptive confidence-gated top-K on section BM25 — Branch back to Pareto-best iter 3 after H006 answerability heuristics overfit train (100% train, 97.28 val). Prune tail sections scoring <60% of top-1 BM25 score to slash context chars without hurting rank-1 precision.",
+      "decision": "KEEP",
+      "parentIteration": 3,
+      "compositeScore": 100,
+      "xValue": 312.3,
+      "yValue": 100,
+      "metrics": {
+        "val_recall_at_3": 100,
+        "val_mrr": 1,
+        "train_recall_at_3": 100,
+        "train_mrr": 1,
+        "avg_context_chars": 312.3,
+        "val_avg_context_chars": 287.6,
+        "train_avg_context_chars": 349.3,
+        "chunk_count": 56,
+        "empty_chunks": 0,
+        "max_returned_per_query": 2,
+        "runtime_ms": 2.75
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "[H002] Decoupled heading-metadata BM25 on section chunks — Remove redundant '# Title > Section' text prefixes from chunk.text by storing heading metadata in a WeakMap, and replace term-overlap with BM25+stemming+IDF+field boosts.",
+      "decision": "KEEP",
+      "parentIteration": 2,
+      "compositeScore": 100,
+      "xValue": 828.7,
+      "yValue": 100,
+      "metrics": {
+        "val_recall_at_3": 100,
+        "val_mrr": 1,
+        "train_recall_at_3": 100,
+        "train_mrr": 1,
+        "avg_context_chars": 828.7,
+        "val_avg_context_chars": 819.7,
+        "train_avg_context_chars": 842.1,
+        "chunk_count": 56,
+        "empty_chunks": 0,
+        "max_returned_per_query": 3,
+        "runtime_ms": 2.89
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 2,
+      "label": "[H001] Section-aware chunking + stopword tokenization — Baseline sliced 100-char chunks mid-fact and matched substrings including stopwords; splitting on Markdown headings with title prefixes preserves complete facts.",
+      "decision": "KEEP",
+      "parentIteration": 1,
+      "compositeScore": 100,
+      "xValue": 1002.2,
+      "yValue": 100,
+      "metrics": {
+        "val_recall_at_3": 100,
+        "val_mrr": 1,
+        "train_recall_at_3": 100,
+        "train_mrr": 1,
+        "avg_context_chars": 1002.2,
+        "val_avg_context_chars": 1011.5,
+        "train_avg_context_chars": 988.2,
+        "chunk_count": 56,
+        "empty_chunks": 0,
+        "max_returned_per_query": 3,
+        "runtime_ms": 5.92
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

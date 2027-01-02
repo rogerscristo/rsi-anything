@@ -4,6 +4,7 @@ import {
   TEMPLATE_NAMES,
   type RsiConfig,
   type TemplateName,
+  type TieBreakDirection,
   type WorkspacePaths,
 } from "../types.js";
 import { createEmptyRegistry } from "./defects.js";
@@ -21,6 +22,9 @@ export interface InitWorkspaceOptions {
   name?: string;
   force?: boolean;
   minImprovementDelta?: number;
+  tieBreakMetric?: string;
+  tieBreakDirection?: TieBreakDirection;
+  tieBreakMinDelta?: number;
   fingerprintPaths?: string[];
   evalCommand?: string;
   scoreFile?: string;
@@ -180,6 +184,21 @@ export function initWorkspace(
       throw new Error("minImprovementDelta must be a non-negative finite number.");
     }
     config.minImprovementDelta = options.minImprovementDelta;
+  }
+  if (options.tieBreakMetric?.trim()) {
+    config.tieBreakMetric = options.tieBreakMetric.trim();
+    config.tieBreakDirection = options.tieBreakDirection ?? "min";
+  } else if (options.tieBreakDirection !== undefined) {
+    config.tieBreakDirection = options.tieBreakDirection;
+  }
+  if (options.tieBreakMinDelta !== undefined) {
+    if (
+      !Number.isFinite(options.tieBreakMinDelta) ||
+      options.tieBreakMinDelta < 0
+    ) {
+      throw new Error("tieBreakMinDelta must be a non-negative finite number.");
+    }
+    config.tieBreakMinDelta = options.tieBreakMinDelta;
   }
   if (options.fingerprintPaths && options.fingerprintPaths.length > 0) {
     config.fingerprintPaths = [...options.fingerprintPaths];

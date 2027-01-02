@@ -1,0 +1,275 @@
+{
+  "xMetric": "runtime_ms",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 12,
+  "eligibleEntries": 8,
+  "paretoFront": [
+    {
+      "iteration": 9,
+      "label": "[H008] Unified cprob=0.048 MAX_DEPTH=4 + row-empty skip + renormalized low-p4 skip",
+      "decision": "KEEP",
+      "parentIteration": 6,
+      "compositeScore": 97728.4,
+      "xValue": 4610.63,
+      "yValue": 97728.4,
+      "metrics": {
+        "train_mean_score": 96887.2,
+        "val_mean_score": 97728.4,
+        "val_median_score": 77664,
+        "val_min_score": 27872,
+        "val_max_score": 177380,
+        "val_max_tile": 8192,
+        "pct_reached_1024": 100,
+        "pct_reached_2048": 100,
+        "illegal_moves": 0,
+        "runtime_ms": 4610.63
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 11,
+      "label": "[H010] 16-byte AoS cache-line TT (131k slots) + dirty-column skip (cprob=0.048)",
+      "decision": "REVERT",
+      "parentIteration": 9,
+      "compositeScore": 84210.8,
+      "xValue": 3365.26,
+      "yValue": 84210.8,
+      "metrics": {
+        "train_mean_score": 103617.2,
+        "val_mean_score": 84210.8,
+        "val_median_score": 80874,
+        "val_min_score": 32264,
+        "val_max_score": 172348,
+        "val_max_tile": 8192,
+        "pct_reached_1024": 100,
+        "pct_reached_2048": 100,
+        "illegal_moves": 0,
+        "runtime_ms": 3365.26
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 10,
+      "label": "[H009] Frontier fast-path (direct evalBoard when p2<cprob and empty>=3)",
+      "decision": "REVERT",
+      "parentIteration": 9,
+      "compositeScore": 67753.6,
+      "xValue": 2091.92,
+      "yValue": 67753.6,
+      "metrics": {
+        "train_mean_score": 65179.2,
+        "val_mean_score": 67753.6,
+        "val_median_score": 73664,
+        "val_min_score": 30932,
+        "val_max_score": 123996,
+        "val_max_tile": 8192,
+        "pct_reached_1024": 100,
+        "pct_reached_2048": 100,
+        "illegal_moves": 0,
+        "runtime_ms": 2091.92
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 5,
+      "label": "[H004] Depth-2 expectimax + cprob=0.005 + zero-GC 65k TT + single transpose",
+      "decision": "KEEP",
+      "parentIteration": 3,
+      "compositeScore": 29836.4,
+      "xValue": 435.91,
+      "yValue": 29836.4,
+      "metrics": {
+        "train_mean_score": 31121.2,
+        "val_mean_score": 29836.4,
+        "val_median_score": 28246,
+        "val_min_score": 12440,
+        "val_max_score": 55580,
+        "val_max_tile": 4096,
+        "pct_reached_1024": 100,
+        "pct_reached_2048": 70,
+        "illegal_moves": 0,
+        "runtime_ms": 435.91
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 2,
+      "label": "[H001] Greedy 1-ply merge score + empty cells + adjacent merges",
+      "decision": "KEEP",
+      "parentIteration": 1,
+      "compositeScore": 6320.4,
+      "xValue": 55.97,
+      "yValue": 6320.4,
+      "metrics": {
+        "train_mean_score": 7653.2,
+        "val_mean_score": 6320.4,
+        "val_median_score": 5374,
+        "val_min_score": 3212,
+        "val_max_score": 11992,
+        "val_max_tile": 1024,
+        "pct_reached_1024": 20,
+        "pct_reached_2048": 0,
+        "illegal_moves": 0,
+        "runtime_ms": 55.97
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "[H002] Split 32-bit bitboard + 16-bit row LUT + symmetric line heuristic (1-ply)",
+      "decision": "OUTER_ESCALATE",
+      "parentIteration": 2,
+      "compositeScore": 4499.2,
+      "xValue": 29.5,
+      "yValue": 4499.2,
+      "metrics": {
+        "train_mean_score": 5046.8,
+        "val_mean_score": 4499.2,
+        "val_median_score": 3930,
+        "val_min_score": 1372,
+        "val_max_score": 7652,
+        "val_max_tile": 512,
+        "pct_reached_1024": 0,
+        "pct_reached_2048": 0,
+        "illegal_moves": 0,
+        "runtime_ms": 29.5
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 1,
+      "label": "[H000] Fixed priority seed",
+      "decision": "BASELINE",
+      "compositeScore": 2533.2,
+      "xValue": 18.83,
+      "yValue": 2533.2,
+      "metrics": {
+        "train_mean_score": 2851.2,
+        "val_mean_score": 2533.2,
+        "val_median_score": 2574,
+        "val_min_score": 1224,
+        "val_max_score": 3992,
+        "val_max_tile": 256,
+        "pct_reached_1024": 0,
+        "pct_reached_2048": 0,
+        "illegal_moves": 0,
+        "runtime_ms": 18.83
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 9,
+      "label": "[H008] Unified cprob=0.048 MAX_DEPTH=4 + row-empty skip + renormalized low-p4 skip",
+      "decision": "KEEP",
+      "parentIteration": 6,
+      "compositeScore": 97728.4,
+      "xValue": 4610.63,
+      "yValue": 97728.4,
+      "metrics": {
+        "train_mean_score": 96887.2,
+        "val_mean_score": 97728.4,
+        "val_median_score": 77664,
+        "val_min_score": 27872,
+        "val_max_score": 177380,
+        "val_max_tile": 8192,
+        "pct_reached_1024": 100,
+        "pct_reached_2048": 100,
+        "illegal_moves": 0,
+        "runtime_ms": 4610.63
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 11,
+      "label": "[H010] 16-byte AoS cache-line TT (131k slots) + dirty-column skip (cprob=0.048)",
+      "decision": "REVERT",
+      "parentIteration": 9,
+      "compositeScore": 84210.8,
+      "xValue": 3365.26,
+      "yValue": 84210.8,
+      "metrics": {
+        "train_mean_score": 103617.2,
+        "val_mean_score": 84210.8,
+        "val_median_score": 80874,
+        "val_min_score": 32264,
+        "val_max_score": 172348,
+        "val_max_tile": 8192,
+        "pct_reached_1024": 100,
+        "pct_reached_2048": 100,
+        "illegal_moves": 0,
+        "runtime_ms": 3365.26
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 10,
+      "label": "[H009] Frontier fast-path (direct evalBoard when p2<cprob and empty>=3)",
+      "decision": "REVERT",
+      "parentIteration": 9,
+      "compositeScore": 67753.6,
+      "xValue": 2091.92,
+      "yValue": 67753.6,
+      "metrics": {
+        "train_mean_score": 65179.2,
+        "val_mean_score": 67753.6,
+        "val_median_score": 73664,
+        "val_min_score": 30932,
+        "val_max_score": 123996,
+        "val_max_tile": 8192,
+        "pct_reached_1024": 100,
+        "pct_reached_2048": 100,
+        "illegal_moves": 0,
+        "runtime_ms": 2091.92
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 6,
+      "label": "[H005] Full leaf move layer + persistent 128k sound-cprob TT (depth=2, cprob=0.0025)",
+      "decision": "KEEP",
+      "parentIteration": 5,
+      "compositeScore": 51870.8,
+      "xValue": 2175.4,
+      "yValue": 51870.8,
+      "metrics": {
+        "train_mean_score": 50714.4,
+        "val_mean_score": 51870.8,
+        "val_median_score": 49320,
+        "val_min_score": 32048,
+        "val_max_score": 80428,
+        "val_max_tile": 4096,
+        "pct_reached_1024": 100,
+        "pct_reached_2048": 100,
+        "illegal_moves": 0,
+        "runtime_ms": 2175.4
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 5,
+      "label": "[H004] Depth-2 expectimax + cprob=0.005 + zero-GC 65k TT + single transpose",
+      "decision": "KEEP",
+      "parentIteration": 3,
+      "compositeScore": 29836.4,
+      "xValue": 435.91,
+      "yValue": 29836.4,
+      "metrics": {
+        "train_mean_score": 31121.2,
+        "val_mean_score": 29836.4,
+        "val_median_score": 28246,
+        "val_min_score": 12440,
+        "val_max_score": 55580,
+        "val_max_tile": 4096,
+        "pct_reached_1024": 100,
+        "pct_reached_2048": 70,
+        "illegal_moves": 0,
+        "runtime_ms": 435.91
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

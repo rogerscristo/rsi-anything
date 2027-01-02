@@ -14,6 +14,9 @@ export const RsiConfigSchema = z.object({
   template: z.enum(TEMPLATE_NAMES),
   description: z.string().optional(),
   minImprovementDelta: z.number().finite().min(0),
+  tieBreakMetric: z.string().min(1).optional(),
+  tieBreakDirection: z.enum(["min", "max"]).optional(),
+  tieBreakMinDelta: z.number().finite().min(0).optional(),
   defaultGenerator: z.string().optional(),
   fingerprintPaths: z.array(z.string()),
   evalCommand: z.string().optional(),
@@ -29,6 +32,7 @@ export const BestConfigFileSchema = z.object({
   iteration: z.number().int().min(1),
   compositeScore: z.number().finite(),
   params: z.record(z.string(), z.unknown()),
+  metrics: z.record(z.string(), z.number().finite()).optional(),
   sourceFingerprint: z.string(),
   updatedAt: z.string(),
 });
@@ -175,6 +179,7 @@ export const NextGenPatchesFileSchema = z.object({
 
 export const ExperimentEntrySchema = z.object({
   iteration: z.number().int().min(1),
+  parentIteration: z.number().int().min(1).optional(),
   timestamp: z.string(),
   label: z.string().optional(),
   decision: z.enum(DECISIONS),

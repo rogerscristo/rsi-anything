@@ -1,0 +1,16 @@
+{
+  "experiment": "exp-heilbronn-grok45-t2",
+  "model": "cursor/grok-4.5",
+  "benchmark": "heilbronn-triangle",
+  "trial": 2,
+  "condition": "rsi-anything-v2",
+  "baseline_score": 0.014907,
+  "first_shot_score": 0.017429,
+  "best_valid_score": 0.03653,
+  "best_valid_runtime_ms": 1.94,
+  "pct_of_sota": 100.08219178082192,
+  "iterations_total": 8,
+  "kept": 7,
+  "reverted_or_vetoed": 0,
+  "guardrail_vetoes": 0
+}

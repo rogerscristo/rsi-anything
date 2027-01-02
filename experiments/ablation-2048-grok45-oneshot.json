@@ -1,0 +1,58 @@
+{
+  "experiment": "ablation-2048-grok45-oneshot",
+  "model": "cursor/grok-4.5",
+  "benchmark": "2048-policy",
+  "condition": "one-shot-best-of-5",
+  "trials": [
+    {
+      "trial": 1,
+      "policy_file": "policy_1.mjs",
+      "val_mean_score": 14316,
+      "val_max_tile": 2048,
+      "runtime_ms": 95.4,
+      "all_guardrails_passed": true,
+      "failed_guardrails": []
+    },
+    {
+      "trial": 2,
+      "policy_file": "policy_2.mjs",
+      "val_mean_score": 5268.4,
+      "val_max_tile": 1024,
+      "runtime_ms": 52.7,
+      "all_guardrails_passed": true,
+      "failed_guardrails": []
+    },
+    {
+      "trial": 3,
+      "policy_file": "policy_3.mjs",
+      "val_mean_score": 7377.2,
+      "val_max_tile": 2048,
+      "runtime_ms": 193.27,
+      "all_guardrails_passed": true,
+      "failed_guardrails": []
+    },
+    {
+      "trial": 4,
+      "policy_file": "policy_4.mjs",
+      "val_mean_score": 2862.4,
+      "val_max_tile": 512,
+      "runtime_ms": 40.83,
+      "all_guardrails_passed": true,
+      "failed_guardrails": []
+    },
+    {
+      "trial": 5,
+      "policy_file": "policy_5.mjs",
+      "val_mean_score": 13452.8,
+      "val_max_tile": 2048,
+      "runtime_ms": 443.22,
+      "all_guardrails_passed": true,
+      "failed_guardrails": []
+    }
+  ],
+  "best_valid_score": 14316,
+  "best_valid_runtime_ms": 95.4,
+  "best_raw_score": 14316,
+  "valid_count": 5,
+  "total_count": 5
+}

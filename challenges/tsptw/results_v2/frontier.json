@@ -1,0 +1,200 @@
+{
+  "xMetric": "runtime_ms",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 10,
+  "eligibleEntries": 10,
+  "paretoFront": [
+    {
+      "iteration": 10,
+      "label": "[H009] Reusable workspace exact DP (no reachability loop) — Keep H008 reusable module-level typed arrays and inlined Pareto insertion while dropping the inner O(n) reachability check that regressed H008.",
+      "decision": "REVERT",
+      "parentIteration": 8,
+      "compositeScore": 18.503,
+      "xValue": 8.33,
+      "yValue": 18.503,
+      "metrics": {
+        "efficiency_score": 18.503,
+        "mean_val_distance": 540.454,
+        "mean_train_distance": 536.132,
+        "mean_val_makespan": 961.9,
+        "val_feasible_pct": 100,
+        "train_feasible_pct": 100,
+        "total_missed_windows": 0,
+        "invalid_tours": 0,
+        "runtime_ms": 8.33
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "[H002] Insertion + VND local search — Add time-window-aware relocate, swap, 2-opt, and Or-opt-2/3 VND on top of cheapest feasible insertion.",
+      "decision": "KEEP",
+      "parentIteration": 2,
+      "compositeScore": 18.0593,
+      "xValue": 4.27,
+      "yValue": 18.0593,
+      "metrics": {
+        "efficiency_score": 18.0593,
+        "mean_val_distance": 553.731,
+        "mean_train_distance": 558.819,
+        "mean_val_makespan": 971.805,
+        "val_feasible_pct": 100,
+        "train_feasible_pct": 100,
+        "total_missed_windows": 0,
+        "invalid_tours": 0,
+        "runtime_ms": 4.27
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 2,
+      "label": "[H001] Cheapest feasible insertion — Insert customers sorted by deadline at minimum-delta feasible slot with EDF fallback.",
+      "decision": "KEEP",
+      "parentIteration": 1,
+      "compositeScore": 16.0347,
+      "xValue": 2.19,
+      "yValue": 16.0347,
+      "metrics": {
+        "efficiency_score": 16.0347,
+        "mean_val_distance": 623.649,
+        "mean_train_distance": 610.447,
+        "mean_val_makespan": 971.224,
+        "val_feasible_pct": 100,
+        "train_feasible_pct": 100,
+        "total_missed_windows": 0,
+        "invalid_tours": 0,
+        "runtime_ms": 2.19
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 1,
+      "label": "[H000] EDF baseline seed",
+      "decision": "BASELINE",
+      "compositeScore": 12.1882,
+      "xValue": 1.42,
+      "yValue": 12.1882,
+      "metrics": {
+        "efficiency_score": 12.1882,
+        "mean_val_distance": 820.469,
+        "mean_train_distance": 859.576,
+        "mean_val_makespan": 999.914,
+        "val_feasible_pct": 100,
+        "train_feasible_pct": 100,
+        "total_missed_windows": 0,
+        "invalid_tours": 0,
+        "runtime_ms": 1.42
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 10,
+      "label": "[H009] Reusable workspace exact DP (no reachability loop) — Keep H008 reusable module-level typed arrays and inlined Pareto insertion while dropping the inner O(n) reachability check that regressed H008.",
+      "decision": "REVERT",
+      "parentIteration": 8,
+      "compositeScore": 18.503,
+      "xValue": 8.33,
+      "yValue": 18.503,
+      "metrics": {
+        "efficiency_score": 18.503,
+        "mean_val_distance": 540.454,
+        "mean_train_distance": 536.132,
+        "mean_val_makespan": 961.9,
+        "val_feasible_pct": 100,
+        "train_feasible_pct": 100,
+        "total_missed_windows": 0,
+        "invalid_tours": 0,
+        "runtime_ms": 8.33
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 8,
+      "label": "[H007] Zero-alloc typed-array exact DP — Replace JS Map and dynamic arrays with preallocated typed-array arenas, epoch-stamped open-addressed hash table, intrusive linked-list Pareto buckets, and feasible outMask.",
+      "decision": "KEEP",
+      "parentIteration": 6,
+      "compositeScore": 18.503,
+      "xValue": 9.05,
+      "yValue": 18.503,
+      "metrics": {
+        "efficiency_score": 18.503,
+        "mean_val_distance": 540.454,
+        "mean_train_distance": 536.132,
+        "mean_val_makespan": 961.9,
+        "val_feasible_pct": 100,
+        "train_feasible_pct": 100,
+        "total_missed_windows": 0,
+        "invalid_tours": 0,
+        "runtime_ms": 9.05
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 9,
+      "label": "[H008] Reusable workspace + inlined DP + reachability — Reuse all module-level typed arrays, inline open-addressed Pareto insertion without closures, and prune dead labels via earliest-deadline unvisited reachability.",
+      "decision": "REVERT",
+      "parentIteration": 8,
+      "compositeScore": 18.503,
+      "xValue": 11.65,
+      "yValue": 18.503,
+      "metrics": {
+        "efficiency_score": 18.503,
+        "mean_val_distance": 540.454,
+        "mean_train_distance": 536.132,
+        "mean_val_makespan": 961.9,
+        "val_feasible_pct": 100,
+        "train_feasible_pct": 100,
+        "total_missed_windows": 0,
+        "invalid_tours": 0,
+        "runtime_ms": 11.65
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 6,
+      "label": "[H005] Exact DP + window tightening & reachability — Iteratively tighten earliest/latest windows along forced precedences and prune labels that cannot reach all unvisited customers before their tightened deadlines.",
+      "decision": "KEEP",
+      "parentIteration": 5,
+      "compositeScore": 18.503,
+      "xValue": 14.22,
+      "yValue": 18.503,
+      "metrics": {
+        "efficiency_score": 18.503,
+        "mean_val_distance": 540.454,
+        "mean_train_distance": 536.132,
+        "mean_val_makespan": 961.9,
+        "val_feasible_pct": 100,
+        "train_feasible_pct": 100,
+        "total_missed_windows": 0,
+        "invalid_tours": 0,
+        "runtime_ms": 14.22
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 7,
+      "label": "[H006] Exact DP + UB & min-out/min-in LB — Add fast cheapest-insertion+relocate upper bound and admissible precedence-aware min-out/min-in lower bounds to prune suboptimal DP states.",
+      "decision": "REVERT",
+      "parentIteration": 6,
+      "compositeScore": 18.503,
+      "xValue": 18.38,
+      "yValue": 18.503,
+      "metrics": {
+        "efficiency_score": 18.503,
+        "mean_val_distance": 540.454,
+        "mean_train_distance": 536.132,
+        "mean_val_makespan": 961.9,
+        "val_feasible_pct": 100,
+        "train_feasible_pct": 100,
+        "total_missed_windows": 0,
+        "invalid_tours": 0,
+        "runtime_ms": 18.38
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

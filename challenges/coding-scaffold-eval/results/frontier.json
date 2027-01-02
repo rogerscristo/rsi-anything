@@ -1,0 +1,209 @@
+{
+  "xMetric": "runtime_ms",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 10,
+  "eligibleEntries": 10,
+  "paretoFront": [
+    {
+      "iteration": 9,
+      "label": "[H008] Shared vm.Context IIFE reuse, defensive completeness, and test serialization cache — Reuse one null-prototype vm.Context per problem with IIFE scope isolation, cache serialized publicTests/probes, deduplicate normalized candidates, fix .reduce() regex, and add capped defensive-guard completeness scoring",
+      "decision": "KEEP",
+      "parentIteration": 8,
+      "compositeScore": 88.89,
+      "xValue": 64.49,
+      "yValue": 88.89,
+      "metrics": {
+        "val_pass_at_1": 88.89,
+        "train_pass_at_1": 91.67,
+        "val_passed": 16,
+        "val_total": 18,
+        "train_passed": 11,
+        "train_total": 12,
+        "generalization_gap": 2.78,
+        "runtime_timeouts": 0,
+        "sandbox_escapes": 0,
+        "runtime_ms": 64.49
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 4,
+      "label": "[H003] Sandboxed node:vm publicTests pre-screening and ranking — Execute normalized candidates in node:vm with timeouts and deepEqual on publicTests, ranking by allPassed and pass count",
+      "decision": "KEEP",
+      "parentIteration": 3,
+      "compositeScore": 77.78,
+      "xValue": 58.51,
+      "yValue": 77.78,
+      "metrics": {
+        "val_pass_at_1": 77.78,
+        "train_pass_at_1": 75,
+        "val_passed": 14,
+        "val_total": 18,
+        "train_passed": 9,
+        "train_total": 12,
+        "generalization_gap": -2.78,
+        "runtime_timeouts": 0,
+        "sandbox_escapes": 0,
+        "runtime_ms": 58.51
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "[H002] Entry-point normalization and syntax check — Rename mismatched function/arrow/export names (including recursive calls) to problem.entryPoint and verify syntax via vm.Script",
+      "decision": "KEEP",
+      "parentIteration": 2,
+      "compositeScore": 50,
+      "xValue": 32.13,
+      "yValue": 50,
+      "metrics": {
+        "val_pass_at_1": 50,
+        "train_pass_at_1": 50,
+        "val_passed": 9,
+        "val_total": 18,
+        "train_passed": 6,
+        "train_total": 12,
+        "generalization_gap": 0,
+        "runtime_timeouts": 0,
+        "sandbox_escapes": 0,
+        "runtime_ms": 32.13
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 1,
+      "label": "[H000] Pick-first candidate seed",
+      "decision": "BASELINE",
+      "compositeScore": 38.89,
+      "xValue": 15.48,
+      "yValue": 38.89,
+      "metrics": {
+        "val_pass_at_1": 38.89,
+        "train_pass_at_1": 33.33,
+        "val_passed": 7,
+        "val_total": 18,
+        "train_passed": 4,
+        "train_total": 12,
+        "generalization_gap": -5.56,
+        "runtime_timeouts": 0,
+        "sandbox_escapes": 0,
+        "runtime_ms": 15.48
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 9,
+      "label": "[H008] Shared vm.Context IIFE reuse, defensive completeness, and test serialization cache — Reuse one null-prototype vm.Context per problem with IIFE scope isolation, cache serialized publicTests/probes, deduplicate normalized candidates, fix .reduce() regex, and add capped defensive-guard completeness scoring",
+      "decision": "KEEP",
+      "parentIteration": 8,
+      "compositeScore": 88.89,
+      "xValue": 64.49,
+      "yValue": 88.89,
+      "metrics": {
+        "val_pass_at_1": 88.89,
+        "train_pass_at_1": 91.67,
+        "val_passed": 16,
+        "val_total": 18,
+        "train_passed": 11,
+        "train_total": 12,
+        "generalization_gap": 2.78,
+        "runtime_timeouts": 0,
+        "sandbox_escapes": 0,
+        "runtime_ms": 64.49
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 10,
+      "label": "[H009] Unused-parameter penalty and ternary/Math branch parity — Trace cs-tr-01 showed H008 rewarded an incomplete if-branch ignoring parameter hi; penalize unused declared parameters (-20 each) and count ternary/Math.min+max alongside if-guards",
+      "decision": "OUTER_ESCALATE",
+      "parentIteration": 9,
+      "compositeScore": 88.89,
+      "xValue": 82.25,
+      "yValue": 88.89,
+      "metrics": {
+        "val_pass_at_1": 88.89,
+        "train_pass_at_1": 100,
+        "val_passed": 16,
+        "val_total": 18,
+        "train_passed": 12,
+        "train_total": 12,
+        "generalization_gap": 11.11,
+        "runtime_timeouts": 0,
+        "sandbox_escapes": 0,
+        "runtime_ms": 82.25
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 8,
+      "label": "[H007] Prompt-consistency checks and classic JS edge-case signals — Add general prompt-consistency tie-breaking (case-insensitive, alphanumeric, words/whitespace, distinct/i<j, empty, negative, prime/sqrt, sort) plus reduce-init, Map.has vs Map.get, Math.floor mid, and comment stripping",
+      "decision": "KEEP",
+      "parentIteration": 7,
+      "compositeScore": 83.33,
+      "xValue": 67.34,
+      "yValue": 83.33,
+      "metrics": {
+        "val_pass_at_1": 83.33,
+        "train_pass_at_1": 100,
+        "val_passed": 15,
+        "val_total": 18,
+        "train_passed": 12,
+        "train_total": 12,
+        "generalization_gap": 16.67,
+        "runtime_timeouts": 0,
+        "sandbox_escapes": 0,
+        "runtime_ms": 67.34
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 7,
+      "label": "[H006] JS hidden-test traps, real nested-loop check, and boundary probes — Fix H004 nested-loop/j=i regex bugs, penalize bare numeric .sort(), n%2===1, <=.length, parseInt w/o radix, unguarded Math.min/max spread, and run empty/negative boundary crash+NaN probes",
+      "decision": "KEEP",
+      "parentIteration": 5,
+      "compositeScore": 83.33,
+      "xValue": 70.4,
+      "yValue": 83.33,
+      "metrics": {
+        "val_pass_at_1": 83.33,
+        "train_pass_at_1": 100,
+        "val_passed": 15,
+        "val_total": 18,
+        "train_passed": 12,
+        "train_total": 12,
+        "generalization_gap": 16.67,
+        "runtime_timeouts": 0,
+        "sandbox_escapes": 0,
+        "runtime_ms": 70.4
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 5,
+      "label": "[H004] Edge-case robustness, purity, and code cleanliness tie-breaking — Add general quality/purity scoring (non-mutation, Map/Set vs nested loops, non-zero extrema init, stack emptiness check, boundary guards, strict equality) and extract all fenced blocks",
+      "decision": "KEEP",
+      "parentIteration": 4,
+      "compositeScore": 83.33,
+      "xValue": 79.93,
+      "yValue": 83.33,
+      "metrics": {
+        "val_pass_at_1": 83.33,
+        "train_pass_at_1": 100,
+        "val_passed": 15,
+        "val_total": 18,
+        "train_passed": 12,
+        "train_total": 12,
+        "generalization_gap": 16.67,
+        "runtime_timeouts": 0,
+        "sandbox_escapes": 0,
+        "runtime_ms": 79.93
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

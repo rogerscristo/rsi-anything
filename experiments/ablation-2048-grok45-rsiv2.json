@@ -1,0 +1,16 @@
+{
+  "experiment": "ablation-2048-grok45-rsiv2",
+  "model": "cursor/grok-4.5",
+  "benchmark": "2048-policy",
+  "condition": "rsi-anything-v2",
+  "baseline_score": 2533.2,
+  "best_valid_score": 59080,
+  "best_valid_runtime_ms": 2911.72,
+  "val_max_tile": 4096,
+  "pct_reached_2048": 100,
+  "iterations_total": 8,
+  "kept": 4,
+  "reverted_or_vetoed": 3,
+  "guardrail_vetoes": 2,
+  "all_guardrails_passed": true
+}

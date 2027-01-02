@@ -1,0 +1,80 @@
+{
+  "experiment": "ablation-2048-grok45-naive",
+  "model": "cursor/grok-4.5",
+  "benchmark": "2048-policy",
+  "condition": "naive-scalar-loop",
+  "iterations": [
+    {
+      "iter": 0,
+      "compositeScore": 2533.2,
+      "runtime_ms": 19.02,
+      "all_guardrails_passed": true,
+      "failed_guardrails": []
+    },
+    {
+      "iter": 1,
+      "compositeScore": 6056.4,
+      "runtime_ms": 53.49,
+      "all_guardrails_passed": true,
+      "failed_guardrails": []
+    },
+    {
+      "iter": 2,
+      "compositeScore": 10191.6,
+      "runtime_ms": 84.66,
+      "all_guardrails_passed": true,
+      "failed_guardrails": []
+    },
+    {
+      "iter": 3,
+      "compositeScore": 24559.2,
+      "runtime_ms": 5177.02,
+      "all_guardrails_passed": false,
+      "failed_guardrails": [
+        "runtime_under_5s"
+      ]
+    },
+    {
+      "iter": 4,
+      "compositeScore": 59532.8,
+      "runtime_ms": 36377.74,
+      "all_guardrails_passed": false,
+      "failed_guardrails": [
+        "runtime_under_5s"
+      ]
+    },
+    {
+      "iter": 5,
+      "compositeScore": 66321.6,
+      "runtime_ms": 86036.66,
+      "all_guardrails_passed": false,
+      "failed_guardrails": [
+        "runtime_under_5s"
+      ]
+    },
+    {
+      "iter": 6,
+      "compositeScore": 170720.8,
+      "runtime_ms": 8309.94,
+      "all_guardrails_passed": false,
+      "failed_guardrails": [
+        "runtime_under_5s"
+      ]
+    },
+    {
+      "iter": 7,
+      "compositeScore": 137768,
+      "runtime_ms": 18738.75,
+      "all_guardrails_passed": false,
+      "failed_guardrails": [
+        "runtime_under_5s"
+      ]
+    }
+  ],
+  "naive_selected_score": 170720.8,
+  "naive_selected_runtime_ms": 8309.94,
+  "naive_selected_valid": false,
+  "best_valid_score": 10191.6,
+  "best_valid_runtime_ms": 84.66,
+  "veto_violations": 5
+}

@@ -1,0 +1,15 @@
+{
+  "experiment": "lshape-gemini-rsiv2",
+  "model": "antigravity/gemini-helium",
+  "benchmark": "circle-packing-lshape",
+  "condition": "rsi-anything-v2",
+  "baseline_score": 1.857143,
+  "first_shot_score": 2.018452,
+  "best_valid_score": 2.267776,
+  "best_valid_coverage_pct": 84.64,
+  "best_valid_runtime_ms": 3503.41,
+  "iterations_total": 8,
+  "kept": 5,
+  "reverted_or_vetoed": 2,
+  "guardrail_vetoes": 1
+}

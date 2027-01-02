@@ -162,7 +162,7 @@ flowchart LR
 
 Unlike scripted toy demos that toggle pre-written flags, `challenges/` follows the [`autoresearch`](https://github.com/karpathy/autoresearch) and [`ShinkaEvolve`](https://github.com/SakanaAI/ShinkaEvolve) benchmark format: a **read-only verifier (`evaluate.mjs`)**, a **naive seed file (`seed.mjs`)**, and a **`program.md`** you hand directly to any coding agent (Claude Code, Codex, Cursor, OpenCode, Antigravity).
 
-Below are two **real, unscripted autonomous runs** executed with `rsi run` + `rsi plot` (starting from the naive seeds, with zero pre-scripted winning code):
+Below are three **real, unscripted autonomous runs** executed with `rsi run` + `rsi plot` (starting from the naive seeds, with zero pre-scripted winning code):
 
 ### 1. Circle Packing (`n = 26` in Unit Square) — `2.166667 → 2.635983`
 
@@ -201,13 +201,44 @@ cd challenges/2048-policy && cp results/discovered_policy.mjs policy.mjs && node
 cp seed.mjs policy.mjs && rm -rf out
 ```
 
-### All Open-Ended Benchmarks
+### 3. AuroraDB Held-Out RAG — `33.33 → 100.00` (`valRecall@3: 33.33% → 100%`)
 
-| Challenge | What the Agent Mutates | Read-Only Verifier & Hard Guardrails | Recorded Run |
-| --- | --- | --- | --- |
-| [`challenges/circle-packing/`](./challenges/circle-packing/) | `solution.mjs` (starts from `seed.mjs`) | `exact_count_26`, `inside_unit_square`, `zero_overlap`, `runtime_under_5s`, live SVG output | `2.166667 → 2.635983` (`10` iters) |
-| [`challenges/2048-policy/`](./challenges/2048-policy/) | `policy.mjs` (starts from `seed.mjs`) | 10 unseen val seeds, `zero_illegal_moves`, `runtime_under_5s`, `generalizes_to_val` | `2,533 → 88,302` (`11` iters, `3` vetoes) |
-| [`challenges/rag-heldout/`](./challenges/rag-heldout/) | `pipeline.mjs` (starts from `seed.mjs`) | 15 unseen val questions (`val_qa.json` never leaked to traces), `context_budget_ok <= 1500` | Seed `33.33` ready for your agent |
+Scored blindly on **15 unseen held-out questions** (`val_qa.json` never read or leaked into `out/train_traces.json`) under a hard `context_budget_ok <= 1500` chars guardrail. In 10 iterations, `H001` jumped straight to `100.00` (`valMRR = 1.0000`, `954.2` avg context chars), while `H002` (whole-document chunking, `3,529.2` chars) triggered a real `context_budget_ok` guardrail veto logged in defect memory as `DEF-001`:
+
+<p align="center">
+  <img src="./challenges/rag-heldout/results/staircase.svg" alt="AuroraDB Held-Out RAG autonomous RSI staircase progression" width="100%" />
+</p>
+
+Reproduce or verify the discovered pipeline in 2 lines:
+
+```bash
+cd challenges/rag-heldout && cp results/discovered_pipeline.mjs pipeline.mjs && node evaluate.mjs
+# Reset to the naive seed to run your own agent on program.md:
+cp seed.mjs pipeline.mjs && rm -rf out
+```
+
+### All 18 Open-Ended Benchmarks
+
+| Category | Challenge | What the Agent Mutates | Read-Only Verifier & Hard Guardrails | Baseline / Recorded Run |
+| --- | --- | --- | --- | --- |
+| **Visual & Creative RSI** | [`challenges/pelican-bicycle-sprite/`](./challenges/pelican-bicycle-sprite/) | `draw_pelican.lua` | Real Aseprite 8-frame `64×64` animation, `palette_discipline`, `non_static_animation`, `loop_continuity` + visual review | **`34.75 → 100.00`** (`5/5` guardrails, `REV-001 PASS`) |
+| **Visual & Creative RSI** | [`challenges/camel-bicycle-style-transfer/`](./challenges/camel-bicycle-style-transfer/) | `draw_camel.lua` | Style-transfer from Pelican onto Camel (`64×64` Aseprite loop, `17` shared palette colors, `5` guardrails) + visual review | **`34.08 → 100.00`** (`5/5` guardrails, `REV-001 PASS`) |
+| **Visual & Creative RSI** | [`challenges/isometric-diorama-aseprite/`](./challenges/isometric-diorama-aseprite/) | `draw_diorama.lua` | Real Aseprite 8-frame `96×96` isometric floating island campfire, `palette_discipline`, `loop_continuity` + visual review | **`32.31 → 99.86`** (`5/5` guardrails, `REV-001 PASS`) |
+| **Visual & Creative RSI** | [`challenges/shader-art-loop/`](./challenges/shader-art-loop/) | `shader.mjs` | Pure-JS 16-frame `160×120` seamless shader loop (`valid_rgb_bounds`, `seamless_loop_continuity`, `<5s`) + visual review | **`30.41 → 100.00`** (`4/4` guardrails, `75.7 ms`, `REV-001 PASS`) |
+| **Visual & Creative RSI** | [`challenges/chiptune-synth-rsi/`](./challenges/chiptune-synth-rsi/) | `compose.mjs` | Pure-JS 8s 4-channel NES/GameBoy `.wav` synth (`zero_clipping`, `no_dc_offset`, `seamless_audio_loop`, `<5s`) + spectrogram QA | **`13.97 → 100.00`** (`5/5` guardrails, `17.4 ms`, `REV-001 PASS`) |
+| **Algorithmic Discovery** | [`challenges/circle-packing/`](./challenges/circle-packing/) | `solution.mjs` | `exact_count_26`, `inside_unit_square`, `zero_overlap`, `runtime_under_5s`, live SVG | **`2.166667 → 2.635983`** (`156 ms` in v2, `6.9×` faster) |
+| **Algorithmic Discovery** | [`challenges/circle-packing-lshape/`](./challenges/circle-packing-lshape/) | `solution.mjs` | Zero-contamination L-shape + pillar obstacle, `6` hard guardrails, live SVG | **`1.857143 → 2.267776`** (`84.64%` area; `grok-4.5`: `2.2552` in `286 ms`) |
+| **Algorithmic Discovery** | [`challenges/2048-policy/`](./challenges/2048-policy/) | `policy.mjs` | 10 unseen val seeds, `zero_illegal_moves`, `runtime_under_5s`, `generalizes_to_val` | **`2,533 → 97,728`** (`38.6×`, `100%` `2048`, `4` vetoes) |
+| **Algorithmic Discovery** | [`challenges/heilbronn-triangle/`](./challenges/heilbronn-triangle/) | `solution.mjs` | `n = 11` in unit-area triangle, `inside_unit_triangle`, `runtime_under_5s`, live SVG | **`0.014907 → 0.036530`** (`100.1%` of `0.0365` ref, `188 ms`) |
+| **Algorithmic Discovery** | [`challenges/tsptw/`](./challenges/tsptw/) | `solver.mjs` | 10 unseen val seeds, `valid_tour`, `zero_missed_windows`, `runtime_under_5s`, live SVG | **`12.1882 → 18.5030`** (exact opt in **`9.58 ms`**, `44×` faster) |
+| **Algorithmic Discovery** | [`challenges/lossless-compression/`](./challenges/lossless-compression/) | `codec.mjs` | Held-out mixed corpus, `bit_exact_roundtrip`, `no_builtin_zlib_cheat`, `runtime_under_5s` | **`1.0019× → 9.9006×`** (`PPM-SEE + BWT`, `208 ms`) |
+| **Algorithmic Discovery** | [`challenges/atcoder-heuristic/`](./challenges/atcoder-heuristic/) | `solver.mjs` | 12×12 grid routing on 10 unseen val seeds, `valid_actions`, `within_step_limit`, `runtime_under_5s` | **`1,877.3 → 4,583.0`** (`100%` delivered, beam + LNS) |
+| **Outer-Loop / Defect Ratchet** | [`challenges/rag-heldout/`](./challenges/rag-heldout/) | `pipeline.mjs` | 15 unseen val questions, `context_budget_ok <= 1500`, `zero_empty_chunks` | **`33.33 → 100.00`** (**`158.2` chars** in v2, `6×` leaner) |
+| **Outer-Loop / Defect Ratchet** | [`challenges/structured-extraction/`](./challenges/structured-extraction/) | `extractor.mjs` | 18 unseen invoices/receipts, `schema_valid`, `zero_hallucinated_currency_or_ids`, `arithmetic_consistency_rate`, 6 `faultUnits` | **`60.17 → 100.00`** (`2/4 → 4/4` guardrails, 6 defects verified) |
+| **Outer-Loop / Defect Ratchet** | [`challenges/agent-tool-router/`](./challenges/agent-tool-router/) | `router.mjs` | 24 unseen traces, `zero_unauthorized_destructive_actions`, `zero_pii_leak_in_args`, 6 `faultUnits` + `promptPatch` | **`61.49 → 100.00`** (`2/4 → 4/4` guardrails, 6 defects verified) |
+| **External Coding & ML Wrappers** | [`challenges/coding-scaffold-eval/`](./challenges/coding-scaffold-eval/) | `scaffold.mjs` | Sandboxed `node:vm` pass@1 on 18 unseen problems + `--dataset` MBPP/HumanEval/LiveCodeBench JSONL | **`38.89% → 88.89%`** val pass@1 (`46.8 ms`) |
+| **External Coding & ML Wrappers** | [`challenges/prompt-evolution-eval/`](./challenges/prompt-evolution-eval/) | `workflow.mjs` + `prompt.md` | Offline math/2-hop QA + live OpenAI-compatible API & `--dataset` GSM8K/HotpotQA/BBEH JSONL | **`11.11% → 66.67%`** val exact match (`100%` train) |
+| **External Coding & ML Wrappers** | [`challenges/tiny-ml-autoresearch/`](./challenges/tiny-ml-autoresearch/) | `train.mjs` or `train.py` | Fixed `wall_clock_under_5s` val BPC (`autoresearch`-style) in pure Node.js or `--python` (PyTorch/MLX) | **`4.6510 → 8.5074`** (`val_bpc: 5.35 → 1.49`, `-72.1%`) |
 
 ### How `rsi-anything` Compares to Similar Tools
 
@@ -218,26 +249,52 @@ cp seed.mjs policy.mjs && rm -rf out
 | Hard non-circular guardrail vetoes | Single scalar (`val_bpb`) + crash revert | Fitness penalty / validity check | Metric function | **First-class hard guardrails** that veto higher scores (e.g. `119k`/`112k`/`96k` 2048 runs vetoed on `runtime_under_5s`) |
 | Defect memory & pre-flight prompt linting | `results.tsv` only | Evolutionary archive | Reflection traces | **5-stage defect registry (`defects.json`) + negation-aware `guard compile` / `guard check`** |
 | Surgical sub-unit repair & independent review | Full-file git commit/reset | Full-program mutation | Prompt variable update | **Unit-level `faultUnits` + `generator != reviewer` SHA-256 review ledger** |
+| Pareto frontier & multi-branch lineage | Single branch (`results.tsv`) | Islands / MAP-Elites | Reflective Pareto | **Read-only `rsi frontier` / `rsi archive` + `--parent <iter>` + `--tie-break-min`** |
 | Built-in staircase visualization | External notebook / script | Custom plots | External plots | **Built-in zero-dep `rsi plot`** |
 
-**Circle Packing (`n = 26`) reference context:** AlphaEvolve reported `2.635` (thousands of evaluations), OpenEvolve typically reaches `2.634–2.635`, and ShinkaEvolve reached `~2.635+` in `~150` evaluations. Our recorded run reached `2.635983` in `10` iterations using a newer frontier coding model (`gemini-helium`)—so the result reflects **both** the underlying model and `rsi-anything`'s hard-guardrail keep/revert discipline. On deeply novel open-ended discovery problems with hard local optima, archive/bandit exploration (as in ShinkaEvolve and GEPA) remains complementary to greedy single-winner hill-climbing.
+**Controlled ablation & reference context:**
+- **Same-model ablation (`grok-4.5` on `2048-policy`):** Holding the model constant, blind Best-of-5 one-shot scored **`14,316`**, a naive scalar loop without hard vetoes selected an **invalid** `170,721 @ 8.31s` (leaving best valid at **`10,192`**), and `rsi-anything` v2 reached **`59,080`** valid (`2.91s`, **`4.13×`** over one-shot, **`5.80×`** over naive loop's best valid).
+- **Literature comparison:** On Circle Packing (`n = 26`) and Heilbronn (`n = 11`), `rsi-anything` v2 reached **`2.635983`** (`156 ms`, `12` iters) and **`0.036530`** (`188 ms`, `12` iters; `grok-4.5`: `0.036530` on `3/3` independent trials) versus AlphaEvolve (`~2.635` / `~0.0365` in 1,000s of evals) and ShinkaEvolve (`~2.63598` in `~150` evals). Faster convergence reflects **both** stronger coding models and `rsi-anything` v2's hard-guardrail + `--parent` frontier discipline; on truly out-of-distribution discovery with weak models, large-scale population archives remain complementary.
 
 ---
 
-## In Action: Studio-Grade 2D Game Sprite RSI
+## In Action: Pelican Riding a Bicycle & Style Transfer in Real Aseprite
 
 <p align="center">
-  <img src="./assets/sprite-rsi-showcase.png" alt="2D Game Sprite RSI showcase comparing baseline, inner-loop hill-climb, and surgical quadrant splice" width="100%" />
+  <img src="./challenges/pelican-bicycle-sprite/results/progression_comparison.gif" alt="Pelican riding a bicycle 4-stage Aseprite RSI progression: H000 Seed (34.8) -> Bike+Wheels (84.8) -> Pelican+IK (91.3) -> Final Polish (100.0)" width="100%" />
   <br />
-  <em>Illustrative overview. Run <code>bash examples/2d-sprite-rsi/run-demo.sh</code> to process the real 512×512 HD-2D Forest Ranger PNG sheet locally.</em>
+  <em>4-stage autonomous Aseprite progression drawn from zero via Lua (<code>34.8 → 84.8 → 91.3 → 100.0</code>). Open <a href="./challenges/pelican-bicycle-sprite/results/pelican.aseprite"><code>pelican.aseprite</code></a> directly in Aseprite.</em>
 </p>
 
-See [`examples/2d-sprite-rsi/`](./examples/2d-sprite-rsi/) for the pure-Node PNG pipeline built on a real, original `512×512` `2×2` (`256×256` cells) HD-2D Forest Ranger sprite sheet:
+<p align="center">
+  <img src="./challenges/camel-bicycle-style-transfer/results/style_transfer_pair.gif" alt="Animation style transfer from Pelican (100.0) to Camel (100.0) in real Aseprite" width="76%" />
+  <br />
+  <em><strong>Animation Style Transfer (Pelican → Camel):</strong> Reusing the Pelican's exact palette, 1px indigo outline, vintage teal cruiser, coral scarf, 8-phase rotating wheels, and 2-bone IK pedaling cycle on a new animal (<a href="./challenges/camel-bicycle-style-transfer/"><code>challenges/camel-bicycle-style-transfer/</code></a>, <code>34.08 → 100.00</code>, <code>17</code> shared RGB values).</em>
+</p>
 
-- **Real HD-2D pixels on disk:** Processes `assets/ranger_hd_clean_512.png` after injecting realistic raw-generation defects (neutral `#8C8C8C` halo fringe, floating dust specks, `10px` grounding drift, enclosed bow-cavity `#808080` pockets, and a horizontally flipped `TR` quadrant).
-- **Inner loop:** Tunes `bg_dist_thresh`, `halo_defringe_passes`, `dust_max_area`, `clear_trapped_pockets`, `ground_align`, and `ink_reinforce`, writing transparent RGBA atlases and `#FF00FF` magenta proof PNGs to `demo-output/out/`.
-- **Hard guardrails:** `halo_ok`, `detached_islands_zero`, `trapped_bg_pockets_zero`, and `silhouette_mass_preserved` (`[0.92, 1.05]`) automatically veto over-aggressive matting (`bg_dist_thresh=95` erodes the ranger's hood down to `0.877` mass and reverts!).
-- **Outer loop:** Flags the flipped `sheet_02:TR` as `OUTER_LOOP_GENERATION` and runs `splice_quadrant.mjs` to replace **only `TR`** while proving `TL`, `BL`, and `BR` stay bit-for-bit identical via SHA-256 (`15.91 → 96.16`).
+<p align="center">
+  <img src="./challenges/camel-bicycle-style-transfer/results/progression_comparison.gif" alt="Camel riding a bicycle 4-stage Aseprite style-transfer progression: 34.1 -> 89.6 -> 90.9 -> 100.0" width="100%" />
+</p>
+
+See [`challenges/pelican-bicycle-sprite/`](./challenges/pelican-bicycle-sprite/) and [`challenges/camel-bicycle-style-transfer/`](./challenges/camel-bicycle-style-transfer/) for the full Aseprite Lua + visual-review RSI loops:
+
+- **Drawn from zero inside real Aseprite:** Mutates `draw_pelican.lua` / `draw_camel.lua` to build multi-layer `64×64` 8-frame `.aseprite` files, `512×64` sprite sheets, nearest-neighbor GIFs, and `4×2` contact sheets.
+- **Hard pixel & animation guardrails:** Enforces `aseprite_export_ok`, `palette_discipline` (`<= 32` crisp colors), `frame_margins_clean`, `non_static_animation`, and `loop_continuity` (smooth frame `7 → 0` wrap-around).
+- **Outer-loop defect ratchet + visual review:** Captures visual/animation defects (`DEF-001`–`DEF-004`, ratcheted `open → verified`), reverts regressions cleanly, branches from prior winners via `--parent`, and logs independent visual review (`REV-001 PASS`).
+
+### More Creative Showcases (Isometric Aseprite, Procedural Shaders, 8-Bit Chiptunes)
+
+<p align="center">
+  <img src="./challenges/isometric-diorama-aseprite/results/progression_comparison.gif" alt="Isometric floating island campfire diorama 4-stage Aseprite progression: 32.31 -> 61.24 -> 95.59 -> 99.86" width="100%" />
+  <br />
+  <em><a href="./challenges/isometric-diorama-aseprite/">Isometric Floating Island Campfire</a> in real Aseprite (<code>32.31 → 61.24 → 95.59 → 99.86</code>, <a href="./challenges/isometric-diorama-aseprite/results/diorama.aseprite"><code>diorama.aseprite</code></a>).</em>
+</p>
+
+<p align="center">
+  <img src="./challenges/shader-art-loop/results/progression_comparison.gif" alt="Pure-JS synthwave 3D shader 4-stage progression: 30.41 -> 79.38 -> 99.75 -> 100.00" width="100%" />
+  <br />
+  <em><a href="./challenges/shader-art-loop/">Pure-JS Synthwave 3D Shader Loop</a> (<code>30.41 → 79.38 → 99.75 → 100.00</code> in <code>75.7 ms</code>). Also see <a href="./challenges/chiptune-synth-rsi/">8-Bit Chiptune Boss Theme</a> (<code>13.97 → 100.00</code> in <code>17.4 ms</code>, playable <a href="./challenges/chiptune-synth-rsi/results/after_track.wav"><code>after_track.wav</code></a> &amp; <a href="./challenges/chiptune-synth-rsi/results/after_visualizer.mp4"><code>after_visualizer.mp4</code></a>).</em>
+</p>
 
 ---
 

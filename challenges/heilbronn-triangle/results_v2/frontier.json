@@ -1,0 +1,191 @@
+{
+  "xMetric": "runtime_ms",
+  "xDirection": "min",
+  "yMetric": "compositeScore",
+  "yDirection": "max",
+  "totalEntries": 12,
+  "eligibleEntries": 12,
+  "paretoFront": [
+    {
+      "iteration": 12,
+      "label": "[H011] Zero-GC D1-mirror SA + IEEE-754 exact KKT SLP",
+      "decision": "KEEP",
+      "parentIteration": 10,
+      "compositeScore": 0.03653,
+      "xValue": 178.11,
+      "yValue": 0.03653,
+      "metrics": {
+        "min_triangle_area": 0.03653,
+        "mean_triangle_area": 0.165164,
+        "max_triangle_area": 0.609473,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 178.11
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "[H002] D1 bilateral mirror symmetry orbits (11 DOF)",
+      "decision": "KEEP",
+      "parentIteration": 1,
+      "compositeScore": 0.034539,
+      "xValue": 115.36,
+      "yValue": 0.034539,
+      "metrics": {
+        "min_triangle_area": 0.034539,
+        "mean_triangle_area": 0.164017,
+        "max_triangle_area": 0.745371,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 115.36
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 11,
+      "label": "[H010] Zero-GC lean D1-mirror SA + top-5 exact KKT SLP",
+      "decision": "OUTER_ESCALATE",
+      "parentIteration": 10,
+      "compositeScore": 0.034491,
+      "xValue": 96.81,
+      "yValue": 0.034491,
+      "metrics": {
+        "min_triangle_area": 0.034491,
+        "mean_triangle_area": 0.169583,
+        "max_triangle_area": 0.614928,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 96.81
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 2,
+      "label": "[H001] Fast flat-array barycentric SA (free topology)",
+      "decision": "KEEP",
+      "parentIteration": 1,
+      "compositeScore": 0.029028,
+      "xValue": 41.03,
+      "yValue": 0.029028,
+      "metrics": {
+        "min_triangle_area": 0.029028,
+        "mean_triangle_area": 0.167533,
+        "max_triangle_area": 0.628372,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 41.03
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 1,
+      "label": "[H000] Inscribed-circle baseline seed",
+      "decision": "BASELINE",
+      "compositeScore": 0.014907,
+      "xValue": 0.04,
+      "yValue": 0.014907,
+      "metrics": {
+        "min_triangle_area": 0.014907,
+        "mean_triangle_area": 0.108445,
+        "max_triangle_area": 0.217222,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 0.04
+      },
+      "failedGuardrails": []
+    }
+  ],
+  "topCandidates": [
+    {
+      "iteration": 12,
+      "label": "[H011] Zero-GC D1-mirror SA + IEEE-754 exact KKT SLP",
+      "decision": "KEEP",
+      "parentIteration": 10,
+      "compositeScore": 0.03653,
+      "xValue": 178.11,
+      "yValue": 0.03653,
+      "metrics": {
+        "min_triangle_area": 0.03653,
+        "mean_triangle_area": 0.165164,
+        "max_triangle_area": 0.609473,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 178.11
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 10,
+      "label": "[H009] Ultra-precision KKT SLP + symmetry-breaking verification",
+      "decision": "KEEP",
+      "parentIteration": 7,
+      "compositeScore": 0.03653,
+      "xValue": 256.86,
+      "yValue": 0.03653,
+      "metrics": {
+        "min_triangle_area": 0.03653,
+        "mean_triangle_area": 0.165164,
+        "max_triangle_area": 0.609473,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 256.86
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 7,
+      "label": "[H006] D1 mirror exact SLP + symmetry-breaking free SLP",
+      "decision": "KEEP",
+      "parentIteration": 3,
+      "compositeScore": 0.03653,
+      "xValue": 463.59,
+      "yValue": 0.03653,
+      "metrics": {
+        "min_triangle_area": 0.03653,
+        "mean_triangle_area": 0.165164,
+        "max_triangle_area": 0.609473,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 463.59
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 3,
+      "label": "[H002] D1 bilateral mirror symmetry orbits (11 DOF)",
+      "decision": "KEEP",
+      "parentIteration": 1,
+      "compositeScore": 0.034539,
+      "xValue": 115.36,
+      "yValue": 0.034539,
+      "metrics": {
+        "min_triangle_area": 0.034539,
+        "mean_triangle_area": 0.164017,
+        "max_triangle_area": 0.745371,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 115.36
+      },
+      "failedGuardrails": []
+    },
+    {
+      "iteration": 11,
+      "label": "[H010] Zero-GC lean D1-mirror SA + top-5 exact KKT SLP",
+      "decision": "OUTER_ESCALATE",
+      "parentIteration": 10,
+      "compositeScore": 0.034491,
+      "xValue": 96.81,
+      "yValue": 0.034491,
+      "metrics": {
+        "min_triangle_area": 0.034491,
+        "mean_triangle_area": 0.169583,
+        "max_triangle_area": 0.614928,
+        "triangle_count": 165,
+        "bounds_violations": 0,
+        "runtime_ms": 96.81
+      },
+      "failedGuardrails": []
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "suite": "prompt-evolution-val-v1",
+  "note": "Blind held-out validation split (18 items: 9 GSM8K-style multi-step math + 9 HotpotQA-style 2-hop QA). Never leaked into traces.",
+  "items": [
+    {
+      "id": "pe-va-01",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "Elena read 35 pages on Monday and 47 pages on Tuesday. How many pages did she read in total?",
+      "answer": "82"
+    },
+    {
+      "id": "pe-va-02",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "A store sells shirts for $15 each and hats for $8 each. If Sam buys 3 shirts and 4 hats, what is the total cost in dollars?",
+      "answer": "77"
+    },
+    {
+      "id": "pe-va-03",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "A warehouse had 250 crates. Workers shipped 85 crates in the morning and 60 crates in the afternoon. How many crates remain?",
+      "answer": "105"
+    },
+    {
+      "id": "pe-va-04",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "A train moves at 80 km per hour for 4 hours and 50 km per hour for 3 hours. What total distance in km does it cover?",
+      "answer": "470"
+    },
+    {
+      "id": "pe-va-05",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "A laptop priced at $600 has a 15% discount. What is the discounted price in dollars?",
+      "answer": "510"
+    },
+    {
+      "id": "pe-va-06",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "Ben saved $140 and received $65 for his birthday. How much money does he have now?",
+      "answer": "205"
+    },
+    {
+      "id": "pe-va-07",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "Seven buses each carry 36 passengers. If 29 passengers get off at the first stop, how many remain on the buses?",
+      "answer": "223"
+    },
+    {
+      "id": "pe-va-08",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "A garden has 6 rows of 14 tomato plants and 4 rows of 10 pepper plants. How many plants are there in total?",
+      "answer": "124"
+    },
+    {
+      "id": "pe-va-09",
+      "type": "math",
+      "source": "gsm8k-lite",
+      "question": "A tank holds 500 liters of water. A pump drains 35 liters per minute for 8 minutes. How many liters are left?",
+      "answer": "220"
+    },
+    {
+      "id": "pe-va-10",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "In what city does the author of 'Silent Harbor' live?",
+      "context": [
+        { "title": "Iron Tide", "text": "Marcus Reid wrote 'Iron Tide' and lives in Boston." },
+        { "title": "Silent Harbor", "text": "The novel 'Silent Harbor' was written by Clara Bennett." },
+        { "title": "Clara Bennett", "text": "Clara Bennett lives in Portland." }
+      ],
+      "answer": "Portland"
+    },
+    {
+      "id": "pe-va-11",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "What is the main export of the province containing Mount Halcyon?",
+      "context": [
+        { "title": "Southcrest Province", "text": "Southcrest Province primarily exports citrus." },
+        { "title": "Mount Halcyon", "text": "Mount Halcyon is the highest peak in Northvale Province." },
+        { "title": "Northvale Province", "text": "Northvale Province's main export is timber." }
+      ],
+      "answer": "timber"
+    },
+    {
+      "id": "pe-va-12",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "When was the founder of Aether Robotics born?",
+      "context": [
+        { "title": "Helix Drones", "text": "Helix Drones was founded by Laura Park in 1990." },
+        { "title": "Aether Robotics", "text": "Aether Robotics was founded by Kenji Mori." },
+        { "title": "Kenji Mori", "text": "Kenji Mori was born in 1983 in Kyoto." }
+      ],
+      "answer": "1983"
+    },
+    {
+      "id": "pe-va-13",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "Which ocean borders the birthplace of biologist Amara Mensah?",
+      "context": [
+        { "title": "Mombasa", "text": "Mombasa borders the Indian Ocean." },
+        { "title": "Amara Mensah", "text": "Biologist Amara Mensah was born in Accra." },
+        { "title": "Accra", "text": "Accra lies on the coast of the Atlantic Ocean." }
+      ],
+      "answer": "Atlantic Ocean"
+    },
+    {
+      "id": "pe-va-14",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "What color is the emblem of the team coached by Viktor Petrov?",
+      "context": [
+        { "title": "Harbor Wolves", "text": "The Harbor Wolves wear a cobalt emblem." },
+        { "title": "Viktor Petrov", "text": "Viktor Petrov coaches the Iron Falcons." },
+        { "title": "Iron Falcons", "text": "The emblem of the Iron Falcons is crimson." }
+      ],
+      "answer": "crimson"
+    },
+    {
+      "id": "pe-va-15",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "Which element gives the mineral cited by Dr. Lin Wei its green hue?",
+      "context": [
+        { "title": "Amethyst", "text": "Amethyst owes its violet color to iron." },
+        { "title": "Lin Wei", "text": "Dr. Lin Wei's 2021 paper focuses on the mineral malachite." },
+        { "title": "Malachite", "text": "Malachite gets its green hue from copper." }
+      ],
+      "answer": "copper"
+    },
+    {
+      "id": "pe-va-16",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "What is the capital of the country where the 2024 Solar Summit took place?",
+      "context": [
+        { "title": "Solar Summit 2023", "text": "The 2023 summit was held in Madrid, Spain." },
+        { "title": "Solar Summit 2024", "text": "The 2024 Solar Summit took place in Portugal." },
+        { "title": "Portugal", "text": "The capital of Portugal is Lisbon." }
+      ],
+      "answer": "Lisbon"
+    },
+    {
+      "id": "pe-va-17",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "Which instrument did the composer of Symphony No. 9 in Amber study first?",
+      "context": [
+        { "title": "Winter Suite", "text": "Tomas Herrera composed Winter Suite and studied the piano." },
+        { "title": "Symphony No. 9 in Amber", "text": "Symphony No. 9 in Amber was composed by Hannah Lindstrom." },
+        { "title": "Hannah Lindstrom", "text": "Hannah Lindstrom first studied the oboe." }
+      ],
+      "answer": "oboe"
+    },
+    {
+      "id": "pe-va-18",
+      "type": "multihop",
+      "source": "hotpotqa-lite",
+      "question": "What fuel powers the ferry serving Briar Island?",
+      "context": [
+        { "title": "Cedar Key Ferry", "text": "The MV Osprey serves Cedar Key using diesel." },
+        { "title": "Briar Island", "text": "Briar Island is served exclusively by the MV Seafoam ferry." },
+        { "title": "MV Seafoam", "text": "The MV Seafoam ferry is powered by biodiesel." }
+      ],
+      "answer": "biodiesel"
+    }
+  ]
+}

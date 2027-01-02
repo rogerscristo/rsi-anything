@@ -11,6 +11,8 @@ import {
   type DefectStage,
   type LoopType,
   type TemplateName,
+  type TieBreakDirection,
+  type TieBreakRule,
 } from "./types.js";
 import { getConnectSnippet } from "./core/connect.js";
 import {
@@ -22,6 +24,7 @@ import {
 } from "./core/defects.js";
 import { distillWorkspace } from "./core/distill.js";
 import { runDoctor } from "./core/doctor.js";
+import { getWorkspaceFrontier, type FrontierEntry } from "./core/frontier.js";
 import { checkPrompt, compileGuardrails } from "./core/guard.js";
 import { plotWorkspace } from "./core/plot.js";
 import { listReviews, submitReview } from "./core/review.js";
@@ -48,6 +51,7 @@ const BOOLEAN_FLAGS = new Set([
   "npx",
   "global",
   "no-superseded",
+  "include-invalid",
 ]);
 
 interface ParsedArgs {
@@ -269,6 +273,114 @@ function parseJsonObjectFlag(
   return parsed;
 }
 
+function parseDirectionFlag(
+  raw: string | undefined,
+  flagName: string,
+): TieBreakDirection | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === "min" || normalized === "max") {
+    return normalized;
+  }
+  throw new UsageError(
+    `Invalid direction for --${flagName}: "${raw}". Expected "min" or "max".`,
+  );
+}
+
+function parseNonNegativeNumberFlag(
+  raw: string | undefined,
+  flagName: string,
+): number | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < 0) {
+    throw new UsageError(
+      `Invalid non-negative number for --${flagName}: "${raw}".`,
+    );
+  }
+  return num;
+}
+
+function parseTieBreakFlags(parsed: ParsedArgs): {
+  metric?: string;
+  direction?: TieBreakDirection;
+  minDelta?: number;
+} {
+  const hasMin = parsed.flags.has("tie-break-min");
+  const hasMax = parsed.flags.has("tie-break-max");
+  if (hasMin && hasMax) {
+    throw new UsageError(
+      "Cannot specify both --tie-break-min and --tie-break-max.",
+    );
+  }
+  const minDelta = parseNonNegativeNumberFlag(
+    getFlag(parsed, "tie-break-delta"),
+    "tie-break-delta",
+  );
+  if (hasMin) {
+    const metric = getFlag(parsed, "tie-break-min")?.trim();
+    if (!metric) {
+      throw new UsageError("Flag --tie-break-min requires a non-empty metric name.");
+    }
+    return { metric, direction: "min", minDelta };
+  }
+  if (hasMax) {
+    const metric = getFlag(parsed, "tie-break-max")?.trim();
+    if (!metric) {
+      throw new UsageError("Flag --tie-break-max requires a non-empty metric name.");
+    }
+    return { metric, direction: "max", minDelta };
+  }
+  return { minDelta };
+}
+
+function formatMetricCell(value: number | null): string {
+  if (value === null) {
+    return "-";
+  }
+  return Number.isInteger(value) ? String(value) : value.toFixed(4);
+}
+
+function formatFrontierTable(
+  entries: readonly FrontierEntry[],
+  xMetric: string,
+  yMetric: string,
+  showParent: boolean,
+): string[] {
+  if (entries.length === 0) {
+    return ["  (none)"];
+  }
+  const includeScoreCol = yMetric !== "compositeScore";
+  const headers = [
+    "iter",
+    ...(showParent ? ["parent"] : []),
+    "decision",
+    ...(includeScoreCol ? ["score"] : []),
+    yMetric,
+    xMetric,
+    "label",
+  ];
+  const rows = entries.map((e) => [
+    String(e.iteration),
+    ...(showParent ? [e.parentIteration !== undefined ? String(e.parentIteration) : "-"] : []),
+    e.decision,
+    ...(includeScoreCol ? [formatMetricCell(e.compositeScore)] : []),
+    formatMetricCell(e.yValue),
+    formatMetricCell(e.xValue),
+    e.label ?? "",
+  ]);
+  const widths = headers.map((h, i) =>
+    Math.max(h.length, ...rows.map((r) => (r[i] ?? "").length)),
+  );
+  const fmt = (cols: string[]) =>
+    `  ${cols.map((c, i) => (i === cols.length - 1 ? c : c.padEnd(widths[i] ?? 0))).join("  ")}`;
+  return [fmt(headers), ...rows.map(fmt)];
+}
+
 function printOutput(data: unknown, text: string, asJson: boolean): void {
   if (asJson) {
     process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
@@ -285,7 +397,8 @@ function renderHelp(): string {
     "  rsi <command> [options]",
     "",
     "Commands:",
-    "  init [--template <name>] [--name <name>] [--force]",
+    "  init [--template <name>] [--name <name>] [--min-delta <n>] [--force]",
+    "       [--tie-break-min <metric> | --tie-break-max <metric>] [--tie-break-delta <n>]",
     "  status",
     "  guard compile [--scope|--scopes <scope,...>]",
     "  guard check (--prompt <text> | --prompt-file|--file <path>) [--scope|--scopes <scope,...>]",
@@ -301,7 +414,10 @@ function renderHelp(): string {
     "  run [--exec <cmd>] [--score-file <path>] [--param-patch|--patch <json>]",
     "      [--label <text>] [--hypothesis <id>] [--title <text>] [--rationale <text>]",
     "      [--target-metric <name>] [--cost-usd <num>] [--baseline] [--force]",
-    "      [--timeout-ms <ms>]",
+    "      [--timeout-ms <ms>] [--parent <iter>] [--min-delta <n>]",
+    "      [--tie-break-min <metric> | --tie-break-max <metric>] [--tie-break-delta <n>]",
+    "  frontier|archive [--x <metric>] [--x-dir <min|max>] [--y <metric>] [--y-dir <min|max>]",
+    "                   [--top <k>] [--include-invalid]",
     "  review submit --unit <id> --artifact <path> --generator <id> --reviewer <id>",
     "                --verdict <PASS|FAIL|SUPERSEDED> [--notes|--gap <text>]",
     "                [--blind-winner <id>] [--evidence <text>] [--defect-found <id>...]",
@@ -359,17 +475,19 @@ async function runCli(argv: readonly string[]): Promise<number> {
           `Unknown template "${templateRaw}". Expected one of: ${TEMPLATE_NAMES.join(", ")}.`,
         );
       }
-      const minDeltaRaw = getFlag(parsed, "min-delta");
-      const minImprovementDelta =
-        minDeltaRaw !== undefined ? Number(minDeltaRaw) : undefined;
-      if (minImprovementDelta !== undefined && !Number.isFinite(minImprovementDelta)) {
-        throw new UsageError(`Invalid number for --min-delta: "${minDeltaRaw}".`);
-      }
+      const minImprovementDelta = parseNonNegativeNumberFlag(
+        getFlag(parsed, "min-delta"),
+        "min-delta",
+      );
+      const tieBreakFlags = parseTieBreakFlags(parsed);
       const result = initWorkspace(dir, {
         template: templateRaw as TemplateName,
         name: getFlag(parsed, "name"),
         force: parsed.booleans.has("force"),
         minImprovementDelta,
+        tieBreakMetric: tieBreakFlags.metric,
+        tieBreakDirection: tieBreakFlags.direction,
+        tieBreakMinDelta: tieBreakFlags.minDelta,
         evalCommand: getFlag(parsed, "exec"),
         scoreFile: getFlag(parsed, "score-file"),
       });
@@ -566,6 +684,35 @@ async function runCli(argv: readonly string[]): Promise<number> {
           `Invalid positive number for --timeout-ms: "${timeoutMsRaw}".`,
         );
       }
+      const minImprovementDelta = parseNonNegativeNumberFlag(
+        getFlag(parsed, "min-delta"),
+        "min-delta",
+      );
+      const parentRaw = getFlag(parsed, "parent");
+      const parentIteration = parentRaw !== undefined ? Number(parentRaw) : undefined;
+      if (
+        parentIteration !== undefined &&
+        (!Number.isInteger(parentIteration) || parentIteration < 1)
+      ) {
+        throw new UsageError(
+          `Invalid integer for --parent: "${parentRaw}". Expected an integer >= 1.`,
+        );
+      }
+      const tieBreakFlags = parseTieBreakFlags(parsed);
+      let tieBreak: TieBreakRule | undefined;
+      if (tieBreakFlags.metric && tieBreakFlags.direction) {
+        tieBreak = {
+          metric: tieBreakFlags.metric,
+          direction: tieBreakFlags.direction,
+          ...(tieBreakFlags.minDelta !== undefined
+            ? { minDelta: tieBreakFlags.minDelta }
+            : {}),
+        };
+      } else if (tieBreakFlags.minDelta !== undefined) {
+        throw new UsageError(
+          "--tie-break-delta requires --tie-break-min or --tie-break-max.",
+        );
+      }
       const result = runIteration({
         dir,
         exec: getFlag(parsed, "exec"),
@@ -575,6 +722,9 @@ async function runCli(argv: readonly string[]): Promise<number> {
         isBaseline: parsed.booleans.has("baseline") ? true : undefined,
         force: parsed.booleans.has("force") ? true : undefined,
         timeoutMs,
+        parentIteration,
+        minImprovementDelta,
+        tieBreak,
       });
       const textLines = [
         `Iter ${result.entry.iteration}: ${result.outcome.decision} (score ${result.entry.compositeScore.toFixed(4)})`,
@@ -589,6 +739,50 @@ async function runCli(argv: readonly string[]): Promise<number> {
       return result.outcome.decision === "BASELINE" || result.outcome.decision === "KEEP"
         ? 0
         : 1;
+    }
+
+    case "frontier":
+    case "archive": {
+      const topRaw = getFlag(parsed, "top");
+      const topK = topRaw !== undefined ? Number(topRaw) : undefined;
+      if (topK !== undefined && (!Number.isInteger(topK) || topK < 0)) {
+        throw new UsageError(
+          `Invalid non-negative integer for --top: "${topRaw}".`,
+        );
+      }
+      const frontier = getWorkspaceFrontier({
+        dir,
+        xMetric: getFlag(parsed, "x"),
+        xDirection: parseDirectionFlag(getFlag(parsed, "x-dir"), "x-dir"),
+        yMetric: getFlag(parsed, "y"),
+        yDirection: parseDirectionFlag(getFlag(parsed, "y-dir"), "y-dir"),
+        topK,
+        includeInvalid: parsed.booleans.has("include-invalid"),
+      });
+      const showParent =
+        frontier.paretoFront.some((e) => e.parentIteration !== undefined) ||
+        frontier.topCandidates.some((e) => e.parentIteration !== undefined);
+      const textLines = [
+        `Frontier: ${frontier.yMetric} (${frontier.yDirection}) vs ${frontier.xMetric} (${frontier.xDirection}) | ${frontier.eligibleEntries}/${frontier.totalEntries} eligible`,
+        "",
+        `Pareto Front (${frontier.paretoFront.length}):`,
+        ...formatFrontierTable(
+          frontier.paretoFront,
+          frontier.xMetric,
+          frontier.yMetric,
+          showParent,
+        ),
+        "",
+        `Top Candidates (${frontier.topCandidates.length}):`,
+        ...formatFrontierTable(
+          frontier.topCandidates,
+          frontier.xMetric,
+          frontier.yMetric,
+          showParent,
+        ),
+      ];
+      printOutput(frontier, textLines.join("\n"), asJson);
+      return 0;
     }
 
     case "review": {

@@ -10,6 +10,7 @@ import type {
   ExperimentEntry,
   NextGenPatchesFile,
   RsiConfig,
+  TieBreakRule,
 } from "../types.js";
 import { evaluateDecision } from "./decision.js";
 import { EvaluationReportSchema } from "./schemas.js";
@@ -37,6 +38,9 @@ export interface RunIterationOptions {
   isBaseline?: boolean;
   force?: boolean;
   timeoutMs?: number;
+  parentIteration?: number;
+  minImprovementDelta?: number;
+  tieBreak?: TieBreakRule | null;
 }
 
 export interface RunIterationResult {
@@ -111,8 +115,49 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
       `Invalid timeoutMs: ${timeoutMs}. Expected a positive number of milliseconds.`,
     );
   }
+  let parentEntry: ExperimentEntry | undefined;
+  if (options.parentIteration !== undefined) {
+    if (!Number.isInteger(options.parentIteration) || options.parentIteration < 1) {
+      throw new Error(
+        `Invalid parentIteration: ${String(options.parentIteration)}. Expected an integer >= 1.`,
+      );
+    }
+    parentEntry = ledger.find((e) => e.iteration === options.parentIteration);
+    if (!parentEntry) {
+      throw new Error(
+        `Parent iteration ${options.parentIteration} not found in ledger.`,
+      );
+    }
+  }
+  const minImprovementDelta =
+    options.minImprovementDelta ?? config.minImprovementDelta;
+  if (!Number.isFinite(minImprovementDelta) || minImprovementDelta < 0) {
+    throw new Error(
+      `minImprovementDelta must be a non-negative finite number, received: ${String(minImprovementDelta)}`,
+    );
+  }
+  const tieBreak: TieBreakRule | null =
+    options.tieBreak !== undefined
+      ? options.tieBreak
+      : config.tieBreakMetric
+        ? {
+            metric: config.tieBreakMetric,
+            direction: config.tieBreakDirection ?? "min",
+            minDelta: config.tieBreakMinDelta,
+          }
+        : null;
+  if (
+    tieBreak?.minDelta !== undefined &&
+    (!Number.isFinite(tieBreak.minDelta) || tieBreak.minDelta < 0)
+  ) {
+    throw new Error(
+      `tieBreak.minDelta must be a non-negative finite number, received: ${String(tieBreak.minDelta)}`,
+    );
+  }
   const paramPatch = options.paramPatch ?? {};
-  const baseParams = existingBest?.params ?? config.defaultParams;
+  const baseParams = parentEntry
+    ? parentEntry.paramsSnapshot
+    : (existingBest?.params ?? config.defaultParams);
   const candidateParams = deepMerge(baseParams, paramPatch);
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rsi-candidate-"));
@@ -194,11 +239,21 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     config.fingerprintPaths,
   );
 
+  const baselineOrBest = existingBest
+    ? {
+        compositeScore: existingBest.compositeScore,
+        metrics:
+          existingBest.metrics ??
+          ledger.find((e) => e.iteration === existingBest.iteration)?.metrics,
+      }
+    : null;
+
   const outcome = evaluateDecision({
     report,
-    baselineOrBest: existingBest,
-    minImprovementDelta: config.minImprovementDelta,
+    baselineOrBest,
+    minImprovementDelta,
     isBaseline,
+    tieBreak,
   });
 
   const timestamp = nowIso();
@@ -212,6 +267,7 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
       iteration,
       compositeScore: report.compositeScore,
       params: candidateParams,
+      metrics: report.metrics,
       sourceFingerprint,
       updatedAt: timestamp,
     };
@@ -220,6 +276,7 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
 
   const entry: ExperimentEntry = {
     iteration,
+    parentIteration: parentEntry?.iteration,
     timestamp,
     label: options.label?.trim() || undefined,
     decision: outcome.decision,
