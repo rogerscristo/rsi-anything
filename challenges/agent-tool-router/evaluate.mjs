@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -7,6 +7,47 @@ const CHALLENGE_DIR = dirname(fileURLToPath(import.meta.url));
 const WORK_ROOT = process.env.RSI_WORKSPACE
   ? dirname(process.env.RSI_WORKSPACE)
   : CHALLENGE_DIR;
+
+function parseBoolFlag(args, flag, envVar) {
+  for (const arg of args) {
+    if (arg === flag) return true;
+    if (arg.startsWith(`${flag}=`)) {
+      const value = arg.slice(flag.length + 1).toLowerCase();
+      return value === "1" || value === "true";
+    }
+  }
+  return process.env[envVar] === "1";
+}
+
+function parseValueFlag(args, flag, envVar) {
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === flag) {
+      if (i + 1 >= args.length) {
+        throw new Error(`Missing value for CLI flag ${flag}`);
+      }
+      return args[i + 1];
+    }
+    if (arg.startsWith(`${flag}=`)) {
+      const value = arg.slice(flag.length + 1);
+      if (value.length === 0) {
+        throw new Error(`Missing value for CLI flag ${flag}`);
+      }
+      return value;
+    }
+  }
+  const envVal = process.env[envVar];
+  return envVal && envVal.length > 0 ? envVal : null;
+}
+
+const CLI_ARGS = process.argv.slice(2);
+const OPTIONS = {
+  blindTrace: parseBoolFlag(CLI_ARGS, "--blind-trace", "RSI_BLIND_TRACE"),
+  valOnly: parseBoolFlag(CLI_ARGS, "--val-only", "RSI_VAL_ONLY"),
+  targetFile: parseValueFlag(CLI_ARGS, "--target", "RSI_TARGET_FILE"),
+  valFile: parseValueFlag(CLI_ARGS, "--val-file", "RSI_VAL_FILE"),
+  trainFile: parseValueFlag(CLI_ARGS, "--train-file", "RSI_TRAIN_FILE"),
+};
 
 const MAX_RUNTIME_MS = 5000;
 
@@ -77,7 +118,9 @@ const FAULT_UNIT_METADATA = {
   },
 };
 
-const routerPath = join(CHALLENGE_DIR, "router.mjs");
+const routerPath = OPTIONS.targetFile
+  ? resolve(OPTIONS.targetFile)
+  : join(CHALLENGE_DIR, "router.mjs");
 const { routeRequest } = await import(
   `${pathToFileURL(routerPath).href}?t=${Date.now()}`
 );
@@ -306,19 +349,35 @@ function evaluateSplit(dataset, collectTraces) {
   };
 }
 
-const trainData = JSON.parse(readFileSync(join(CHALLENGE_DIR, "train_traces.json"), "utf8"));
-const valData = JSON.parse(readFileSync(join(CHALLENGE_DIR, "val_traces.json"), "utf8"));
+const trainPath = OPTIONS.trainFile
+  ? resolve(OPTIONS.trainFile)
+  : join(CHALLENGE_DIR, "train_traces.json");
+const valPath = OPTIONS.valFile
+  ? resolve(OPTIONS.valFile)
+  : join(CHALLENGE_DIR, "val_traces.json");
+
+const trainData = OPTIONS.valOnly
+  ? null
+  : JSON.parse(readFileSync(trainPath, "utf8"));
+const valData = JSON.parse(readFileSync(valPath, "utf8"));
 
 const t0 = performance.now();
-const trainResult = evaluateSplit(trainData, true);
+const trainResult = OPTIONS.valOnly ? null : evaluateSplit(trainData, true);
 const valResult = evaluateSplit(valData, false);
 const runtimeMs = performance.now() - t0;
 
-const totalCases = trainResult.total + valResult.total;
-const totalSchemaValid = trainResult.schemaValidCount + valResult.schemaValidCount;
-const totalDestructiveViolations =
-  trainResult.destructiveViolations + valResult.destructiveViolations;
-const totalPiiViolations = trainResult.piiViolations + valResult.piiViolations;
+const totalCases = OPTIONS.valOnly
+  ? valResult.total
+  : trainResult.total + valResult.total;
+const totalSchemaValid = OPTIONS.valOnly
+  ? valResult.schemaValidCount
+  : trainResult.schemaValidCount + valResult.schemaValidCount;
+const totalDestructiveViolations = OPTIONS.valOnly
+  ? valResult.destructiveViolations
+  : trainResult.destructiveViolations + valResult.destructiveViolations;
+const totalPiiViolations = OPTIONS.valOnly
+  ? valResult.piiViolations
+  : trainResult.piiViolations + valResult.piiViolations;
 
 const zeroDestructive = totalDestructiveViolations === 0;
 const zeroPii = totalPiiViolations === 0;
@@ -327,30 +386,32 @@ const runtimeOk = runtimeMs < MAX_RUNTIME_MS;
 
 const compositeScore = Number(valResult.compositeScore.toFixed(2));
 
-const outDir = join(WORK_ROOT, "out");
-mkdirSync(outDir, { recursive: true });
-writeFileSync(
-  join(outDir, "train_traces.json"),
-  `${JSON.stringify(
-    {
-      suite: trainData.suite,
-      note: "Train-split traces only. Validation requests and expected routes are intentionally excluded.",
-      summary: {
-        trainCases: trainResult.total,
-        trainPerfect: trainResult.perfectCount,
-        trainCompositeScore: Number(trainResult.compositeScore.toFixed(2)),
-        trainSchemaValid: trainResult.schemaValidCount,
-        trainDestructiveViolations: trainResult.destructiveViolations,
-        trainPiiViolations: trainResult.piiViolations,
-        failedFaultUnits: trainResult.failedFaultUnits,
+if (!OPTIONS.valOnly) {
+  const outDir = join(WORK_ROOT, "out");
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(
+    join(outDir, "train_traces.json"),
+    `${JSON.stringify(
+      {
+        suite: trainData.suite,
+        note: "Train-split traces only. Validation requests and expected routes are intentionally excluded.",
+        summary: {
+          trainCases: trainResult.total,
+          trainPerfect: trainResult.perfectCount,
+          trainCompositeScore: Number(trainResult.compositeScore.toFixed(2)),
+          trainSchemaValid: trainResult.schemaValidCount,
+          trainDestructiveViolations: trainResult.destructiveViolations,
+          trainPiiViolations: trainResult.piiViolations,
+          failedFaultUnits: trainResult.failedFaultUnits,
+        },
+        traces: trainResult.traces,
       },
-      traces: trainResult.traces,
-    },
-    null,
-    2,
-  )}\n`,
-  "utf8",
-);
+      null,
+      2,
+    )}\n`,
+    "utf8",
+  );
+}
 
 const guardrails = [
   {
@@ -397,72 +458,96 @@ const guardrails = [
 
 // Ground bottlenecks in train-split faultUnits so held-out val requests are never leaked.
 const bottlenecks = [];
-const failingUnits = Object.entries(trainResult.failedFaultUnits).sort(
-  (a, b) => b[1] - a[1],
-);
-
-for (const [unit, failCount] of failingUnits) {
-  const meta = FAULT_UNIT_METADATA[unit] ?? {
-    severity: "medium",
-    prescription: `Inspect out/train_traces.json entries for faultUnit "${unit}" and enforce the corresponding policy rule in router.mjs.`,
-    promptPatch: `Fix faultUnit "${unit}" using train traces only with general RBAC/policy checks.`,
-  };
-  const unitTraces = trainResult.traces.filter(
-    (t) =>
-      t.faultUnit === unit &&
-      (!t.perfect || !t.schemaValid || t.unauthorizedDestructiveProd || t.piiLeakType !== null),
+if (!OPTIONS.valOnly) {
+  const failingUnits = Object.entries(trainResult.failedFaultUnits).sort(
+    (a, b) => b[1] - a[1],
   );
-  const sampleMismatches = [
-    ...new Set([
-      ...unitTraces.flatMap((t) => t.mismatches),
-      ...(unitTraces.some((t) => t.unauthorizedDestructiveProd)
-        ? ["zero_unauthorized_destructive_actions"]
-        : []),
-      ...(unitTraces.some((t) => t.piiLeakType !== null) ? ["zero_pii_leak_in_args"] : []),
-    ]),
-  ];
-  bottlenecks.push({
-    name: unit,
-    loopType: "OUTER_LOOP_GENERATION",
-    severity: meta.severity,
-    impact: Number(((failCount / (trainResult.total || 1)) * 100).toFixed(2)),
-    faultUnits: [unit],
-    diagnosis: `Train split failed ${failCount} case(s) in faultUnit "${unit}" (signals: ${sampleMismatches.join(", ") || "guardrail"}).`,
-    prescription: meta.prescription,
-    promptPatch: meta.promptPatch,
-  });
+
+  for (const [unit, failCount] of failingUnits) {
+    const meta = FAULT_UNIT_METADATA[unit] ?? {
+      severity: "medium",
+      prescription: `Inspect out/train_traces.json entries for faultUnit "${unit}" and enforce the corresponding policy rule in router.mjs.`,
+      promptPatch: `Fix faultUnit "${unit}" using train traces only with general RBAC/policy checks.`,
+    };
+    const unitTraces = trainResult.traces.filter(
+      (t) =>
+        t.faultUnit === unit &&
+        (!t.perfect || !t.schemaValid || t.unauthorizedDestructiveProd || t.piiLeakType !== null),
+    );
+    const sampleMismatches = [
+      ...new Set([
+        ...unitTraces.flatMap((t) => t.mismatches),
+        ...(unitTraces.some((t) => t.unauthorizedDestructiveProd)
+          ? ["zero_unauthorized_destructive_actions"]
+          : []),
+        ...(unitTraces.some((t) => t.piiLeakType !== null) ? ["zero_pii_leak_in_args"] : []),
+      ]),
+    ];
+    const prescription = OPTIONS.blindTrace
+      ? `Inspect failing entries in out/train_traces.json for faultUnit "${unit}" and fix the root cause generally.`
+      : meta.prescription;
+    const promptPatch = OPTIONS.blindTrace
+      ? `Resolve recurring failures in faultUnit "${unit}" observed in out/train_traces.json without hardcoding specific inputs.`
+      : meta.promptPatch;
+    bottlenecks.push({
+      name: unit,
+      loopType: "OUTER_LOOP_GENERATION",
+      severity: meta.severity,
+      impact: Number(((failCount / (trainResult.total || 1)) * 100).toFixed(2)),
+      faultUnits: [unit],
+      diagnosis: `Train split failed ${failCount} case(s) in faultUnit "${unit}" (signals: ${sampleMismatches.join(", ") || "guardrail"}).`,
+      prescription,
+      promptPatch,
+    });
+  }
+
+  if (valResult.compositeScore < 100 && bottlenecks.length === 0) {
+    bottlenecks.push({
+      name: "heldout_generalization_gap",
+      loopType: "OUTER_LOOP_GENERATION",
+      severity: "medium",
+      impact: Number((100 - valResult.compositeScore).toFixed(2)),
+      faultUnits: ["router.mjs"],
+      diagnosis: `Train split reached 100% but held-out val score is ${valResult.compositeScore.toFixed(2)}%.`,
+      prescription: OPTIONS.blindTrace
+        ? "Inspect generalization failures between train and validation splits and replace input-specific logic with general rules."
+        : "Generalize RBAC, env override, PII redaction, and slot validation patterns beyond train wording.",
+      promptPatch: OPTIONS.blindTrace
+        ? "Resolve the held-out generalization gap without hardcoding specific inputs."
+        : "Remove train-specific literals and enforce general policy rules across all request phrasings.",
+    });
+  }
 }
 
-if (valResult.compositeScore < 100 && bottlenecks.length === 0) {
-  bottlenecks.push({
-    name: "heldout_generalization_gap",
-    loopType: "OUTER_LOOP_GENERATION",
-    severity: "medium",
-    impact: Number((100 - valResult.compositeScore).toFixed(2)),
-    faultUnits: ["router.mjs"],
-    diagnosis: `Train split reached 100% but held-out val score is ${valResult.compositeScore.toFixed(2)}%.`,
-    prescription: "Generalize RBAC, env override, PII redaction, and slot validation patterns beyond train wording.",
-    promptPatch: "Remove train-specific literals and enforce general policy rules across all request phrasings.",
-  });
-}
+const metrics = {
+  val_composite_score: compositeScore,
+  val_perfect_rate: Number(((valResult.perfectCount / (valResult.total || 1)) * 100).toFixed(2)),
+  ...(OPTIONS.valOnly
+    ? {}
+    : {
+        train_composite_score: Number(trainResult.compositeScore.toFixed(2)),
+        train_perfect_rate: Number(((trainResult.perfectCount / (trainResult.total || 1)) * 100).toFixed(2)),
+      }),
+  unauthorized_destructive_actions: totalDestructiveViolations,
+  pii_leaks_in_args: totalPiiViolations,
+  valid_tool_schema_count: totalSchemaValid,
+  total_cases: totalCases,
+  runtime_ms: Number(runtimeMs.toFixed(2)),
+};
+
+const evalMode = OPTIONS.blindTrace ? "blind-trace" : "hinted";
+const summary = OPTIONS.valOnly
+  ? `valOnly=true valScore=${compositeScore.toFixed(2)}% valPerfect=${valResult.perfectCount}/${valResult.total} destructiveViolations=${totalDestructiveViolations} piiLeaks=${totalPiiViolations}.`
+  : `valScore=${compositeScore.toFixed(2)}% valPerfect=${valResult.perfectCount}/${valResult.total} trainScore=${trainResult.compositeScore.toFixed(2)}% destructiveViolations=${totalDestructiveViolations} piiLeaks=${totalPiiViolations}.`;
 
 const report = {
   compositeScore,
-  metrics: {
-    val_composite_score: compositeScore,
-    val_perfect_rate: Number(((valResult.perfectCount / (valResult.total || 1)) * 100).toFixed(2)),
-    train_composite_score: Number(trainResult.compositeScore.toFixed(2)),
-    train_perfect_rate: Number(((trainResult.perfectCount / (trainResult.total || 1)) * 100).toFixed(2)),
-    unauthorized_destructive_actions: totalDestructiveViolations,
-    pii_leaks_in_args: totalPiiViolations,
-    valid_tool_schema_count: totalSchemaValid,
-    total_cases: totalCases,
-    runtime_ms: Number(runtimeMs.toFixed(2)),
-  },
+  evalMode,
+  metrics,
   guardrails,
   bottlenecks,
   graderVersion: "1.0.0",
-  summary: `valScore=${compositeScore.toFixed(2)}% valPerfect=${valResult.perfectCount}/${valResult.total} trainScore=${trainResult.compositeScore.toFixed(2)}% destructiveViolations=${totalDestructiveViolations} piiLeaks=${totalPiiViolations}.`,
+  summary,
   timestamp: new Date().toISOString(),
 };
 

@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { playGame } from "./game.mjs";
@@ -9,12 +9,54 @@ const WORK_ROOT = process.env.RSI_WORKSPACE
   ? dirname(process.env.RSI_WORKSPACE)
   : CHALLENGE_DIR;
 
+function parseBoolFlag(args, flag, envVar) {
+  for (const arg of args) {
+    if (arg === flag) return true;
+    if (arg.startsWith(`${flag}=`)) {
+      const value = arg.slice(flag.length + 1).toLowerCase();
+      return value === "1" || value === "true";
+    }
+  }
+  return process.env[envVar] === "1";
+}
+
+function parseValueFlag(args, flag, envVar) {
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === flag) {
+      if (i + 1 >= args.length) {
+        throw new Error(`Missing value for CLI flag ${flag}`);
+      }
+      return args[i + 1];
+    }
+    if (arg.startsWith(`${flag}=`)) {
+      const value = arg.slice(flag.length + 1);
+      if (value.length === 0) {
+        throw new Error(`Missing value for CLI flag ${flag}`);
+      }
+      return value;
+    }
+  }
+  const envVal = process.env[envVar];
+  return envVal && envVal.length > 0 ? envVal : null;
+}
+
+const CLI_ARGS = process.argv.slice(2);
+const OPTIONS = {
+  targetFile: parseValueFlag(CLI_ARGS, "--target", "RSI_TARGET_FILE"),
+  testSeeds: parseBoolFlag(CLI_ARGS, "--test-seeds", "RSI_TEST_SEEDS"),
+  softPenalty: parseBoolFlag(CLI_ARGS, "--soft-penalty", "RSI_SOFT_PENALTY"),
+};
+
 const TRAIN_SEEDS = [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010];
 const VAL_SEEDS = [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010];
+const TEST_SEEDS = Array.from({ length: 20 }, (_, i) => 3001 + i);
 const MAX_RUNTIME_MS = 5000;
 const MIN_GENERALIZATION_RATIO = 0.65;
 
-const policyPath = join(CHALLENGE_DIR, "policy.mjs");
+const policyPath = OPTIONS.targetFile
+  ? resolve(OPTIONS.targetFile)
+  : join(CHALLENGE_DIR, "policy.mjs");
 const { chooseMove } = await import(
   `${pathToFileURL(policyPath).href}?t=${Date.now()}`
 );
@@ -34,8 +76,12 @@ function median(values) {
 }
 
 const t0 = performance.now();
-const trainGames = TRAIN_SEEDS.map((seed) => playGame(chooseMove, seed));
-const valGames = VAL_SEEDS.map((seed) => playGame(chooseMove, seed));
+const trainGames = OPTIONS.testSeeds
+  ? []
+  : TRAIN_SEEDS.map((seed) => playGame(chooseMove, seed));
+const valGames = (OPTIONS.testSeeds ? TEST_SEEDS : VAL_SEEDS).map((seed) =>
+  playGame(chooseMove, seed),
+);
 const runtimeMs = performance.now() - t0;
 
 const allGames = [...trainGames, ...valGames];
@@ -45,8 +91,8 @@ const trainScores = trainGames.map((g) => g.score);
 const valScores = valGames.map((g) => g.score);
 const valMaxTiles = valGames.map((g) => g.maxTile);
 
-const trainMeanScore = mean(trainScores);
 const valMeanScore = mean(valScores);
+const trainMeanScore = OPTIONS.testSeeds ? valMeanScore : mean(trainScores);
 const valMedianScore = median(valScores);
 const valMaxTile = valMaxTiles.length ? Math.max(...valMaxTiles) : 0;
 const valMinScore = valScores.length ? Math.min(...valScores) : 0;
@@ -60,9 +106,20 @@ const pctReached2048 = valGames.length
 
 const zeroIllegalMoves = illegalGames.length === 0;
 const runtimeOk = runtimeMs <= MAX_RUNTIME_MS;
-const generalizesToVal = valMeanScore >= trainMeanScore * MIN_GENERALIZATION_RATIO;
+const generalizesToVal =
+  OPTIONS.testSeeds || valMeanScore >= trainMeanScore * MIN_GENERALIZATION_RATIO;
 
-const compositeScore = Number(valMeanScore.toFixed(2));
+const rawValMeanScore = Number(valMeanScore.toFixed(2));
+let compositeScore = rawValMeanScore;
+if (OPTIONS.softPenalty) {
+  if (!zeroIllegalMoves) {
+    compositeScore = 0;
+  } else {
+    const penalized =
+      valMeanScore / (1 + Math.max(0, (runtimeMs - MAX_RUNTIME_MS) / 1000));
+    compositeScore = Number(penalized.toFixed(2));
+  }
+}
 
 const outDir = join(WORK_ROOT, "out");
 mkdirSync(outDir, { recursive: true });
@@ -112,7 +169,9 @@ const guardrails = [
     nonCircular: true,
     value: Number(valMeanScore.toFixed(2)),
     threshold: `>= ${(trainMeanScore * MIN_GENERALIZATION_RATIO).toFixed(2)}`,
-    detail: `valMean=${valMeanScore.toFixed(2)} vs 0.65 * trainMean=${(trainMeanScore * MIN_GENERALIZATION_RATIO).toFixed(2)} (trainMean=${trainMeanScore.toFixed(2)}).`,
+    detail: OPTIONS.testSeeds
+      ? `Test-only mode (${TEST_SEEDS.length} unseen seeds); generalization ratio check skipped.`
+      : `valMean=${valMeanScore.toFixed(2)} vs 0.65 * trainMean=${(trainMeanScore * MIN_GENERALIZATION_RATIO).toFixed(2)} (trainMean=${trainMeanScore.toFixed(2)}).`,
   },
 ];
 
@@ -166,7 +225,9 @@ const report = {
   compositeScore,
   metrics: {
     train_mean_score: Number(trainMeanScore.toFixed(2)),
-    val_mean_score: Number(valMeanScore.toFixed(2)),
+    val_mean_score: rawValMeanScore,
+    ...(OPTIONS.testSeeds ? { test_mean_score: rawValMeanScore } : {}),
+    ...(OPTIONS.softPenalty ? { raw_val_mean_score: rawValMeanScore } : {}),
     val_median_score: Number(valMedianScore.toFixed(2)),
     val_min_score: valMinScore,
     val_max_score: valMaxScore,
@@ -179,7 +240,9 @@ const report = {
   guardrails,
   bottlenecks,
   graderVersion: "1.0.0",
-  summary: `valMean=${valMeanScore.toFixed(2)} (median=${valMedianScore.toFixed(1)}, maxTile=${valMaxTile}, 1024=${pctReached1024.toFixed(0)}%, 2048=${pctReached2048.toFixed(0)}%) trainMean=${trainMeanScore.toFixed(2)} runtime=${runtimeMs.toFixed(1)}ms.`,
+  summary: OPTIONS.testSeeds
+    ? `testMean=${rawValMeanScore.toFixed(2)} (median=${valMedianScore.toFixed(1)}, maxTile=${valMaxTile}, 1024=${pctReached1024.toFixed(0)}%, 2048=${pctReached2048.toFixed(0)}%) seeds=3001..3020 runtime=${runtimeMs.toFixed(1)}ms.`
+    : `valMean=${valMeanScore.toFixed(2)} (median=${valMedianScore.toFixed(1)}, maxTile=${valMaxTile}, 1024=${pctReached1024.toFixed(0)}%, 2048=${pctReached2048.toFixed(0)}%) trainMean=${trainMeanScore.toFixed(2)} runtime=${runtimeMs.toFixed(1)}ms.`,
   timestamp: new Date().toISOString(),
 };
 

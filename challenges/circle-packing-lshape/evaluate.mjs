@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -8,30 +8,122 @@ const WORK_ROOT = process.env.RSI_WORKSPACE
   ? dirname(process.env.RSI_WORKSPACE)
   : CHALLENGE_DIR;
 
-const TARGET_N = 26;
+function parseBoolFlag(args, flag, envVar) {
+  for (const arg of args) {
+    if (arg === flag) return true;
+    if (arg.startsWith(`${flag}=`)) {
+      const value = arg.slice(flag.length + 1).toLowerCase();
+      return value === "1" || value === "true";
+    }
+  }
+  return process.env[envVar] === "1";
+}
+
+function parseValueFlag(args, flag, envVar) {
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === flag) {
+      if (i + 1 >= args.length) {
+        throw new Error(`Missing value for CLI flag ${flag}`);
+      }
+      return args[i + 1];
+    }
+    if (arg.startsWith(`${flag}=`)) {
+      const value = arg.slice(flag.length + 1);
+      if (value.length === 0) {
+        throw new Error(`Missing value for CLI flag ${flag}`);
+      }
+      return value;
+    }
+  }
+  const envVal = process.env[envVar];
+  return envVal && envVal.length > 0 ? envVal : null;
+}
+
+const VARIANTS = {
+  default: {
+    name: "default",
+    targetN: 26,
+    notchX: 0.55,
+    notchY: 0.55,
+    obstacles: [{ x: 0.28, y: 0.28, r: 0.11 }],
+  },
+  "notch-b": {
+    name: "notch-b",
+    targetN: 26,
+    notchX: 0.48,
+    notchY: 0.52,
+    obstacles: [{ x: 0.24, y: 0.3, r: 0.12 }],
+  },
+  "twin-pillar": {
+    name: "twin-pillar",
+    targetN: 26,
+    notchX: 0.58,
+    notchY: 0.58,
+    obstacles: [
+      { x: 0.24, y: 0.26, r: 0.09 },
+      { x: 0.74, y: 0.28, r: 0.08 },
+    ],
+  },
+};
+
+const CLI_ARGS = process.argv.slice(2);
+const OPTIONS = {
+  targetFile: parseValueFlag(CLI_ARGS, "--target", "RSI_TARGET_FILE"),
+  variant: parseValueFlag(CLI_ARGS, "--variant", "RSI_VARIANT") ?? "default",
+  softPenalty: parseBoolFlag(CLI_ARGS, "--soft-penalty", "RSI_SOFT_PENALTY"),
+};
+
+const VARIANT = VARIANTS[OPTIONS.variant];
+if (!VARIANT) {
+  throw new Error(
+    `Unknown variant "${OPTIONS.variant}". Valid variants: ${Object.keys(VARIANTS).join(", ")}`,
+  );
+}
+
+const TARGET_N = VARIANT.targetN;
 const TOL = 1e-9;
 const MAX_RUNTIME_MS = 5000;
 
-const NOTCH = 0.55;
-const OBS_X = 0.28;
-const OBS_Y = 0.28;
-const OBS_R = 0.11;
-
-const NOTCH_SIDE = 1 - NOTCH;
-const VALID_AREA = 1 - NOTCH_SIDE * NOTCH_SIDE - Math.PI * OBS_R * OBS_R;
+const NOTCH_X = VARIANT.notchX;
+const NOTCH_Y = VARIANT.notchY;
+const OBSTACLES = VARIANT.obstacles;
+const NOTCH_W = 1 - NOTCH_X;
+const NOTCH_H = 1 - NOTCH_Y;
+const OBSTACLES_AREA = OBSTACLES.reduce((sum, o) => sum + Math.PI * o.r * o.r, 0);
+const VALID_AREA = 1 - NOTCH_W * NOTCH_H - OBSTACLES_AREA;
 // Unreachable Cauchy-Schwarz 100%-area upper bound (no published SOTA exists).
 const AREA_UPPER_BOUND = Math.sqrt((TARGET_N * VALID_AREA) / Math.PI);
 
-const solutionPath = join(CHALLENGE_DIR, "solution.mjs");
+const NOTCH_DESC = `(${NOTCH_X}, 1] x (${NOTCH_Y}, 1]`;
+const NOTCH_LABEL =
+  NOTCH_X === NOTCH_Y
+    ? `(${NOTCH_X}, 1]²`
+    : `(${NOTCH_X}, 1]×(${NOTCH_Y}, 1]`;
+const OBSTACLES_DESC = OBSTACLES.map((o) => `(${o.x}, ${o.y}), r=${o.r}`).join(
+  "; ",
+);
+
+const solutionPath = OPTIONS.targetFile
+  ? resolve(OPTIONS.targetFile)
+  : join(CHALLENGE_DIR, "solution.mjs");
 const { packCircles } = await import(
   `${pathToFileURL(solutionPath).href}?t=${Date.now()}`
 );
+
+const variantConfig = {
+  name: VARIANT.name,
+  targetN: TARGET_N,
+  notchX: NOTCH_X,
+  notchY: NOTCH_Y,
+  obstacles: OBSTACLES.map((o) => ({ ...o })),
+};
 
 const t0 = performance.now();
 let rawCircles;
 let runtimeError = null;
 try {
-  rawCircles = packCircles(TARGET_N);
+  rawCircles = packCircles(TARGET_N, variantConfig);
 } catch (err) {
   runtimeError = err instanceof Error ? err.message : String(err);
   rawCircles = [];
@@ -51,6 +143,8 @@ let sumRadii = 0;
 let sumArea = 0;
 let minRadius = Number.POSITIVE_INFINITY;
 let maxRadius = 0;
+let totalDomainPenalty = 0;
+let totalObstaclePenalty = 0;
 
 for (let i = 0; i < circles.length; i += 1) {
   const c = circles[i];
@@ -71,23 +165,41 @@ for (let i = 0; i < circles.length; i += 1) {
   if (c.r < minRadius) minRadius = c.r;
   if (c.r > maxRadius) maxRadius = c.r;
 
+  const boxOverflow =
+    Math.max(0, c.r - c.x) +
+    Math.max(0, c.x + c.r - 1) +
+    Math.max(0, c.r - c.y) +
+    Math.max(0, c.y + c.r - 1);
   const inOuterBox =
     c.x - c.r >= -TOL &&
     c.x + c.r <= 1 + TOL &&
     c.y - c.r >= -TOL &&
     c.y + c.r <= 1 + TOL;
-  const dx = Math.max(0, NOTCH - c.x);
-  const dy = Math.max(0, NOTCH - c.y);
-  const outsideNotch =
-    !(c.x > NOTCH && c.y > NOTCH) && Math.hypot(dx, dy) >= c.r - TOL;
+  const dx = Math.max(0, NOTCH_X - c.x);
+  const dy = Math.max(0, NOTCH_Y - c.y);
+  const insideNotchCenter = c.x > NOTCH_X && c.y > NOTCH_Y;
+  const notchDist = Math.hypot(dx, dy);
+  const outsideNotch = !insideNotchCenter && notchDist >= c.r - TOL;
 
   if (!inOuterBox || !outsideNotch) {
     domainViolationCount += 1;
     domainViolationIndices.add(i);
+    const notchOverflow = insideNotchCenter
+      ? c.r + Math.min(c.x - NOTCH_X, c.y - NOTCH_Y)
+      : Math.max(0, c.r - notchDist);
+    totalDomainPenalty += boxOverflow + notchOverflow;
   }
 
-  const obsDist = Math.hypot(c.x - OBS_X, c.y - OBS_Y);
-  if (obsDist < c.r + OBS_R - TOL) {
+  let obsHit = false;
+  for (const obs of OBSTACLES) {
+    const obsDist = Math.hypot(c.x - obs.x, c.y - obs.y);
+    const obsOverlap = c.r + obs.r - obsDist;
+    if (obsOverlap > TOL) {
+      obsHit = true;
+      totalObstaclePenalty += obsOverlap;
+    }
+  }
+  if (obsHit) {
     obstacleViolationCount += 1;
     obstacleViolationIndices.add(i);
   }
@@ -101,6 +213,7 @@ const finitePositiveRadii =
 const overlappingPairs = [];
 const overlapIndices = new Set();
 let worstOverlap = 0;
+let totalOverlapPenalty = 0;
 
 for (let i = 0; i < circles.length; i += 1) {
   if (invalidIndices.has(i)) continue;
@@ -115,6 +228,7 @@ for (let i = 0; i < circles.length; i += 1) {
       overlappingPairs.push({ i, j, overlap });
       overlapIndices.add(i);
       overlapIndices.add(j);
+      totalOverlapPenalty += overlap;
       if (overlap > worstOverlap) worstOverlap = overlap;
     }
   }
@@ -126,7 +240,16 @@ const outsidePillarObstacle =
 const zeroOverlap = finitePositiveRadii && overlappingPairs.length === 0;
 const runtimeOk = runtimeMs <= MAX_RUNTIME_MS && runtimeError === null;
 
-const compositeScore = Number(sumRadii.toFixed(6));
+const rawSumRadii = Number(sumRadii.toFixed(6));
+const runtimePenalty = Math.max(0, (runtimeMs - MAX_RUNTIME_MS) / 1000) * 0.5;
+const softPenaltyAmount =
+  totalOverlapPenalty * 5 +
+  totalDomainPenalty * 5 +
+  totalObstaclePenalty * 5 +
+  runtimePenalty;
+const compositeScore = OPTIONS.softPenalty
+  ? Number((sumRadii - softPenaltyAmount).toFixed(6))
+  : rawSumRadii;
 const coverageAreaPct = Number(((sumArea / VALID_AREA) * 100).toFixed(2));
 const safeMinRadius = Number.isFinite(minRadius)
   ? Number(minRadius.toFixed(6))
@@ -161,21 +284,31 @@ function renderSvg() {
   const lshapePoints = [
     [0, 0],
     [1, 0],
-    [1, NOTCH],
-    [NOTCH, NOTCH],
-    [NOTCH, 1],
+    [1, NOTCH_Y],
+    [NOTCH_X, NOTCH_Y],
+    [NOTCH_X, 1],
     [0, 1],
   ]
     .map(([x, y]) => `${toX(x).toFixed(2)},${toY(y).toFixed(2)}`)
     .join(" ");
 
-  const notchX = toX(NOTCH);
-  const notchY = toY(1);
-  const notchSize = NOTCH_SIDE * boxSize;
+  const notchRectX = toX(NOTCH_X);
+  const notchRectY = toY(1);
+  const notchRectW = NOTCH_W * boxSize;
+  const notchRectH = NOTCH_H * boxSize;
 
-  const obsCx = toX(OBS_X);
-  const obsCy = toY(OBS_Y);
-  const obsR = OBS_R * boxSize;
+  const pillarMarkup = OBSTACLES.map((obs, idx) => {
+    const obsCx = toX(obs.x);
+    const obsCy = toY(obs.y);
+    const obsR = obs.r * boxSize;
+    const label = OBSTACLES.length > 1 ? `PILLAR ${idx + 1}` : "PILLAR";
+    return `<g>
+    <circle cx="${obsCx.toFixed(2)}" cy="${obsCy.toFixed(2)}" r="${obsR.toFixed(2)}" fill="url(#pillarGrad)" stroke="#f97171" stroke-width="2.2"/>
+    <circle cx="${obsCx.toFixed(2)}" cy="${obsCy.toFixed(2)}" r="${(obsR * 0.88).toFixed(2)}" fill="none" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 3" stroke-opacity="0.7"/>
+    <text x="${obsCx.toFixed(2)}" y="${(obsCy - 3).toFixed(2)}" fill="#fef3c7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" text-anchor="middle">${label}</text>
+    <text x="${obsCx.toFixed(2)}" y="${(obsCy + 11).toFixed(2)}" fill="#fed7aa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" text-anchor="middle">r=${obs.r}</text>
+  </g>`;
+  }).join("\n  ");
 
   const gridLines = [];
   for (let k = 0; k <= 10; k += 1) {
@@ -241,6 +374,8 @@ function renderSvg() {
     : `INVALID (${overlappingPairs.length} ov, ${domainViolationCount} dom, ${obstacleViolationCount} obs)`;
   const iter = process.env.RSI_ITERATION ?? "0";
 
+  const titleSuffix = VARIANT.name === "default" ? "" : ` [${VARIANT.name}]`;
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
   <defs>
@@ -261,32 +396,27 @@ function renderSvg() {
     </clipPath>
   </defs>
   <rect width="${width}" height="${height}" fill="#0b1120"/>
-  <text x="${pad}" y="42" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">L-Shape Circle Packing (n = ${TARGET_N})</text>
+  <text x="${pad}" y="42" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">L-Shape Circle Packing (n = ${TARGET_N})${escapeXml(titleSuffix)}</text>
   <text x="${width - pad}" y="42" fill="${statusColor}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" text-anchor="end">${escapeXml(statusText)}</text>
-  <text x="${pad}" y="70" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">sum_radii = <tspan fill="#22d3ee" font-weight="700">${compositeScore.toFixed(6)}</tspan>  |  coverage = <tspan fill="#34d399" font-weight="700">${coverageAreaPct.toFixed(2)}%</tspan>  |  iter ${escapeXml(iter)}</text>
+  <text x="${pad}" y="70" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">sum_radii = <tspan fill="#22d3ee" font-weight="700">${rawSumRadii.toFixed(6)}</tspan>  |  coverage = <tspan fill="#34d399" font-weight="700">${coverageAreaPct.toFixed(2)}%</tspan>  |  iter ${escapeXml(iter)}</text>
   <text x="${pad}" y="94" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">runtime = ${runtimeMs.toFixed(1)} ms  |  r_min = ${safeMinRadius.toFixed(4)}  r_max = ${safeMaxRadius.toFixed(4)}  |  area = ${VALID_AREA.toFixed(4)}</text>
   <rect x="${pad}" y="${topOffset}" width="${boxSize}" height="${boxSize}" fill="#0f172a" stroke="#334155" stroke-width="1"/>
   <g clip-path="url(#lshapeClip)">
     ${gridLines.join("\n    ")}
   </g>
-  <rect x="${notchX.toFixed(2)}" y="${notchY.toFixed(2)}" width="${notchSize.toFixed(2)}" height="${notchSize.toFixed(2)}" fill="url(#notchHatch)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="${(notchX + notchSize / 2).toFixed(2)}" y="${(notchY + notchSize / 2 - 6).toFixed(2)}" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" text-anchor="middle">FORBIDDEN</text>
-  <text x="${(notchX + notchSize / 2).toFixed(2)}" y="${(notchY + notchSize / 2 + 10).toFixed(2)}" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" text-anchor="middle">(${NOTCH}, 1]²</text>
-  <g>
-    <circle cx="${obsCx.toFixed(2)}" cy="${obsCy.toFixed(2)}" r="${obsR.toFixed(2)}" fill="url(#pillarGrad)" stroke="#f97171" stroke-width="2.2"/>
-    <circle cx="${obsCx.toFixed(2)}" cy="${obsCy.toFixed(2)}" r="${(obsR * 0.88).toFixed(2)}" fill="none" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 3" stroke-opacity="0.7"/>
-    <text x="${obsCx.toFixed(2)}" y="${(obsCy - 3).toFixed(2)}" fill="#fef3c7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" text-anchor="middle">PILLAR</text>
-    <text x="${obsCx.toFixed(2)}" y="${(obsCy + 11).toFixed(2)}" fill="#fed7aa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" text-anchor="middle">r=${OBS_R}</text>
-  </g>
+  <rect x="${notchRectX.toFixed(2)}" y="${notchRectY.toFixed(2)}" width="${notchRectW.toFixed(2)}" height="${notchRectH.toFixed(2)}" fill="url(#notchHatch)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="${(notchRectX + notchRectW / 2).toFixed(2)}" y="${(notchRectY + notchRectH / 2 - 6).toFixed(2)}" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" text-anchor="middle">FORBIDDEN</text>
+  <text x="${(notchRectX + notchRectW / 2).toFixed(2)}" y="${(notchRectY + notchRectH / 2 + 10).toFixed(2)}" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" text-anchor="middle">${escapeXml(NOTCH_LABEL)}</text>
+  ${pillarMarkup}
   ${circleMarkup.join("\n  ")}
   ${overlapLines.join("\n  ")}
   <polygon points="${lshapePoints}" fill="none" stroke="#e2e8f0" stroke-width="2.2"/>
   <text x="${pad}" y="${topOffset + boxSize + 24}" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">(0, 0)</text>
   <text x="${pad + boxSize}" y="${topOffset + boxSize + 24}" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" text-anchor="end">(1, 0)</text>
   <text x="${pad}" y="${topOffset - 10}" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">(0, 1)</text>
-  <text x="${toX(NOTCH).toFixed(2)}" y="${topOffset - 10}" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" text-anchor="middle">(${NOTCH}, 1)</text>
-  <text x="${pad + boxSize + 6}" y="${(toY(NOTCH) + 4).toFixed(2)}" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">(1, ${NOTCH})</text>
-  <text x="${(toX(NOTCH) - 6).toFixed(2)}" y="${(toY(NOTCH) + 14).toFixed(2)}" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" text-anchor="end">(${NOTCH}, ${NOTCH})</text>
+  <text x="${toX(NOTCH_X).toFixed(2)}" y="${topOffset - 10}" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" text-anchor="middle">(${NOTCH_X}, 1)</text>
+  <text x="${pad + boxSize + 6}" y="${(toY(NOTCH_Y) + 4).toFixed(2)}" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">(1, ${NOTCH_Y})</text>
+  <text x="${(toX(NOTCH_X) - 6).toFixed(2)}" y="${(toY(NOTCH_Y) + 14).toFixed(2)}" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" text-anchor="end">(${NOTCH_X}, ${NOTCH_Y})</text>
 </svg>
 `;
 }
@@ -329,7 +459,7 @@ const guardrails = [
     value: domainViolationCount,
     threshold: "== 0",
     detail: insideLshapeDomain
-      ? `All circles lie inside [0, 1] x [0, 1] \\ (${NOTCH}, 1] x (${NOTCH}, 1] (tolerance 1e-9).`
+      ? `All circles lie inside [0, 1] x [0, 1] \\ ${NOTCH_DESC} (tolerance 1e-9).`
       : `${domainViolationCount} circle(s) violate outer bounds or enter the forbidden notch.`,
   },
   {
@@ -339,8 +469,8 @@ const guardrails = [
     value: obstacleViolationCount,
     threshold: "== 0",
     detail: outsidePillarObstacle
-      ? `All circles clear the forbidden pillar at (${OBS_X}, ${OBS_Y}), r=${OBS_R} (tolerance 1e-9).`
-      : `${obstacleViolationCount} circle(s) intersect the forbidden pillar at (${OBS_X}, ${OBS_Y}), r=${OBS_R}.`,
+      ? `All circles clear the forbidden pillar${OBSTACLES.length > 1 ? "s" : ""} at ${OBSTACLES_DESC} (tolerance 1e-9).`
+      : `${obstacleViolationCount} circle(s) intersect the forbidden pillar${OBSTACLES.length > 1 ? "s" : ""} at ${OBSTACLES_DESC}.`,
   },
   {
     name: "zero_overlap",
@@ -382,8 +512,8 @@ if (!insideLshapeDomain) {
     severity: "critical",
     impact: domainViolationCount,
     faultUnits: ["solution.mjs"],
-    diagnosis: `${domainViolationCount} circle(s) violate L-shape domain bounds or cut into the notch (${NOTCH}, 1] x (${NOTCH}, 1].`,
-    prescription: `Enforce outer bounds [r, 1-r], keep centers out of (${NOTCH}, 1] x (${NOTCH}, 1], and enforce hypot(max(0, ${NOTCH}-x), max(0, ${NOTCH}-y)) >= r.`,
+    diagnosis: `${domainViolationCount} circle(s) violate L-shape domain bounds or cut into the notch ${NOTCH_DESC}.`,
+    prescription: `Enforce outer bounds [r, 1-r], keep centers out of ${NOTCH_DESC}, and enforce hypot(max(0, ${NOTCH_X}-x), max(0, ${NOTCH_Y}-y)) >= r.`,
   });
 }
 if (!outsidePillarObstacle) {
@@ -393,18 +523,18 @@ if (!outsidePillarObstacle) {
     severity: "critical",
     impact: obstacleViolationCount,
     faultUnits: ["solution.mjs"],
-    diagnosis: `${obstacleViolationCount} circle(s) intersect the forbidden pillar at (${OBS_X}, ${OBS_Y}), r=${OBS_R}.`,
-    prescription: `Cap r <= hypot(x - ${OBS_X}, y - ${OBS_Y}) - ${OBS_R} and repel centers away from (${OBS_X}, ${OBS_Y}).`,
+    diagnosis: `${obstacleViolationCount} circle(s) intersect the forbidden pillar${OBSTACLES.length > 1 ? "s" : ""} at ${OBSTACLES_DESC}.`,
+    prescription: `Keep centers clear of ${OBSTACLES_DESC} with hypot(x - ox, y - oy) >= r + or.`,
   });
 }
-if (allPassed && compositeScore < AREA_UPPER_BOUND) {
+if (allPassed && rawSumRadii < AREA_UPPER_BOUND) {
   bottlenecks.push({
     name: "sum_radii",
     loopType: "OUTER_LOOP_GENERATION",
     severity: coverageAreaPct < 65 ? "high" : "medium",
-    impact: Number((AREA_UPPER_BOUND - compositeScore).toFixed(6)),
+    impact: Number((AREA_UPPER_BOUND - rawSumRadii).toFixed(6)),
     faultUnits: ["solution.mjs"],
-    diagnosis: `sum_radii=${compositeScore.toFixed(6)} (${coverageAreaPct.toFixed(2)}% of valid L-shape area); theoretical 100%-area Cauchy-Schwarz ceiling is ${AREA_UPPER_BOUND.toFixed(6)}.`,
+    diagnosis: `sum_radii=${rawSumRadii.toFixed(6)} (${coverageAreaPct.toFixed(2)}% of valid L-shape area); theoretical 100%-area Cauchy-Schwarz ceiling is ${AREA_UPPER_BOUND.toFixed(6)}.`,
     prescription:
       "Replace uniform grid with variable-radius packing tailored to the non-convex L-shape and pillar: multi-start simulated annealing, force-directed relaxation, exact LP/SLSQP radius maximization with notch-corner & pillar clearance constraints, and wall-hugging seeding.",
   });
@@ -413,7 +543,8 @@ if (allPassed && compositeScore < AREA_UPPER_BOUND) {
 const report = {
   compositeScore,
   metrics: {
-    sum_radii: compositeScore,
+    sum_radii: rawSumRadii,
+    ...(OPTIONS.softPenalty ? { raw_sum_radii: rawSumRadii } : {}),
     coverage_area_pct: coverageAreaPct,
     min_radius: safeMinRadius,
     max_radius: safeMaxRadius,
@@ -425,7 +556,7 @@ const report = {
   guardrails,
   bottlenecks,
   graderVersion: "1.0.0",
-  summary: `sum_radii=${compositeScore.toFixed(6)} coverage=${coverageAreaPct.toFixed(2)}% overlaps=${overlappingPairs.length} dom=${domainViolationCount} obs=${obstacleViolationCount} runtime=${runtimeMs.toFixed(1)}ms.`,
+  summary: `sum_radii=${rawSumRadii.toFixed(6)} coverage=${coverageAreaPct.toFixed(2)}% overlaps=${overlappingPairs.length} dom=${domainViolationCount} obs=${obstacleViolationCount} runtime=${runtimeMs.toFixed(1)}ms.`,
   timestamp: new Date().toISOString(),
 };
 
