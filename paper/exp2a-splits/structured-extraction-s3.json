@@ -18,7 +18,7 @@
       "id": "tr-doc-11",
       "category": "tax_inclusive_subtotal",
       "faultUnit": "tax_inclusive_subtotal",
-      "docText": "TAX INVOICE\nInvoice #: AU-11820\nVendor: Outback Solar Pty\nDate: 2026-06-18\nCurrency: AUD\nNote: Prices and total are GST-inclusive (10% GST included).\n\nItems:\n- Inverter Inspection | qty: 1 | unit: A$550.00\n\nTotal (incl. 10% tax): A$550.00"
+      "docText": "TAX INVOICE\nInvoice #: AU-11820\nVendor: Outback Solar Pty\nDate: 2026-06-18\nNote: Prices and total are GST-inclusive (10% GST included).\n\nItems:\n- Inverter Inspection | qty: 1 | unit: A$550.00\n\nTotal (incl. 10% tax): A$550.00"
     },
     {
       "id": "tr-doc-12",

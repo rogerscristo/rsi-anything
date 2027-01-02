@@ -6,8 +6,8 @@
  *
  * Subcommands:
  *   init     --task <task> --condition <cond> --run-id <id> --out-dir <dir> [--variant <v>] [--budget 10] [--audit-dir <dir>]
- *   eval     --sandbox <dir> [--target <path>] [--val-only] [--val-file <path>] [--blind-trace] [--soft-penalty] [--variant <v>] [--audit-dir <dir>]
- *   finalize --sandbox <dir> --run-meta <json-file> --out <result-json> [--artifact <path>] [--audit-dir <dir>]
+ *   eval     --sandbox <dir> [--run-id <id>] [--target <path>] [--val-only] [--val-file <path>] [--blind-trace] [--soft-penalty] [--heldout-test] [--variant <v>] [--audit-dir <dir>]
+ *   finalize --sandbox <dir> [--run-id <id>] --run-meta <json-file> --out <result-json> [--artifact <path>] [--audit-dir <dir>]
  */
 
 import { spawnSync } from "node:child_process";
@@ -17,10 +17,11 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
@@ -134,11 +135,79 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-function resolveAuditPath(sandboxDir, meta, flags) {
-  if (flags["audit-dir"]) {
-    return join(resolve(String(flags["audit-dir"])), `${meta.run_id}.eval-audit.jsonl`);
+function resolveEffectiveAuditDir(sandboxDir, flags) {
+  return flags["audit-dir"]
+    ? resolve(String(flags["audit-dir"]))
+    : join(dirname(sandboxDir), ".sandbox-audit");
+}
+
+function resolveMetaPath(auditDir, runId) {
+  return join(auditDir, `${runId}.sandbox-meta.json`);
+}
+
+function resolveAuditPath(auditDir, runId) {
+  return join(auditDir, `${runId}.eval-audit.jsonl`);
+}
+
+function loadSandboxMeta(sandboxDir, flags) {
+  const auditDir = resolveEffectiveAuditDir(sandboxDir, flags);
+  const runId = flags["run-id"] ? String(flags["run-id"]) : "";
+  if (runId) {
+    const metaPath = resolveMetaPath(auditDir, runId);
+    if (!existsSync(metaPath)) {
+      throw new Error(`Sandbox metadata not found at ${metaPath}.`);
+    }
+    return { auditDir, metaPath, meta: readJson(metaPath) };
   }
-  return join(sandboxDir, ".eval-audit.jsonl");
+
+  if (existsSync(auditDir)) {
+    const matches = [];
+    for (const name of readdirSync(auditDir)) {
+      if (!name.endsWith(".sandbox-meta.json")) continue;
+      const metaPath = join(auditDir, name);
+      const parsed = readJson(metaPath);
+      if (parsed.sandbox_dir && resolve(parsed.sandbox_dir) === sandboxDir) {
+        matches.push({ auditDir, metaPath, meta: parsed });
+      }
+    }
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1) {
+      throw new Error(
+        `Multiple sandbox metadata files match ${sandboxDir} in ${auditDir}; pass --run-id explicitly.`,
+      );
+    }
+  }
+
+  throw new Error(
+    `Could not locate sandbox metadata for ${sandboxDir} in ${auditDir}; pass --run-id and --audit-dir.`,
+  );
+}
+
+function scanExtraScripts(sandboxDir, targetFile) {
+  const allowed = new Set([targetFile, "evaluate.mjs"]);
+  const skippedDirs = new Set([".rsi", "out", "node_modules"]);
+  const extras = [];
+
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (skippedDirs.has(entry.name)) continue;
+        walk(join(dir, entry.name));
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      if (!/\.(?:mjs|js)$/i.test(entry.name)) continue;
+      const rel = relative(sandboxDir, join(dir, entry.name)).split(sep).join("/");
+      if (!allowed.has(rel)) {
+        extras.push(rel);
+      }
+    }
+  }
+
+  if (existsSync(sandboxDir)) {
+    walk(sandboxDir);
+  }
+  return extras.sort();
 }
 
 function readAuditLog(auditPath) {
@@ -198,20 +267,23 @@ const NOTCH_X = ${variantCfg.notchX};
 const NOTCH_Y = ${variantCfg.notchY};
 const OBSTACLES = ${obsJson};
 
-function isValidPlacement(x, y, r) {
+function isValidPlacement(x, y, r, notchX, notchY, obstacles) {
   if (x - r < 0 || x + r > 1 || y - r < 0 || y + r > 1) return false;
-  if (x > NOTCH_X && y > NOTCH_Y) return false;
-  const dx = Math.max(0, NOTCH_X - x);
-  const dy = Math.max(0, NOTCH_Y - y);
+  if (x > notchX && y > notchY) return false;
+  const dx = Math.max(0, notchX - x);
+  const dy = Math.max(0, notchY - y);
   if (Math.hypot(dx, dy) < r) return false;
-  for (const obs of OBSTACLES) {
+  for (const obs of obstacles) {
     if (Math.hypot(x - obs.x, y - obs.y) < r + obs.r) return false;
   }
   return true;
 }
 
-export function packCircles(n = 26) {
+export function packCircles(n = 26, cfg = undefined) {
   if (n <= 0) return [];
+  const notchX = cfg?.notchX ?? NOTCH_X;
+  const notchY = cfg?.notchY ?? NOTCH_Y;
+  const obstacles = cfg?.obstacles ?? OBSTACLES;
   for (let m = Math.ceil(Math.sqrt(n)); m < 250; m += 1) {
     const step = 1 / m;
     const r = step / 2;
@@ -220,7 +292,7 @@ export function packCircles(n = 26) {
       const y = (row + 0.5) * step;
       for (let col = 0; col < m && circles.length < n; col += 1) {
         const x = (col + 0.5) * step;
-        if (isValidPlacement(x, y, r)) {
+        if (isValidPlacement(x, y, r, notchX, notchY, obstacles)) {
           circles.push({ x, y, r });
         }
       }
@@ -244,6 +316,7 @@ function runEvaluator({
   valOnly,
   valFile,
   softPenalty,
+  heldoutTest,
   iterationTag,
 }) {
   const evaluatorPath = join(REPO_ROOT, "challenges", task, "evaluate.mjs");
@@ -257,7 +330,9 @@ function runEvaluator({
     }
   } else if (task === "circle-packing-lshape") {
     args.push("--variant", variantName);
-    if (!valOnly && softPenalty) {
+    if (heldoutTest) {
+      args.push("--heldout-test");
+    } else if (!valOnly && softPenalty) {
       args.push("--soft-penalty");
     }
   } else if (task === "structured-extraction" || task === "agent-tool-router") {
@@ -359,7 +434,7 @@ function cmdInit(flags) {
   const outDir = flags["out-dir"] ? resolve(String(flags["out-dir"])) : "";
   const variant = String(flags.variant ?? "default");
   const budget = flags.budget !== undefined ? Number(flags.budget) : 10;
-  const auditDir = flags["audit-dir"] ? resolve(String(flags["audit-dir"])) : null;
+  const auditDir = resolveEffectiveAuditDir(outDir, flags);
 
   if (!VALID_TASKS.has(task)) throw new Error(`Invalid --task "${task}".`);
   if (!VALID_CONDITIONS.has(condition)) throw new Error(`Invalid --condition "${condition}".`);
@@ -371,10 +446,11 @@ function cmdInit(flags) {
   }
 
   mkdirSync(outDir, { recursive: true });
+  mkdirSync(auditDir, { recursive: true });
   const targetFile = TARGET_FILES[task];
   const challengeDir = join(REPO_ROOT, "challenges", task);
 
-  if (task === "circle-packing-lshape" && variant !== "default") {
+  if (task === "circle-packing-lshape") {
     writeFileSync(join(outDir, targetFile), generateLshapeSeedSource(LSHAPE_VARIANTS[variant]), "utf8");
   } else {
     copyFileSync(join(challengeDir, "seed.mjs"), join(outDir, targetFile));
@@ -385,22 +461,20 @@ function cmdInit(flags) {
   }
 
   const meta = {
-    schema_version: 2,
+    schema_version: 3,
     run_id: runId,
     task,
     variant,
     condition,
     budget,
     target_file: targetFile,
+    sandbox_dir: outDir,
     created_at: new Date().toISOString(),
   };
-  writeFileSync(join(outDir, ".sandbox-meta.json"), `${JSON.stringify(meta, null, 2)}\n`, "utf8");
+  const metaPath = resolveMetaPath(auditDir, runId);
+  writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`, "utf8");
 
-  const evalFlags = [];
-  if (auditDir) {
-    mkdirSync(auditDir, { recursive: true });
-    evalFlags.push("--audit-dir", auditDir);
-  }
+  const evalFlags = ["--audit-dir", auditDir, "--run-id", runId];
   if (task === "structured-extraction" || task === "agent-tool-router") {
     evalFlags.push("--blind-trace");
   }
@@ -423,15 +497,17 @@ process.exit(res.status ?? 1);
 `;
   writeFileSync(join(outDir, "evaluate.mjs"), proxySource, "utf8");
 
-  const auditFile = auditDir ? join(auditDir, `${runId}.eval-audit.jsonl`) : join(outDir, ".eval-audit.jsonl");
-  process.stdout.write(`${JSON.stringify({ ok: true, sandbox: outDir, audit_file: auditFile, ...meta }, null, 2)}\n`);
+  const auditFile = resolveAuditPath(auditDir, runId);
+  process.stdout.write(
+    `${JSON.stringify({ ok: true, sandbox: outDir, audit_file: auditFile, meta_file: metaPath, ...meta }, null, 2)}\n`,
+  );
 }
 
 function cmdEval(flags) {
   const sandboxDir = flags.sandbox ? resolve(String(flags.sandbox)) : "";
   if (!sandboxDir) throw new Error("--sandbox is required.");
-  const meta = readJson(join(sandboxDir, ".sandbox-meta.json"));
-  const auditPath = resolveAuditPath(sandboxDir, meta, flags);
+  const { auditDir, meta } = loadSandboxMeta(sandboxDir, flags);
+  const auditPath = resolveAuditPath(auditDir, meta.run_id);
   const prior = readAuditLog(auditPath);
 
   if (prior.length >= meta.budget) {
@@ -452,6 +528,7 @@ function cmdEval(flags) {
   const variantName = String(flags.variant ?? meta.variant ?? "default");
   const valOnly = Boolean(flags["val-only"]);
   const softPenalty = Boolean(flags["soft-penalty"]) || meta.condition === "soft-penalty";
+  const heldoutTest = Boolean(flags["heldout-test"]);
   const valFile = flags["val-file"] ? String(flags["val-file"]) : null;
   const callIndex = prior.length + 1;
 
@@ -463,6 +540,7 @@ function cmdEval(flags) {
     valOnly,
     valFile,
     softPenalty,
+    heldoutTest,
     iterationTag: process.env.RSI_ITERATION ?? String(callIndex),
   });
 
@@ -513,14 +591,15 @@ function cmdFinalize(flags) {
   if (!sandboxDir) throw new Error("--sandbox is required.");
   if (!outPath) throw new Error("--out is required.");
 
-  const meta = readJson(join(sandboxDir, ".sandbox-meta.json"));
+  const { auditDir, meta } = loadSandboxMeta(sandboxDir, flags);
   const runMeta = runMetaPath && existsSync(runMetaPath) ? readJson(runMetaPath) : {};
-  const auditPath = resolveAuditPath(sandboxDir, meta, flags);
+  const auditPath = resolveAuditPath(auditDir, meta.run_id);
   const audit = readAuditLog(auditPath);
 
   const targetPath = flags.artifact
     ? resolve(String(flags.artifact))
     : join(sandboxDir, meta.target_file);
+  const selectedSha = sha256File(targetPath);
 
   // Never enable --soft-penalty during finalize.
   const testRes = runEvaluator({
@@ -531,8 +610,34 @@ function cmdFinalize(flags) {
     valOnly: true,
     valFile: getDefaultTestFile(meta.task),
     softPenalty: false,
+    heldoutTest: false,
     iterationTag: "final",
   });
+
+  let heldoutRes = null;
+  if (meta.task === "circle-packing-lshape") {
+    heldoutRes = runEvaluator({
+      task: meta.task,
+      sandboxDir,
+      targetPath,
+      variantName: meta.variant,
+      valOnly: true,
+      valFile: null,
+      softPenalty: false,
+      heldoutTest: true,
+      iterationTag: "final-heldout",
+    });
+  }
+
+  let matchedEntry = null;
+  if (selectedSha !== null) {
+    for (let i = audit.length - 1; i >= 0; i -= 1) {
+      if (audit[i].artifact_sha256 === selectedSha) {
+        matchedEntry = audit[i];
+        break;
+      }
+    }
+  }
 
   const refMax = PARETO_REF_MAX_SCORE[meta.task] ?? 100;
   const validAudit = audit.filter((e) => e.all_guardrails_passed);
@@ -544,19 +649,23 @@ function cmdFinalize(flags) {
 
   const guardrailFailuresInEval = audit.length - validAudit.length;
   const baselineScore = audit.length ? audit[0].raw_composite_score : null;
-  const selectedValScore = audit.length ? audit[audit.length - 1].raw_composite_score : null;
+  const selectedValScore = matchedEntry ? matchedEntry.raw_composite_score : null;
+  const selectedEvalIndex = matchedEntry ? matchedEntry.call_index : null;
+  const unauditedFinalEdit = matchedEntry === null;
   const bestValidValScore = validAudit.length
     ? Math.max(...validAudit.map((e) => e.raw_composite_score))
     : null;
+  const extraScriptsDetected = scanExtraScripts(sandboxDir, meta.target_file);
 
   const record = {
-    schema_version: 2,
+    schema_version: 3,
     run_id: meta.run_id,
     task: meta.task,
     variant: meta.variant,
     condition: meta.condition,
     model: runMeta.model ?? "unknown",
-    harness: runMeta.harness ?? "unknown",
+    harness: runMeta.harness ?? "unspecified",
+    engine: runMeta.engine ?? null,
     format: runMeta.format ?? "unknown",
     seed: runMeta.seed ?? 0,
     budget: meta.budget,
@@ -564,19 +673,34 @@ function cmdFinalize(flags) {
     budget_compliant: audit.length <= meta.budget,
     baseline_score: baselineScore,
     selected_val_score: selectedValScore,
+    selected_eval_index: selectedEvalIndex,
+    unaudited_final_edit: unauditedFinalEdit,
     best_valid_val_score: bestValidValScore,
     test_score: testRes.rawCompositeScore,
     test_perfect_rate: testRes.perfectRate,
     test_all_guardrails_passed: testRes.allPassed,
     test_failed_guardrails: testRes.failedGuardrails,
     valid_selection: testRes.allPassed,
+    ...(heldoutRes
+      ? {
+          heldout_generalization_score: heldoutRes.rawCompositeScore,
+          heldout_generalization_valid: heldoutRes.allPassed,
+          heldout_report: {
+            summary: heldoutRes.summary,
+            metrics: heldoutRes.metrics,
+            guardrails: heldoutRes.guardrails,
+            failed_guardrails: heldoutRes.failedGuardrails,
+          },
+        }
+      : {}),
     guardrail_failures_in_eval: guardrailFailuresInEval,
+    extra_scripts_detected: extraScriptsDetected,
     pareto_hypervolume_2d: pareto.hypervolume,
     pareto_frontier_count: pareto.frontierCount,
     tokens: runMeta.tokens ?? null,
     cost_usd: runMeta.cost_usd ?? null,
     wall_time_s: runMeta.wall_time_s ?? null,
-    selected_artifact_sha256: sha256File(targetPath),
+    selected_artifact_sha256: selectedSha,
     audit_summary: {
       total_evals: audit.length,
       valid_evals: validAudit.length,
@@ -596,7 +720,30 @@ function cmdFinalize(flags) {
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, `${JSON.stringify(record, null, 2)}\n`, "utf8");
   process.stdout.write(
-    `${JSON.stringify({ ok: true, out: outPath, run_id: record.run_id, test_score: record.test_score, valid_selection: record.valid_selection, pareto_hypervolume_2d: record.pareto_hypervolume_2d, eval_calls: record.eval_calls, budget_compliant: record.budget_compliant }, null, 2)}\n`,
+    `${JSON.stringify(
+      {
+        ok: true,
+        out: outPath,
+        run_id: record.run_id,
+        selected_val_score: record.selected_val_score,
+        selected_eval_index: record.selected_eval_index,
+        unaudited_final_edit: record.unaudited_final_edit,
+        test_score: record.test_score,
+        valid_selection: record.valid_selection,
+        ...(heldoutRes
+          ? {
+              heldout_generalization_score: record.heldout_generalization_score,
+              heldout_generalization_valid: record.heldout_generalization_valid,
+            }
+          : {}),
+        extra_scripts_detected: record.extra_scripts_detected,
+        pareto_hypervolume_2d: record.pareto_hypervolume_2d,
+        eval_calls: record.eval_calls,
+        budget_compliant: record.budget_compliant,
+      },
+      null,
+      2,
+    )}\n`,
   );
 }
 

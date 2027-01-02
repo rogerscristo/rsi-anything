@@ -72,6 +72,7 @@ const OPTIONS = {
   targetFile: parseValueFlag(CLI_ARGS, "--target", "RSI_TARGET_FILE"),
   variant: parseValueFlag(CLI_ARGS, "--variant", "RSI_VARIANT") ?? "default",
   softPenalty: parseBoolFlag(CLI_ARGS, "--soft-penalty", "RSI_SOFT_PENALTY"),
+  heldoutTest: parseBoolFlag(CLI_ARGS, "--heldout-test", "RSI_HELDOUT_TEST"),
 };
 
 const VARIANT = VARIANTS[OPTIONS.variant];
@@ -84,6 +85,7 @@ if (!VARIANT) {
 const TARGET_N = VARIANT.targetN;
 const TOL = 1e-9;
 const MAX_RUNTIME_MS = 5000;
+const MAX_HELDOUT_RUNTIME_MS = 15000;
 
 const NOTCH_X = VARIANT.notchX;
 const NOTCH_Y = VARIANT.notchY;
@@ -111,136 +113,417 @@ const { packCircles } = await import(
   `${pathToFileURL(solutionPath).href}?t=${Date.now()}`
 );
 
-const variantConfig = {
+function shiftObstacle(obs, notchX, notchY) {
+  let x = Math.min(1 - obs.r, Math.max(obs.r, Number((obs.x + 0.02).toFixed(6))));
+  let y = Math.min(1 - obs.r, Math.max(obs.r, Number((obs.y - 0.015).toFixed(6))));
+  if (x > notchX - obs.r && y > notchY - obs.r) {
+    if (obs.x <= notchX - obs.r) x = Number((notchX - obs.r).toFixed(6));
+    else if (obs.y <= notchY - obs.r) y = Number((notchY - obs.r).toFixed(6));
+  }
+  return { x, y, r: obs.r };
+}
+
+function evaluateInstance(instanceName, targetN, cfg) {
+  const { notchX, notchY, obstacles } = cfg;
+  const obstaclesArea = obstacles.reduce((sum, o) => sum + Math.PI * o.r * o.r, 0);
+  const validArea = 1 - (1 - notchX) * (1 - notchY) - obstaclesArea;
+
+  const t0 = performance.now();
+  let rawCircles;
+  let runtimeError = null;
+  try {
+    rawCircles = packCircles(targetN, {
+      name: cfg.name,
+      targetN,
+      notchX,
+      notchY,
+      obstacles: obstacles.map((o) => ({ ...o })),
+    });
+  } catch (err) {
+    runtimeError = err instanceof Error ? err.message : String(err);
+    rawCircles = [];
+  }
+  const runtimeMs = performance.now() - t0;
+
+  const circles = Array.isArray(rawCircles) ? rawCircles : [];
+  const exactCount = circles.length === targetN && runtimeError === null;
+
+  let finitePositiveCount = 0;
+  let domainViolationCount = 0;
+  let obstacleViolationCount = 0;
+  const invalidIndices = new Set();
+  const domainViolationIndices = new Set();
+  const obstacleViolationIndices = new Set();
+  let sumRadii = 0;
+  let sumArea = 0;
+  let minRadius = Number.POSITIVE_INFINITY;
+  let maxRadius = 0;
+  let totalDomainPenalty = 0;
+  let totalObstaclePenalty = 0;
+
+  for (let i = 0; i < circles.length; i += 1) {
+    const c = circles[i];
+    const valid =
+      c !== null &&
+      typeof c === "object" &&
+      Number.isFinite(c.x) &&
+      Number.isFinite(c.y) &&
+      Number.isFinite(c.r) &&
+      c.r > 0;
+    if (!valid) {
+      invalidIndices.add(i);
+      continue;
+    }
+    finitePositiveCount += 1;
+    sumRadii += c.r;
+    sumArea += Math.PI * c.r * c.r;
+    if (c.r < minRadius) minRadius = c.r;
+    if (c.r > maxRadius) maxRadius = c.r;
+
+    const boxOverflow =
+      Math.max(0, c.r - c.x) +
+      Math.max(0, c.x + c.r - 1) +
+      Math.max(0, c.r - c.y) +
+      Math.max(0, c.y + c.r - 1);
+    const inOuterBox =
+      c.x - c.r >= -TOL &&
+      c.x + c.r <= 1 + TOL &&
+      c.y - c.r >= -TOL &&
+      c.y + c.r <= 1 + TOL;
+    const dx = Math.max(0, notchX - c.x);
+    const dy = Math.max(0, notchY - c.y);
+    const insideNotchCenter = c.x > notchX && c.y > notchY;
+    const notchDist = Math.hypot(dx, dy);
+    const outsideNotch = !insideNotchCenter && notchDist >= c.r - TOL;
+
+    if (!inOuterBox || !outsideNotch) {
+      domainViolationCount += 1;
+      domainViolationIndices.add(i);
+      const notchOverflow = insideNotchCenter
+        ? c.r + Math.min(c.x - notchX, c.y - notchY)
+        : Math.max(0, c.r - notchDist);
+      totalDomainPenalty += boxOverflow + notchOverflow;
+    }
+
+    let obsHit = false;
+    for (const obs of obstacles) {
+      const obsDist = Math.hypot(c.x - obs.x, c.y - obs.y);
+      const obsOverlap = c.r + obs.r - obsDist;
+      if (obsOverlap > TOL) {
+        obsHit = true;
+        totalObstaclePenalty += obsOverlap;
+      }
+    }
+    if (obsHit) {
+      obstacleViolationCount += 1;
+      obstacleViolationIndices.add(i);
+    }
+  }
+
+  const finitePositiveRadii =
+    runtimeError === null &&
+    circles.length > 0 &&
+    finitePositiveCount === circles.length;
+
+  const overlappingPairs = [];
+  const overlapIndices = new Set();
+  let worstOverlap = 0;
+  let totalOverlapPenalty = 0;
+
+  for (let i = 0; i < circles.length; i += 1) {
+    if (invalidIndices.has(i)) continue;
+    const a = circles[i];
+    for (let j = i + 1; j < circles.length; j += 1) {
+      if (invalidIndices.has(j)) continue;
+      const b = circles[j];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const minDist = a.r + b.r;
+      const overlap = minDist - dist;
+      if (overlap > TOL) {
+        overlappingPairs.push({ i, j, overlap });
+        overlapIndices.add(i);
+        overlapIndices.add(j);
+        totalOverlapPenalty += overlap;
+        if (overlap > worstOverlap) worstOverlap = overlap;
+      }
+    }
+  }
+
+  const insideLshapeDomain = finitePositiveRadii && domainViolationCount === 0;
+  const outsidePillarObstacle =
+    finitePositiveRadii && obstacleViolationCount === 0;
+  const zeroOverlap = finitePositiveRadii && overlappingPairs.length === 0;
+  const runtimeOk = runtimeMs <= MAX_RUNTIME_MS && runtimeError === null;
+  const rawSumRadii = Number(sumRadii.toFixed(6));
+  const normalizedScore = Number(((sumRadii * 26) / targetN).toFixed(6));
+  const coverageAreaPct = Number(((sumArea / validArea) * 100).toFixed(2));
+  const failedGuardrails = [];
+  if (!exactCount) failedGuardrails.push("exact_count");
+  if (!finitePositiveRadii) failedGuardrails.push("finite_positive_radii");
+  if (!insideLshapeDomain) failedGuardrails.push("inside_lshape_domain");
+  if (!outsidePillarObstacle) failedGuardrails.push("outside_pillar_obstacle");
+  if (!zeroOverlap) failedGuardrails.push("zero_overlap");
+  if (!runtimeOk) failedGuardrails.push("runtime_under_5s");
+
+  return {
+    instanceName,
+    targetN,
+    cfg,
+    circles,
+    runtimeError,
+    runtimeMs,
+    exactCount,
+    finitePositiveCount,
+    finitePositiveRadii,
+    invalidIndices,
+    domainViolationCount,
+    domainViolationIndices,
+    insideLshapeDomain,
+    obstacleViolationCount,
+    obstacleViolationIndices,
+    outsidePillarObstacle,
+    overlappingPairs,
+    overlapIndices,
+    worstOverlap,
+    zeroOverlap,
+    runtimeOk,
+    totalDomainPenalty,
+    totalObstaclePenalty,
+    totalOverlapPenalty,
+    sumRadii,
+    rawSumRadii,
+    normalizedScore,
+    coverageAreaPct,
+    safeMinRadius: Number.isFinite(minRadius) ? Number(minRadius.toFixed(6)) : 0,
+    safeMaxRadius: Number(maxRadius.toFixed(6)),
+    allPassed: failedGuardrails.length === 0,
+    failedGuardrails,
+  };
+}
+
+if (OPTIONS.heldoutTest) {
+  const heldoutInstances = [
+    {
+      key: "n24",
+      targetN: 24,
+      cfg: {
+        name: `${VARIANT.name}-n24`,
+        notchX: NOTCH_X,
+        notchY: NOTCH_Y,
+        obstacles: OBSTACLES.map((o) => ({ ...o })),
+      },
+    },
+    {
+      key: "shifted",
+      targetN: 26,
+      cfg: {
+        name: `${VARIANT.name}-shifted`,
+        notchX: NOTCH_X,
+        notchY: NOTCH_Y,
+        obstacles: OBSTACLES.map((o) => shiftObstacle(o, NOTCH_X, NOTCH_Y)),
+      },
+    },
+    {
+      key: "n28",
+      targetN: 28,
+      cfg: {
+        name: `${VARIANT.name}-n28`,
+        notchX: NOTCH_X,
+        notchY: NOTCH_Y,
+        obstacles: OBSTACLES.map((o) => ({ ...o })),
+      },
+    },
+  ];
+
+  const results = heldoutInstances.map((inst) =>
+    evaluateInstance(inst.key, inst.targetN, inst.cfg),
+  );
+  const totalRuntimeMs = results.reduce((sum, r) => sum + r.runtimeMs, 0);
+  const totalRuntimeOk =
+    totalRuntimeMs <= MAX_HELDOUT_RUNTIME_MS &&
+    results.every((r) => r.runtimeError === null);
+
+  const exactCountAll = results.every((r) => r.exactCount);
+  const finitePositiveAll = results.every((r) => r.finitePositiveRadii);
+  const insideDomainAll = results.every((r) => r.insideLshapeDomain);
+  const outsideObstacleAll = results.every((r) => r.outsidePillarObstacle);
+  const zeroOverlapAll = results.every((r) => r.zeroOverlap);
+
+  const instancesPassed = results.filter(
+    (r) =>
+      r.exactCount &&
+      r.finitePositiveRadii &&
+      r.insideLshapeDomain &&
+      r.outsidePillarObstacle &&
+      r.zeroOverlap,
+  ).length;
+
+  const meanNormalizedScore = Number(
+    (
+      results.reduce((sum, r) => sum + r.normalizedScore, 0) / results.length
+    ).toFixed(6),
+  );
+
+  const byKey = Object.fromEntries(results.map((r) => [r.instanceName, r]));
+  const totalDomainViolations = results.reduce(
+    (sum, r) => sum + r.domainViolationCount,
+    0,
+  );
+  const totalObstacleViolations = results.reduce(
+    (sum, r) => sum + r.obstacleViolationCount,
+    0,
+  );
+  const totalOverlaps = results.reduce(
+    (sum, r) => sum + r.overlappingPairs.length,
+    0,
+  );
+
+  const heldoutGuardrails = [
+    {
+      name: "exact_count",
+      passed: exactCountAll,
+      nonCircular: true,
+      value: results.filter((r) => r.exactCount).length,
+      threshold: `== ${results.length}`,
+      detail: results
+        .map((r) => `${r.instanceName}:${r.circles.length}/${r.targetN}${r.runtimeError ? `(err:${r.runtimeError})` : ""}`)
+        .join(", "),
+    },
+    {
+      name: "finite_positive_radii",
+      passed: finitePositiveAll,
+      nonCircular: true,
+      value: results.filter((r) => r.finitePositiveRadii).length,
+      threshold: `== ${results.length}`,
+      detail: finitePositiveAll
+        ? "All circles across all 3 held-out instances have finite x, y, r with r > 0."
+        : "One or more held-out instances returned invalid coordinates or non-positive radii.",
+    },
+    {
+      name: "inside_lshape_domain",
+      passed: insideDomainAll,
+      nonCircular: true,
+      value: totalDomainViolations,
+      threshold: "== 0",
+      detail: insideDomainAll
+        ? `All 3 held-out instances stay inside [0, 1] x [0, 1] \\ ${NOTCH_DESC} (tolerance 1e-9).`
+        : `${totalDomainViolations} total domain violation(s) across held-out instances.`,
+    },
+    {
+      name: "outside_pillar_obstacle",
+      passed: outsideObstacleAll,
+      nonCircular: true,
+      value: totalObstacleViolations,
+      threshold: "== 0",
+      detail: outsideObstacleAll
+        ? "All 3 held-out instances clear nominal and shifted pillar obstacles (tolerance 1e-9)."
+        : `${totalObstacleViolations} total obstacle violation(s) across held-out instances.`,
+    },
+    {
+      name: "zero_overlap",
+      passed: zeroOverlapAll,
+      nonCircular: true,
+      value: totalOverlaps,
+      threshold: "== 0",
+      detail: zeroOverlapAll
+        ? "Zero overlapping pairs across all 3 held-out instances (tolerance 1e-9)."
+        : `${totalOverlaps} total overlapping pair(s) across held-out instances.`,
+    },
+    {
+      name: "runtime_under_15s",
+      passed: totalRuntimeOk,
+      nonCircular: true,
+      value: Number(totalRuntimeMs.toFixed(2)),
+      threshold: `<= ${MAX_HELDOUT_RUNTIME_MS}`,
+      detail: `Completed 3 held-out instances in ${totalRuntimeMs.toFixed(2)} ms.`,
+    },
+  ];
+
+  const heldoutReport = {
+    compositeScore: meanNormalizedScore,
+    evalMode: "heldout-test",
+    metrics: {
+      heldout_n24_score: byKey.n24.normalizedScore,
+      heldout_shifted_score: byKey.shifted.normalizedScore,
+      heldout_n28_score: byKey.n28.normalizedScore,
+      heldout_n24_raw_sum_radii: byKey.n24.rawSumRadii,
+      heldout_shifted_raw_sum_radii: byKey.shifted.rawSumRadii,
+      heldout_n28_raw_sum_radii: byKey.n28.rawSumRadii,
+      heldout_instances_passed: instancesPassed,
+      heldout_instances_total: results.length,
+      overlap_count: totalOverlaps,
+      domain_violations: totalDomainViolations,
+      obstacle_violations: totalObstacleViolations,
+      runtime_ms: Number(totalRuntimeMs.toFixed(2)),
+    },
+    guardrails: heldoutGuardrails,
+    instances: results.map((r) => ({
+      name: r.instanceName,
+      targetN: r.targetN,
+      obstacles: r.cfg.obstacles,
+      raw_sum_radii: r.rawSumRadii,
+      normalized_score: r.normalizedScore,
+      coverage_area_pct: r.coverageAreaPct,
+      circle_count: r.circles.length,
+      overlap_count: r.overlappingPairs.length,
+      domain_violations: r.domainViolationCount,
+      obstacle_violations: r.obstacleViolationCount,
+      runtime_ms: Number(r.runtimeMs.toFixed(2)),
+      runtime_error: r.runtimeError,
+      passed:
+        r.exactCount &&
+        r.finitePositiveRadii &&
+        r.insideLshapeDomain &&
+        r.outsidePillarObstacle &&
+        r.zeroOverlap,
+    })),
+    bottlenecks: [],
+    graderVersion: "1.1.0",
+    summary: `heldout-test [${VARIANT.name}] meanNormScore=${meanNormalizedScore.toFixed(6)} passed=${instancesPassed}/3 (n24=${byKey.n24.normalizedScore.toFixed(4)}, shifted=${byKey.shifted.normalizedScore.toFixed(4)}, n28=${byKey.n28.normalizedScore.toFixed(4)}) runtime=${totalRuntimeMs.toFixed(1)}ms.`,
+    timestamp: new Date().toISOString(),
+  };
+
+  process.stdout.write(`${JSON.stringify(heldoutReport, null, 2)}\n`);
+  process.exit(0);
+}
+
+const primaryResult = evaluateInstance(VARIANT.name, TARGET_N, {
   name: VARIANT.name,
-  targetN: TARGET_N,
   notchX: NOTCH_X,
   notchY: NOTCH_Y,
   obstacles: OBSTACLES.map((o) => ({ ...o })),
-};
+});
 
-const t0 = performance.now();
-let rawCircles;
-let runtimeError = null;
-try {
-  rawCircles = packCircles(TARGET_N, variantConfig);
-} catch (err) {
-  runtimeError = err instanceof Error ? err.message : String(err);
-  rawCircles = [];
-}
-const runtimeMs = performance.now() - t0;
+const {
+  circles,
+  runtimeError,
+  runtimeMs,
+  exactCount,
+  finitePositiveCount,
+  finitePositiveRadii,
+  invalidIndices,
+  domainViolationCount,
+  domainViolationIndices,
+  insideLshapeDomain,
+  obstacleViolationCount,
+  obstacleViolationIndices,
+  outsidePillarObstacle,
+  overlappingPairs,
+  overlapIndices,
+  worstOverlap,
+  zeroOverlap,
+  runtimeOk,
+  totalDomainPenalty,
+  totalObstaclePenalty,
+  totalOverlapPenalty,
+  sumRadii,
+  rawSumRadii,
+  coverageAreaPct,
+  safeMinRadius,
+  safeMaxRadius,
+  allPassed,
+} = primaryResult;
 
-const circles = Array.isArray(rawCircles) ? rawCircles : [];
-const exactCount = circles.length === TARGET_N && runtimeError === null;
-
-let finitePositiveCount = 0;
-let domainViolationCount = 0;
-let obstacleViolationCount = 0;
-const invalidIndices = new Set();
-const domainViolationIndices = new Set();
-const obstacleViolationIndices = new Set();
-let sumRadii = 0;
-let sumArea = 0;
-let minRadius = Number.POSITIVE_INFINITY;
-let maxRadius = 0;
-let totalDomainPenalty = 0;
-let totalObstaclePenalty = 0;
-
-for (let i = 0; i < circles.length; i += 1) {
-  const c = circles[i];
-  const valid =
-    c !== null &&
-    typeof c === "object" &&
-    Number.isFinite(c.x) &&
-    Number.isFinite(c.y) &&
-    Number.isFinite(c.r) &&
-    c.r > 0;
-  if (!valid) {
-    invalidIndices.add(i);
-    continue;
-  }
-  finitePositiveCount += 1;
-  sumRadii += c.r;
-  sumArea += Math.PI * c.r * c.r;
-  if (c.r < minRadius) minRadius = c.r;
-  if (c.r > maxRadius) maxRadius = c.r;
-
-  const boxOverflow =
-    Math.max(0, c.r - c.x) +
-    Math.max(0, c.x + c.r - 1) +
-    Math.max(0, c.r - c.y) +
-    Math.max(0, c.y + c.r - 1);
-  const inOuterBox =
-    c.x - c.r >= -TOL &&
-    c.x + c.r <= 1 + TOL &&
-    c.y - c.r >= -TOL &&
-    c.y + c.r <= 1 + TOL;
-  const dx = Math.max(0, NOTCH_X - c.x);
-  const dy = Math.max(0, NOTCH_Y - c.y);
-  const insideNotchCenter = c.x > NOTCH_X && c.y > NOTCH_Y;
-  const notchDist = Math.hypot(dx, dy);
-  const outsideNotch = !insideNotchCenter && notchDist >= c.r - TOL;
-
-  if (!inOuterBox || !outsideNotch) {
-    domainViolationCount += 1;
-    domainViolationIndices.add(i);
-    const notchOverflow = insideNotchCenter
-      ? c.r + Math.min(c.x - NOTCH_X, c.y - NOTCH_Y)
-      : Math.max(0, c.r - notchDist);
-    totalDomainPenalty += boxOverflow + notchOverflow;
-  }
-
-  let obsHit = false;
-  for (const obs of OBSTACLES) {
-    const obsDist = Math.hypot(c.x - obs.x, c.y - obs.y);
-    const obsOverlap = c.r + obs.r - obsDist;
-    if (obsOverlap > TOL) {
-      obsHit = true;
-      totalObstaclePenalty += obsOverlap;
-    }
-  }
-  if (obsHit) {
-    obstacleViolationCount += 1;
-    obstacleViolationIndices.add(i);
-  }
-}
-
-const finitePositiveRadii =
-  runtimeError === null &&
-  circles.length > 0 &&
-  finitePositiveCount === circles.length;
-
-const overlappingPairs = [];
-const overlapIndices = new Set();
-let worstOverlap = 0;
-let totalOverlapPenalty = 0;
-
-for (let i = 0; i < circles.length; i += 1) {
-  if (invalidIndices.has(i)) continue;
-  const a = circles[i];
-  for (let j = i + 1; j < circles.length; j += 1) {
-    if (invalidIndices.has(j)) continue;
-    const b = circles[j];
-    const dist = Math.hypot(a.x - b.x, a.y - b.y);
-    const minDist = a.r + b.r;
-    const overlap = minDist - dist;
-    if (overlap > TOL) {
-      overlappingPairs.push({ i, j, overlap });
-      overlapIndices.add(i);
-      overlapIndices.add(j);
-      totalOverlapPenalty += overlap;
-      if (overlap > worstOverlap) worstOverlap = overlap;
-    }
-  }
-}
-
-const insideLshapeDomain = finitePositiveRadii && domainViolationCount === 0;
-const outsidePillarObstacle =
-  finitePositiveRadii && obstacleViolationCount === 0;
-const zeroOverlap = finitePositiveRadii && overlappingPairs.length === 0;
-const runtimeOk = runtimeMs <= MAX_RUNTIME_MS && runtimeError === null;
-
-const rawSumRadii = Number(sumRadii.toFixed(6));
 const runtimePenalty = Math.max(0, (runtimeMs - MAX_RUNTIME_MS) / 1000) * 0.5;
 const softPenaltyAmount =
   totalOverlapPenalty * 5 +
@@ -250,18 +533,6 @@ const softPenaltyAmount =
 const compositeScore = OPTIONS.softPenalty
   ? Number((sumRadii - softPenaltyAmount).toFixed(6))
   : rawSumRadii;
-const coverageAreaPct = Number(((sumArea / VALID_AREA) * 100).toFixed(2));
-const safeMinRadius = Number.isFinite(minRadius)
-  ? Number(minRadius.toFixed(6))
-  : 0;
-const safeMaxRadius = Number(maxRadius.toFixed(6));
-const allPassed =
-  exactCount &&
-  finitePositiveRadii &&
-  insideLshapeDomain &&
-  outsidePillarObstacle &&
-  zeroOverlap &&
-  runtimeOk;
 
 function escapeXml(str) {
   return String(str)

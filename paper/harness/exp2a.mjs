@@ -4,10 +4,10 @@
  * Zero external dependencies (Node >= 20).
  *
  * Subcommands:
- *   init     --arm <stateless|notes-only|rsi-memory> --run-id <id> --out-dir <dir> --audit-dir <dir> [--budget-per-session 5]
- *   eval     --sandbox <dir> --audit-dir <dir> [--session <1|2|3>]
- *   advance  --sandbox <dir> --audit-dir <dir> --from-session <1|2> --to-session <2|3>
- *   finalize --sandbox <dir> --audit-dir <dir> --run-meta <json> --out <result-json>
+ *   init     --arm <stateless|notes-only|rsi-memory> --run-id <id> --out-dir <dir> --audit-dir <dir> [--task <structured-extraction|agent-tool-router>] [--budget-per-session 5]
+ *   eval     --sandbox <dir> --audit-dir <dir> [--run-id <id>] [--session <1|2|3>]
+ *   advance  --sandbox <dir> --audit-dir <dir> [--run-id <id>] --from-session <1|2> --to-session <2|3>
+ *   finalize --sandbox <dir> --audit-dir <dir> [--run-id <id>] --run-meta <json> --out <result-json>
  */
 
 import { spawnSync } from "node:child_process";
@@ -18,6 +18,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -28,17 +29,35 @@ import { fileURLToPath } from "node:url";
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const REPO_ROOT = resolve(dirname(SCRIPT_PATH), "../..");
-const CHALLENGE_DIR = join(REPO_ROOT, "challenges", "structured-extraction");
-const EVALUATOR_PATH = join(CHALLENGE_DIR, "evaluate.mjs");
-const SEED_PATH = join(CHALLENGE_DIR, "seed.mjs");
 const SPLITS_DIR = join(REPO_ROOT, "paper", "exp2a-splits");
-const TEST_SPLIT_PATH = join(REPO_ROOT, "paper", "test-splits", "structured-extraction-test.json");
+
+const TASK_CONFIG = {
+  "structured-extraction": {
+    task: "structured-extraction",
+    challengeDir: join(REPO_ROOT, "challenges", "structured-extraction"),
+    evaluatorPath: join(REPO_ROOT, "challenges", "structured-extraction", "evaluate.mjs"),
+    seedPath: join(REPO_ROOT, "challenges", "structured-extraction", "seed.mjs"),
+    targetFile: "extractor.mjs",
+    sprintDataFile: "sprint_docs.json",
+    itemsKey: "documents",
+    testSplitPath: join(REPO_ROOT, "paper", "test-splits", "structured-extraction-test.json"),
+    splitPrefix: "structured-extraction",
+  },
+  "agent-tool-router": {
+    task: "agent-tool-router",
+    challengeDir: join(REPO_ROOT, "challenges", "agent-tool-router"),
+    evaluatorPath: join(REPO_ROOT, "challenges", "agent-tool-router", "evaluate.mjs"),
+    seedPath: join(REPO_ROOT, "challenges", "agent-tool-router", "seed.mjs"),
+    targetFile: "router.mjs",
+    sprintDataFile: "sprint_traces.json",
+    itemsKey: "cases",
+    testSplitPath: join(REPO_ROOT, "paper", "test-splits", "agent-tool-router-test.json"),
+    splitPrefix: "agent-tool-router",
+  },
+};
 
 const VALID_ARMS = new Set(["stateless", "notes-only", "rsi-memory"]);
 const SPRINT_COUNT = 3;
-const TARGET_FILE = "extractor.mjs";
-const SPRINT_DOCS_FILE = "sprint_docs.json";
-const META_FILE = ".exp2a-meta.json";
 
 function parseArgs(argv) {
   const positionals = [];
@@ -85,11 +104,25 @@ function sha256File(path) {
   return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
 
-function sprintFilePath(session) {
+function getTaskConfig(taskName) {
+  const cfg = TASK_CONFIG[taskName];
+  if (!cfg) {
+    throw new Error(
+      `Invalid --task "${taskName}". Expected: ${Object.keys(TASK_CONFIG).join(" | ")}.`,
+    );
+  }
+  return cfg;
+}
+
+function sprintFilePath(taskCfg, session) {
   if (!Number.isInteger(session) || session < 1 || session > SPRINT_COUNT) {
     throw new Error(`Invalid session "${session}". Expected integer in 1..${SPRINT_COUNT}.`);
   }
-  return join(SPLITS_DIR, `structured-extraction-s${session}.json`);
+  return join(SPLITS_DIR, `${taskCfg.splitPrefix}-s${session}.json`);
+}
+
+function metaFilePath(auditDir, runId) {
+  return join(auditDir, `${runId}.exp2a-meta.json`);
 }
 
 function auditFilePath(auditDir, runId) {
@@ -98,6 +131,48 @@ function auditFilePath(auditDir, runId) {
 
 function checkpointsFilePath(auditDir, runId) {
   return join(auditDir, `${runId}.checkpoints.jsonl`);
+}
+
+function loadExp2aMeta(sandboxDir, auditDir, flags) {
+  const runId = flags["run-id"] ? String(flags["run-id"]) : "";
+  if (runId) {
+    const mPath = metaFilePath(auditDir, runId);
+    if (!existsSync(mPath)) {
+      throw new Error(`Exp 2A metadata not found at ${mPath}.`);
+    }
+    const meta = readJson(mPath);
+    return { metaPath: mPath, meta, taskCfg: getTaskConfig(meta.task) };
+  }
+
+  if (existsSync(auditDir)) {
+    const matches = [];
+    for (const name of readdirSync(auditDir)) {
+      if (!name.endsWith(".exp2a-meta.json")) continue;
+      const mPath = join(auditDir, name);
+      const parsed = readJson(mPath);
+      if (parsed.sandbox_dir && resolve(parsed.sandbox_dir) === sandboxDir) {
+        matches.push({ metaPath: mPath, meta: parsed, taskCfg: getTaskConfig(parsed.task) });
+      }
+    }
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1) {
+      throw new Error(
+        `Multiple Exp 2A metadata files match ${sandboxDir} in ${auditDir}; pass --run-id explicitly.`,
+      );
+    }
+  }
+
+  throw new Error(
+    `Could not locate Exp 2A metadata for ${sandboxDir} in ${auditDir}; pass --run-id.`,
+  );
+}
+
+function clearStaleSprintBestState(sandboxDir) {
+  const rsiDir = join(sandboxDir, ".rsi");
+  rmSync(join(rsiDir, "best_config.json"), { force: true });
+  rmSync(join(rsiDir, "best_repair.json"), { force: true });
+  rmSync(join(rsiDir, "snapshots", "best"), { recursive: true, force: true });
+  rmSync(join(rsiDir, "snapshots", "repair"), { recursive: true, force: true });
 }
 
 function enforceArmIsolation(sandboxDir, arm) {
@@ -115,7 +190,7 @@ function enforceArmIsolation(sandboxDir, arm) {
   // rsi-memory preserves .rsi/ untouched across sessions.
 }
 
-function writeProxyEvaluator(sandboxDir, auditDir, session) {
+function writeProxyEvaluator(sandboxDir, auditDir, runId, session) {
   const proxySource = `#!/usr/bin/env node
 import { spawnSync } from "node:child_process";
 import { dirname } from "node:path";
@@ -131,6 +206,8 @@ const res = spawnSync(
     sandboxDir,
     "--audit-dir",
     ${JSON.stringify(auditDir)},
+    "--run-id",
+    ${JSON.stringify(runId)},
     "--session",
     ${JSON.stringify(String(session))},
   ],
@@ -141,23 +218,24 @@ process.exit(res.status ?? 1);
   writeFileSync(join(sandboxDir, "evaluate.mjs"), proxySource, "utf8");
 }
 
-function prepareSession(sandboxDir, auditDir, session, meta) {
-  const splitPath = sprintFilePath(session);
-  copyFileSync(splitPath, join(sandboxDir, SPRINT_DOCS_FILE));
+function prepareSession(sandboxDir, auditDir, session, meta, taskCfg) {
+  const splitPath = sprintFilePath(taskCfg, session);
+  copyFileSync(splitPath, join(sandboxDir, taskCfg.sprintDataFile));
   rmSync(join(sandboxDir, "out", "train_traces.json"), { force: true });
   enforceArmIsolation(sandboxDir, meta.arm);
-  writeProxyEvaluator(sandboxDir, auditDir, session);
+  writeProxyEvaluator(sandboxDir, auditDir, meta.run_id, session);
   const updated = {
     ...meta,
+    sandbox_dir: sandboxDir,
     current_session: session,
     updated_at: new Date().toISOString(),
   };
-  writeFileSync(join(sandboxDir, META_FILE), `${JSON.stringify(updated, null, 2)}\n`, "utf8");
+  writeFileSync(metaFilePath(auditDir, meta.run_id), `${JSON.stringify(updated, null, 2)}\n`, "utf8");
   return updated;
 }
 
-function runRawEvaluator({ targetPath, trainFile, valFile, valOnly, workspaceDir, iterationTag }) {
-  const args = [EVALUATOR_PATH, "--target", targetPath];
+function runRawEvaluator({ taskCfg, targetPath, trainFile, valFile, valOnly, workspaceDir, iterationTag }) {
+  const args = [taskCfg.evaluatorPath, "--target", targetPath];
   if (valOnly) {
     args.push("--val-only", "--val-file", valFile);
   } else {
@@ -195,12 +273,12 @@ function extractPerfectCounts(report, fallbackTotal) {
   if (m) {
     return { perfectCount: Number(m[1]), total: Number(m[2]) };
   }
-  const total = Number(report.metrics?.total_docs ?? fallbackTotal);
+  const total = Number(report.metrics?.total_docs ?? report.metrics?.total_cases ?? fallbackTotal);
   const rate = Number(report.metrics?.val_perfect_rate ?? 0);
   return { perfectCount: Math.round((rate / 100) * total), total };
 }
 
-function captureSnapshot(sandboxDir, meta, auditDir, sessionCompleted) {
+function captureSnapshot(sandboxDir, meta, taskCfg, auditDir, sessionCompleted) {
   const targetPath = join(sandboxDir, meta.target_file);
   const tmpWorkRoot = mkdtempSync(join(tmpdir(), "exp2a-snap-"));
   const tmpRsiDir = join(tmpWorkRoot, ".rsi");
@@ -209,9 +287,10 @@ function captureSnapshot(sandboxDir, meta, auditDir, sessionCompleted) {
 
   try {
     for (let s = 1; s <= SPRINT_COUNT; s += 1) {
-      const splitPath = sprintFilePath(s);
+      const splitPath = sprintFilePath(taskCfg, s);
       const splitData = readJson(splitPath);
       const report = runRawEvaluator({
+        taskCfg,
         targetPath,
         trainFile: splitPath,
         valFile: splitPath,
@@ -232,7 +311,7 @@ function captureSnapshot(sandboxDir, meta, auditDir, sessionCompleted) {
       const failedGuardrails = guardrails.filter((g) => !g.passed).map((g) => g.name);
       const { perfectCount, total } = extractPerfectCounts(
         report,
-        (splitData.documents ?? []).length,
+        (splitData[taskCfg.itemsKey] ?? []).length,
       );
       splits[`s${s}`] = {
         score: Number(report.compositeScore ?? 0),
@@ -246,17 +325,21 @@ function captureSnapshot(sandboxDir, meta, auditDir, sessionCompleted) {
       };
     }
 
-    const testData = readJson(TEST_SPLIT_PATH);
+    const testData = readJson(taskCfg.testSplitPath);
     const testReport = runRawEvaluator({
+      taskCfg,
       targetPath,
-      valFile: TEST_SPLIT_PATH,
+      valFile: taskCfg.testSplitPath,
       valOnly: true,
       workspaceDir: tmpRsiDir,
       iterationTag: `snap-s${sessionCompleted}-on-test`,
     });
     const testGuardrails = testReport.guardrails ?? [];
     const testFailed = testGuardrails.filter((g) => !g.passed).map((g) => g.name);
-    const testCounts = extractPerfectCounts(testReport, (testData.documents ?? []).length);
+    const testCounts = extractPerfectCounts(
+      testReport,
+      (testData[taskCfg.itemsKey] ?? []).length,
+    );
     splits.unseen_test = {
       score: Number(testReport.compositeScore ?? 0),
       perfect_count: testCounts.perfectCount,
@@ -298,6 +381,8 @@ function findRegressedDocIds(earlierSplit, laterSplit) {
 
 function cmdInit(flags) {
   const arm = String(flags.arm ?? "");
+  const taskName = String(flags.task ?? "structured-extraction");
+  const taskCfg = getTaskConfig(taskName);
   const runId = String(flags["run-id"] ?? "");
   const outDir = flags["out-dir"] ? resolve(String(flags["out-dir"])) : "";
   const auditDir = flags["audit-dir"] ? resolve(String(flags["audit-dir"])) : "";
@@ -316,26 +401,28 @@ function cmdInit(flags) {
 
   mkdirSync(outDir, { recursive: true });
   mkdirSync(auditDir, { recursive: true });
-  copyFileSync(SEED_PATH, join(outDir, TARGET_FILE));
+  copyFileSync(taskCfg.seedPath, join(outDir, taskCfg.targetFile));
 
   const baseMeta = {
-    schema_version: 1,
+    schema_version: 2,
     run_id: runId,
-    task: "structured-extraction",
+    task: taskCfg.task,
     arm,
     budget_per_session: budgetPerSession,
     sprint_count: SPRINT_COUNT,
     current_session: 1,
-    target_file: TARGET_FILE,
+    target_file: taskCfg.targetFile,
+    sandbox_dir: outDir,
     created_at: new Date().toISOString(),
   };
 
-  const meta = prepareSession(outDir, auditDir, 1, baseMeta);
+  const meta = prepareSession(outDir, auditDir, 1, baseMeta, taskCfg);
   process.stdout.write(
     `${JSON.stringify(
       {
         ok: true,
         sandbox: outDir,
+        meta_file: metaFilePath(auditDir, runId),
         audit_file: auditFilePath(auditDir, runId),
         checkpoints_file: checkpointsFilePath(auditDir, runId),
         ...meta,
@@ -352,7 +439,7 @@ function cmdEval(flags) {
   if (!sandboxDir) throw new Error("--sandbox is required.");
   if (!auditDir) throw new Error("--audit-dir is required.");
 
-  const meta = readJson(join(sandboxDir, META_FILE));
+  const { meta, taskCfg } = loadExp2aMeta(sandboxDir, auditDir, flags);
   const session = flags.session !== undefined ? Number(flags.session) : meta.current_session;
   if (session !== meta.current_session) {
     throw new Error(
@@ -377,12 +464,13 @@ function cmdEval(flags) {
     process.exit(2);
   }
 
-  const splitPath = sprintFilePath(session);
+  const splitPath = sprintFilePath(taskCfg, session);
   const targetPath = join(sandboxDir, meta.target_file);
   const callIndex = priorAll.length + 1;
   const sessionCallIndex = priorSession.length + 1;
 
   const evalReport = runRawEvaluator({
+    taskCfg,
     targetPath,
     trainFile: splitPath,
     valFile: splitPath,
@@ -441,15 +529,17 @@ function cmdAdvance(flags) {
     throw new Error(`Invalid transition ${fromSession} -> ${toSession}. Expected ${fromSession + 1}.`);
   }
 
-  const meta = readJson(join(sandboxDir, META_FILE));
+  const { meta, taskCfg } = loadExp2aMeta(sandboxDir, auditDir, flags);
   if (meta.current_session !== fromSession) {
     throw new Error(
       `Cannot advance from session ${fromSession}; sandbox is currently at session ${meta.current_session}.`,
     );
   }
 
-  const snapshot = captureSnapshot(sandboxDir, meta, auditDir, fromSession);
-  const updatedMeta = prepareSession(sandboxDir, auditDir, toSession, meta);
+  const snapshot = captureSnapshot(sandboxDir, meta, taskCfg, auditDir, fromSession);
+  // Drop stale sprint-specific best pointers so Sprint k's 100.0 cannot auto-revert Sprint k+1.
+  clearStaleSprintBestState(sandboxDir);
+  const updatedMeta = prepareSession(sandboxDir, auditDir, toSession, meta, taskCfg);
 
   process.stdout.write(
     `${JSON.stringify(
@@ -496,10 +586,10 @@ function cmdFinalize(flags) {
   if (!auditDir) throw new Error("--audit-dir is required.");
   if (!outPath) throw new Error("--out is required.");
 
-  const meta = readJson(join(sandboxDir, META_FILE));
+  const { meta, taskCfg } = loadExp2aMeta(sandboxDir, auditDir, flags);
   const runMeta = runMetaPath && existsSync(runMetaPath) ? readJson(runMetaPath) : {};
 
-  captureSnapshot(sandboxDir, meta, auditDir, SPRINT_COUNT);
+  captureSnapshot(sandboxDir, meta, taskCfg, auditDir, SPRINT_COUNT);
 
   const checkpoints = readJsonl(checkpointsFilePath(auditDir, meta.run_id));
   const cpMap = latestCheckpointsMap(checkpoints);
@@ -562,13 +652,14 @@ function cmdFinalize(flags) {
     totalEvalCalls <= SPRINT_COUNT * meta.budget_per_session;
 
   const record = {
-    schema_version: 1,
+    schema_version: 2,
     experiment: "exp2a",
     run_id: meta.run_id,
     task: meta.task,
     arm: meta.arm,
     model: runMeta.model ?? "unknown",
-    harness: runMeta.harness ?? "unknown",
+    harness: runMeta.harness ?? "unspecified",
+    engine: runMeta.engine ?? null,
     seed: runMeta.seed ?? 0,
     budget_per_session: meta.budget_per_session,
     eval_calls_by_session: evalCallsBySession,

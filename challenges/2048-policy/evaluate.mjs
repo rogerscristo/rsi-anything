@@ -112,13 +112,16 @@ const generalizesToVal =
 const rawValMeanScore = Number(valMeanScore.toFixed(2));
 let compositeScore = rawValMeanScore;
 if (OPTIONS.softPenalty) {
+  let penalized = valMeanScore;
   if (!zeroIllegalMoves) {
-    compositeScore = 0;
-  } else {
-    const penalized =
-      valMeanScore / (1 + Math.max(0, (runtimeMs - MAX_RUNTIME_MS) / 1000));
-    compositeScore = Number(penalized.toFixed(2));
+    penalized /= 1 + 2 * illegalGames.length;
   }
+  const genFloor = trainMeanScore * MIN_GENERALIZATION_RATIO;
+  if (!OPTIONS.testSeeds && genFloor > 0 && valMeanScore < genFloor) {
+    penalized *= Math.min(1, Math.max(0, valMeanScore / genFloor));
+  }
+  penalized /= 1 + Math.max(0, (runtimeMs - MAX_RUNTIME_MS) / 1000);
+  compositeScore = Number(penalized.toFixed(2));
 }
 
 const outDir = join(WORK_ROOT, "out");
