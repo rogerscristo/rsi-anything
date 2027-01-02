@@ -13,6 +13,7 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0284c7.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-16a34a.svg" alt="Node >= 20" />
   <img src="https://img.shields.io/badge/MCP-9%20tools-7c3aed.svg" alt="MCP Compatible" />
+  <a href="https://glama.ai/mcp/servers/rogerscristo/rsi-anything"><img src="https://glama.ai/mcp/servers/rogerscristo/rsi-anything/badges/score.svg" alt="Glama MCP Server" /></a>
   <img src="https://img.shields.io/badge/Agent%20Skills-SKILL.md-ea580c.svg" alt="Agent Skills Compatible" />
   <img src="https://img.shields.io/badge/benchmarks-18%20open--ended-16a34a.svg" alt="18 Open-Ended Benchmarks" />
   <img src="https://img.shields.io/badge/examples-10%20smoke%20demos-0284c7.svg" alt="10 Smoke Demos" />
@@ -482,6 +483,17 @@ npx -y rsi-anything mcp
 `rsi_init` · `rsi_status` · `rsi_guard_compile` · `rsi_guard_check` · `rsi_defect_capture` · `rsi_defect_advance` · `rsi_run_iteration` · `rsi_review_submit` · `rsi_distill`
 
 **CLI-only commands:** `frontier` / `archive`, `plot`, `doctor`, `defect list`, `review list`, and `connect` (run via `rsi <cmd>` / `npx -y rsi-anything <cmd>`).
+
+### Try the MCP Server on Glama
+
+`rsi-anything` is listed on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/rogerscristo/rsi-anything), where you can:
+
+- browse the server's 9 MCP tools and check its quality score
+- test the server online before installing using [MCP Inspector](https://glama.ai/mcp/inspector)
+
+<a href="https://glama.ai/mcp/servers/rogerscristo/rsi-anything">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/rogerscristo/rsi-anything/badge" alt="rsi-anything MCP server on Glama" />
+</a>
 
 ---
 

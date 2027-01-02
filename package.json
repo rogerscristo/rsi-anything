@@ -40,7 +40,6 @@
   "files": [
     "dist",
     "skills",
-    "assets",
     "README.md",
     "LICENSE"
   ],
@@ -49,6 +48,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "prepublishOnly": "npm run build && npm run typecheck && npm test",
     "demos": "bash scripts/run-all-demos.sh"
   },
   "dependencies": {
