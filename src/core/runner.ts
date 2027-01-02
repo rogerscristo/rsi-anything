@@ -268,14 +268,16 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     config.fingerprintPaths,
   );
 
-  const baselineOrBest = existingBest
-    ? {
-        compositeScore: existingBest.compositeScore,
-        metrics:
-          existingBest.metrics ??
-          ledger.find((e) => e.iteration === existingBest.iteration)?.metrics,
-      }
-    : null;
+  const resettingBaseline = options.isBaseline === true && options.force === true;
+  const baselineOrBest =
+    resettingBaseline || !existingBest
+      ? null
+      : {
+          compositeScore: existingBest.compositeScore,
+          metrics:
+            existingBest.metrics ??
+            ledger.find((e) => e.iteration === existingBest.iteration)?.metrics,
+        };
 
   const outcome = evaluateDecision({
     report,
@@ -316,6 +318,13 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
         snapshotSaved = true;
       }
     }
+  } else if (resettingBaseline && outcome.failedGuardrails.length > 0) {
+    updatedBest = null;
+    fs.rmSync(paths.bestConfigPath, { force: true });
+    fs.rmSync(path.join(paths.rsiDir, "snapshots", "best"), {
+      recursive: true,
+      force: true,
+    });
   } else if (
     (outcome.decision === "REVERT" || outcome.decision === "OUTER_ESCALATE") &&
     options.noAutoRevert !== true

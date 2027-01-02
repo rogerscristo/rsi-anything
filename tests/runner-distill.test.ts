@@ -595,4 +595,68 @@ if (cfg.params.mode === "fail_base") {
     expect(third.autoCapturedDefects).toEqual([]);
     expect(loadDefectRegistry(paths).defects).toHaveLength(2);
   });
+
+  it("resets stale best_config and best snapshot when --baseline --force fails guardrails across sprints", () => {
+    const extractorPath = path.join(tmpDir, "extractor.mjs");
+    fs.writeFileSync(extractorPath, "export const sprint = 's1_perfect';\n", "utf8");
+
+    const { paths, config } = initWorkspace(tmpDir, {
+      template: "evals",
+      name: "forced-baseline-reset",
+      fingerprintPaths: ["extractor.mjs"],
+      minImprovementDelta: 0.1,
+    });
+    config.trackedFiles = ["extractor.mjs"];
+    atomicWriteJson(paths.configPath, config);
+
+    const evalScript = path.join(tmpDir, "eval-sprint.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `
+import fs from "node:fs";
+const content = fs.readFileSync("extractor.mjs", "utf8");
+if (content.includes("s1_perfect")) {
+  console.log(JSON.stringify({ compositeScore: 100, metrics: { s: 100 }, guardrails: [{ name: "arith", passed: true }], bottlenecks: [] }));
+} else if (content.includes("s2_broken")) {
+  console.log(JSON.stringify({
+    compositeScore: 78.25,
+    metrics: { s: 78.25 },
+    guardrails: [{ name: "arith", passed: false, detail: "75% < 85%" }],
+    bottlenecks: [{ name: "tax", loopType: "OUTER_LOOP_GENERATION", severity: "high", faultUnits: ["tax"], diagnosis: "tax miss", prescription: "fix tax" }]
+  }));
+} else {
+  console.log(JSON.stringify({ compositeScore: 100, metrics: { s: 100 }, guardrails: [{ name: "arith", passed: true }], bottlenecks: [] }));
+}
+`,
+      "utf8",
+    );
+
+    const s1 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"`, isBaseline: true });
+    expect(s1.outcome.decision).toBe("BASELINE");
+    expect(s1.bestConfig?.compositeScore).toBe(100);
+
+    // Sprint 2 arrives: forced baseline fails guardrails -> must record BASELINE, clear stale best_config, and NOT auto-revert.
+    fs.writeFileSync(extractorPath, "export const sprint = 's2_broken';\n", "utf8");
+    const s2Base = runIteration({
+      dir: tmpDir,
+      exec: `node "${evalScript}"`,
+      isBaseline: true,
+      force: true,
+    });
+    expect(s2Base.outcome.decision).toBe("BASELINE");
+    expect(s2Base.bestConfig).toBeNull();
+    expect(s2Base.revertedFiles).toEqual([]);
+    expect(fs.existsSync(paths.bestConfigPath)).toBe(false);
+    expect(fs.existsSync(getSnapshotPath(paths, "best", "extractor.mjs"))).toBe(false);
+    expect(fs.readFileSync(extractorPath, "utf8")).toContain("s2_broken");
+
+    // Next iteration fixes Sprint 2 and scores 100 -> must promote cleanly instead of reverting against stale Sprint 1 best.
+    fs.writeFileSync(extractorPath, "export const sprint = 's2_fixed';\n", "utf8");
+    const s2Fix = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(s2Fix.outcome.decision).toBe("BASELINE");
+    expect(s2Fix.bestConfig?.compositeScore).toBe(100);
+    expect(s2Fix.revertedFiles).toEqual([]);
+    expect(s2Fix.snapshotSaved).toBe(true);
+    expect(fs.readFileSync(extractorPath, "utf8")).toContain("s2_fixed");
+  });
 });

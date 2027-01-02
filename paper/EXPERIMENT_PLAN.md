@@ -29,14 +29,16 @@ Base commit: `b550465` (evaluator rigor flags `--blind-trace`, `--val-only`, `--
 
 ## 3. Model Roster (Multi-Vendor, Non-DeepSeek)
 
-| Tier | Provider / Model | Reasoning / Effort | Role in Study |
+> **Paper reporting convention:** Report only canonical model names in paper tables and prose (never internal subscription/routing harness labels).
+
+| Family | Model Name (Paper Label) | Reasoning / Effort | Role in Study |
 | --- | --- | --- | --- |
-| OpenAI (Codex) | `codex/gpt-5.6-luna` | `reasoningEffort=medium` | Primary mid/older model |
-| Anthropic (Antigravity) | `antigravity/claude-sonnet-5-5` | `thought_level=medium` | Primary cross-vendor model |
-| OpenCode Go (Budget 1) | `opencode/opencode-go/kimi-k3.2-flash` | default | Cheap/older non-DeepSeek |
-| OpenCode Go (Budget 2) | `opencode/opencode-go/subq-savant-1.4` | default | Cheap/older non-DeepSeek |
-| xAI (Grok Build) | `cursor/grok-4.5` | `effort=medium` | Primary comparison model |
-| Frontier reference (optional) | `antigravity/gemini-helium` or `codex/gpt-6-luna` | `medium`/`high` | Upper-bound reference only |
+| OpenAI | `GPT-5.6-Luna` | `medium` | Primary mid/older model |
+| Anthropic | `Claude Sonnet 5.5` | `medium` | Primary cross-vendor model |
+| Moonshot (Budget 1) | `Kimi K3.2 Flash` | default | Cheap/older non-DeepSeek |
+| SubQ (Budget 2) | `SubQ Savant 1.4` | default | Cheap/older non-DeepSeek |
+| xAI | `Grok 4.5` | `medium` | Primary comparison model |
+| Frontier reference (optional) | `Gemini Helium` or `GPT-6-Luna` | `medium`/`high` | Upper-bound reference only |
 
 ## 4. Lean Experiments
 
