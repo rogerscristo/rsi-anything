@@ -244,6 +244,75 @@ export function advanceDefect(
   return { registry: nextRegistry, defect: updated };
 }
 
+export type VerifyDefectOptions = AdvanceDefectOptions;
+
+export interface VerifyDefectResult {
+  registry: DefectRegistry;
+  defect: Defect;
+  alreadyVerified: boolean;
+}
+
+export function verifyDefect(
+  registry: DefectRegistry,
+  id: string,
+  options: VerifyDefectOptions = {},
+): VerifyDefectResult {
+  const normalizedId = id.trim().toUpperCase();
+  const existing = registry.defects.find((d) => d.id.toUpperCase() === normalizedId);
+  if (!existing) {
+    throw new Error(`Defect "${id}" not found.`);
+  }
+
+  if (existing.stage === "verified") {
+    return {
+      registry,
+      defect: existing,
+      alreadyVerified: true,
+    };
+  }
+
+  const currentIdx = DEFECT_STAGES.indexOf(existing.stage);
+  let nextRegistry = registry;
+  let updatedDefect = existing;
+
+  for (let i = currentIdx + 1; i < DEFECT_STAGES.length; i += 1) {
+    const nextStage = DEFECT_STAGES[i];
+    if (!nextStage) {
+      continue;
+    }
+    const isFinal = nextStage === "verified";
+    const isFirstStep = i === currentIdx + 1;
+    const step = advanceDefect(nextRegistry, existing.id, nextStage, {
+      ...(isFirstStep
+        ? {
+            sweepScope: options.sweepScope,
+            gateName: options.gateName,
+            nonCircular: options.nonCircular,
+            verificationEvidence: options.verificationEvidence,
+            positiveConstraint: options.positiveConstraint,
+            negativeConstraint: options.negativeConstraint,
+            forbiddenPatterns: options.forbiddenPatterns,
+            requiredTokens: options.requiredTokens,
+            contextTriggers: options.contextTriggers,
+            faultUnits: options.faultUnits,
+          }
+        : {}),
+      note: isFinal
+        ? options.note ?? "Verified via atomic verify."
+        : `Auto-advanced to "${nextStage}" during verify.`,
+      evidence: isFinal ? options.evidence : undefined,
+    });
+    nextRegistry = step.registry;
+    updatedDefect = step.defect;
+  }
+
+  return {
+    registry: nextRegistry,
+    defect: updatedDefect,
+    alreadyVerified: false,
+  };
+}
+
 export function listDefects(
   registry: DefectRegistry,
   filter: ListDefectsFilter = {},

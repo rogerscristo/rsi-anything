@@ -7,12 +7,13 @@ import {
   captureDefect,
   loadDefectRegistry,
   saveDefectRegistry,
+  verifyDefect,
 } from "../src/core/defects.js";
 import { distillWorkspace } from "../src/core/distill.js";
 import { runDoctor } from "../src/core/doctor.js";
 import { checkPrompt, compileGuardrails } from "../src/core/guard.js";
 import { submitReview } from "../src/core/review.js";
-import { runIteration } from "../src/core/runner.js";
+import { checkoutIteration, runIteration } from "../src/core/runner.js";
 import {
   atomicWriteJson,
   computeSourceFingerprint,
@@ -20,7 +21,9 @@ import {
   getSnapshotPath,
   getWorkspacePaths,
   normalizeTrackedFiles,
+  readJson,
 } from "../src/core/storage.js";
+import type { BestRepairFile } from "../src/types.js";
 import { initWorkspace } from "../src/core/templates.js";
 
 describe("End-to-end RSI loop (init -> defect -> guard -> run -> review -> distill -> doctor)", () => {
@@ -658,5 +661,269 @@ if (content.includes("s1_perfect")) {
     expect(s2Fix.revertedFiles).toEqual([]);
     expect(s2Fix.snapshotSaved).toBe(true);
     expect(fs.readFileSync(extractorPath, "utf8")).toContain("s2_fixed");
+  });
+
+  it("tracks Phase-I best_repair progress until all guardrails pass, then promotes best_config and enforces strict vetoes", () => {
+    const policyPath = path.join(tmpDir, "policy.mjs");
+    fs.writeFileSync(policyPath, "export const v = 'iter1_two_failed';\n", "utf8");
+
+    const { paths, config } = initWorkspace(tmpDir, {
+      template: "evals",
+      name: "phase-i-repair-test",
+      fingerprintPaths: ["policy.mjs"],
+      minImprovementDelta: 1,
+    });
+    config.trackedFiles = ["policy.mjs"];
+    atomicWriteJson(paths.configPath, config);
+
+    const evalScript = path.join(tmpDir, "eval-phase-i.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `
+import fs from "node:fs";
+const src = fs.readFileSync("policy.mjs", "utf8");
+if (src.includes("iter1_two_failed")) {
+  console.log(JSON.stringify({
+    compositeScore: 10,
+    metrics: { s: 10 },
+    guardrails: [
+      { name: "g1", passed: false },
+      { name: "g2", passed: false }
+    ],
+    bottlenecks: []
+  }));
+} else if (src.includes("iter2_one_failed_low")) {
+  console.log(JSON.stringify({
+    compositeScore: 8,
+    metrics: { s: 8 },
+    guardrails: [
+      { name: "g1", passed: true },
+      { name: "g2", passed: false }
+    ],
+    bottlenecks: []
+  }));
+} else if (src.includes("iter3_one_failed_no_delta")) {
+  console.log(JSON.stringify({
+    compositeScore: 8.5,
+    metrics: { s: 8.5 },
+    guardrails: [
+      { name: "g1", passed: true },
+      { name: "g2", passed: false }
+    ],
+    bottlenecks: []
+  }));
+} else if (src.includes("iter4_one_failed_better_score")) {
+  console.log(JSON.stringify({
+    compositeScore: 12,
+    metrics: { s: 12 },
+    guardrails: [
+      { name: "g1", passed: true },
+      { name: "g2", passed: false }
+    ],
+    bottlenecks: []
+  }));
+} else if (src.includes("iter5_two_failed_regress")) {
+  console.log(JSON.stringify({
+    compositeScore: 50,
+    metrics: { s: 50 },
+    guardrails: [
+      { name: "g1", passed: false },
+      { name: "g2", passed: false }
+    ],
+    bottlenecks: []
+  }));
+} else if (src.includes("iter6_all_pass")) {
+  console.log(JSON.stringify({
+    compositeScore: 20,
+    metrics: { s: 20 },
+    guardrails: [
+      { name: "g1", passed: true },
+      { name: "g2", passed: true }
+    ],
+    bottlenecks: []
+  }));
+} else {
+  console.log(JSON.stringify({
+    compositeScore: 99,
+    metrics: { s: 99 },
+    guardrails: [
+      { name: "g1", passed: false },
+      { name: "g2", passed: true }
+    ],
+    bottlenecks: []
+  }));
+}
+`,
+      "utf8",
+    );
+
+    // Iter 1: 2 failed guardrails -> initializes best_repair.json, never writes best_config.json.
+    const r1 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"`, isBaseline: true });
+    expect(r1.bestConfig).toBeNull();
+    expect(r1.repairProgress).toBe(true);
+    expect(r1.snapshotSaved).toBe(true);
+    expect(r1.revertedFiles).toEqual([]);
+    expect(fs.existsSync(paths.bestConfigPath)).toBe(false);
+    expect(fs.existsSync(paths.bestRepairPath)).toBe(true);
+    expect(readJson<BestRepairFile>(paths.bestRepairPath).failedGuardrailCount).toBe(2);
+    expect(fs.readFileSync(getSnapshotPath(paths, "repair", "policy.mjs"), "utf8")).toContain(
+      "iter1_two_failed",
+    );
+
+    // Iter 2: 2 failed -> 1 failed promotes repair snapshot even with lower compositeScore.
+    fs.writeFileSync(policyPath, "export const v = 'iter2_one_failed_low';\n", "utf8");
+    const r2 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r2.bestConfig).toBeNull();
+    expect(r2.repairProgress).toBe(true);
+    expect(r2.revertedFiles).toEqual([]);
+    expect(readJson<BestRepairFile>(paths.bestRepairPath)).toMatchObject({
+      iteration: 2,
+      failedGuardrailCount: 1,
+      failedGuardrails: ["g2"],
+      compositeScore: 8,
+    });
+    expect(fs.readFileSync(policyPath, "utf8")).toContain("iter2_one_failed_low");
+    expect(fs.readFileSync(getSnapshotPath(paths, "repair", "policy.mjs"), "utf8")).toContain(
+      "iter2_one_failed_low",
+    );
+
+    // Iter 3: same failed count (1) without > minImprovementDelta reverts to repair snapshot.
+    fs.writeFileSync(policyPath, "export const v = 'iter3_one_failed_no_delta';\n", "utf8");
+    const r3 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r3.repairProgress).toBe(false);
+    expect(r3.revertedFiles).toEqual(["policy.mjs"]);
+    expect(fs.readFileSync(policyPath, "utf8")).toContain("iter2_one_failed_low");
+
+    // Iter 4: same failed count (1) with score improvement > minImprovementDelta promotes repair.
+    fs.writeFileSync(policyPath, "export const v = 'iter4_one_failed_better_score';\n", "utf8");
+    const r4 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r4.repairProgress).toBe(true);
+    expect(r4.bestRepair?.iteration).toBe(4);
+    expect(r4.bestRepair?.compositeScore).toBe(12);
+
+    // Iter 5: 1 failed -> 2 failed reverts to iter 4 repair snapshot.
+    fs.writeFileSync(policyPath, "export const v = 'iter5_two_failed_regress';\n", "utf8");
+    const r5 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r5.repairProgress).toBe(false);
+    expect(r5.revertedFiles).toEqual(["policy.mjs"]);
+    expect(fs.readFileSync(policyPath, "utf8")).toContain("iter4_one_failed_better_score");
+    expect(fs.existsSync(paths.bestConfigPath)).toBe(false);
+
+    // Iter 6: 0 failed promotes best_config.json and deletes best_repair.json + repair snapshot dir.
+    fs.writeFileSync(policyPath, "export const v = 'iter6_all_pass';\n", "utf8");
+    const r6 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r6.outcome.decision).toBe("BASELINE");
+    expect(r6.bestConfig?.compositeScore).toBe(20);
+    expect(r6.bestRepair).toBeNull();
+    expect(r6.repairProgress).toBe(false);
+    expect(fs.existsSync(paths.bestConfigPath)).toBe(true);
+    expect(fs.existsSync(paths.bestRepairPath)).toBe(false);
+    expect(fs.existsSync(path.join(paths.rsiDir, "snapshots", "repair"))).toBe(false);
+
+    // Iter 7: once feasible, strict hard vetoes revert to best snapshot and never recreate best_repair.
+    fs.writeFileSync(policyPath, "export const v = 'iter7_veto';\n", "utf8");
+    const r7 = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(r7.outcome.decision).toBe("REVERT");
+    expect(r7.repairProgress).toBe(false);
+    expect(r7.revertedFiles).toEqual(["policy.mjs"]);
+    expect(fs.readFileSync(policyPath, "utf8")).toContain("iter6_all_pass");
+    expect(fs.existsSync(paths.bestRepairPath)).toBe(false);
+  });
+
+  it("checkoutIteration restores iter_N and best snapshots and rejects missing snapshots", () => {
+    const policyPath = path.join(tmpDir, "policy.mjs");
+    fs.writeFileSync(policyPath, "export const v = 'v1';\n", "utf8");
+
+    const { paths, config } = initWorkspace(tmpDir, {
+      template: "evals",
+      name: "checkout-test",
+      fingerprintPaths: ["policy.mjs"],
+      minImprovementDelta: 1,
+    });
+    config.trackedFiles = ["policy.mjs"];
+    atomicWriteJson(paths.configPath, config);
+
+    const evalScript = path.join(tmpDir, "eval-checkout.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `
+import fs from "node:fs";
+const score = fs.readFileSync("policy.mjs", "utf8").includes("v2") ? 20 : 10;
+console.log(JSON.stringify({ compositeScore: score, metrics: {}, guardrails: [], bottlenecks: [] }));
+`,
+      "utf8",
+    );
+
+    runIteration({ dir: tmpDir, exec: `node "${evalScript}"`, isBaseline: true });
+    fs.writeFileSync(policyPath, "export const v = 'v2';\n", "utf8");
+    runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+
+    const c1 = checkoutIteration({ dir: tmpDir, iteration: 1 });
+    expect(c1.restoredFiles).toEqual(["policy.mjs"]);
+    expect(c1.source).toBe(".rsi/snapshots/iter_1");
+    expect(fs.readFileSync(policyPath, "utf8")).toBe("export const v = 'v1';\n");
+
+    const cBest = checkoutIteration({ dir: tmpDir, iteration: "best" });
+    expect(cBest.restoredFiles).toEqual(["policy.mjs"]);
+    expect(cBest.source).toBe(".rsi/snapshots/best");
+    expect(fs.readFileSync(policyPath, "utf8")).toBe("export const v = 'v2';\n");
+
+    expect(() => checkoutIteration({ dir: tmpDir, iteration: 99 })).toThrow(/not found/i);
+  });
+
+  it("verifyDefect atomically advances through every remaining stage with full monotonic history and is idempotent", () => {
+    let registry = loadDefectRegistry(getWorkspacePaths(tmpDir));
+    const captured = captureDefect(registry, {
+      title: "Intermittent flake",
+      severity: "high",
+      loopType: "OUTER_LOOP_GENERATION",
+    });
+    registry = captured.registry;
+
+    const first = verifyDefect(registry, "DEF-001", {
+      sweepScope: "src/*",
+      gateName: "flake_gate",
+      nonCircular: true,
+      evidence: "Passed 50/50 deterministic runs",
+      note: "Closed after root cause fix",
+      forbiddenPatterns: ["flaky_mode"],
+      requiredTokens: ["deterministic"],
+    });
+    expect(first.alreadyVerified).toBe(false);
+    expect(first.defect.stage).toBe("verified");
+    expect(first.defect.history.map((h) => h.stage)).toEqual([
+      "open",
+      "swept",
+      "guarded",
+      "gated",
+      "verified",
+    ]);
+    expect(first.defect.sweepScope).toBe("src/*");
+    expect(first.defect.gateName).toBe("flake_gate");
+    expect(first.defect.nonCircular).toBe(true);
+    expect(first.defect.verificationEvidence).toBe("Passed 50/50 deterministic runs");
+    expect(first.defect.forbiddenPatterns).toEqual(["flaky_mode"]);
+    expect(first.defect.requiredTokens).toEqual(["deterministic"]);
+    expect(first.defect.history[4]?.note).toBe("Closed after root cause fix");
+    expect(first.defect.history[4]?.evidence).toBe("Passed 50/50 deterministic runs");
+
+    // Idempotent on already-verified defects.
+    const second = verifyDefect(first.registry, "DEF-001", { note: "ignored" });
+    expect(second.alreadyVerified).toBe(true);
+    expect(second.defect.history).toHaveLength(5);
+
+    // Partial advance followed by verifyDefect only appends missing stages.
+    const secondCap = captureDefect(first.registry, { title: "Mid-stage defect" });
+    const swept = advanceDefect(secondCap.registry, "DEF-002", "swept");
+    const verifiedMid = verifyDefect(swept.registry, "DEF-002", { evidence: "ok" });
+    expect(verifiedMid.defect.history.map((h) => h.stage)).toEqual([
+      "open",
+      "swept",
+      "guarded",
+      "gated",
+      "verified",
+    ]);
+
+    expect(() => verifyDefect(verifiedMid.registry, "DEF-404")).toThrow(/not found/i);
   });
 });

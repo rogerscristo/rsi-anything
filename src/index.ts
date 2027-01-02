@@ -31,11 +31,14 @@ export {
   listDefects,
   loadDefectRegistry,
   saveDefectRegistry,
+  verifyDefect,
 } from "./core/defects.js";
 export type {
   AdvanceDefectOptions,
   CaptureDefectInput,
   ListDefectsFilter,
+  VerifyDefectOptions,
+  VerifyDefectResult,
 } from "./core/defects.js";
 
 export { evaluateDecision } from "./core/decision.js";
@@ -49,8 +52,13 @@ export type {
   WorkspaceFrontierOptions,
 } from "./core/frontier.js";
 
-export { runIteration } from "./core/runner.js";
-export type { RunIterationOptions, RunIterationResult } from "./core/runner.js";
+export { checkoutIteration, runIteration } from "./core/runner.js";
+export type {
+  CheckoutIterationOptions,
+  CheckoutIterationResult,
+  RunIterationOptions,
+  RunIterationResult,
+} from "./core/runner.js";
 
 export {
   createEmptyReviewLedger,

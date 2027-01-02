@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import type {
   BestConfigFile,
+  BestRepairFile,
   DecisionOutcome,
   EvaluationReport,
   ExperimentEntry,
@@ -58,10 +59,85 @@ export interface RunIterationResult {
   entry: ExperimentEntry;
   outcome: DecisionOutcome;
   bestConfig: BestConfigFile | null;
+  bestRepair: BestRepairFile | null;
+  repairProgress: boolean;
   nextGenPatchesPath: string | null;
   snapshotSaved: boolean;
   revertedFiles: string[];
   autoCapturedDefects: string[];
+}
+
+export interface CheckoutIterationOptions {
+  dir?: string;
+  iteration: number | "best";
+}
+
+export interface CheckoutIterationResult {
+  restoredFiles: string[];
+  source: string;
+}
+
+function collectSnapshotFilesRecursive(
+  baseDir: string,
+  currentDir: string,
+  out: string[],
+): void {
+  const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.isSymbolicLink()) {
+      continue;
+    }
+    const absPath = path.join(currentDir, entry.name);
+    if (entry.isDirectory()) {
+      collectSnapshotFilesRecursive(baseDir, absPath, out);
+      continue;
+    }
+    if (entry.isFile()) {
+      const rel = path.relative(baseDir, absPath).split(path.sep).join("/");
+      out.push(rel);
+    }
+  }
+}
+
+export function checkoutIteration(
+  options: CheckoutIterationOptions,
+): CheckoutIterationResult {
+  const paths = getWorkspacePaths(options.dir);
+  assertWorkspaceInitialized(paths);
+
+  let slot: string;
+  if (options.iteration === "best") {
+    slot = "best";
+  } else {
+    if (!Number.isInteger(options.iteration) || options.iteration < 1) {
+      throw new Error(
+        `Invalid iteration "${String(options.iteration)}". Expected a positive integer or "best".`,
+      );
+    }
+    slot = `iter_${options.iteration}`;
+  }
+
+  const snapshotDir = path.join(paths.rsiDir, "snapshots", slot);
+  if (!fs.existsSync(snapshotDir) || !fs.statSync(snapshotDir).isDirectory()) {
+    throw new Error(`Snapshot "${slot}" not found at ${snapshotDir}.`);
+  }
+
+  const relFiles: string[] = [];
+  collectSnapshotFilesRecursive(snapshotDir, snapshotDir, relFiles);
+  relFiles.sort();
+
+  const restoredFiles: string[] = [];
+  for (const rel of relFiles) {
+    const resolved = resolveTrackedFilePath(paths.rootDir, rel);
+    const srcAbs = path.join(snapshotDir, ...rel.split("/"));
+    copyFileAtomic(srcAbs, resolved.abs);
+    restoredFiles.push(resolved.rel);
+  }
+
+  return {
+    restoredFiles,
+    source: path.posix.join(".rsi", "snapshots", slot),
+  };
 }
 
 function parseReportJson(raw: string, sourceDescription: string): EvaluationReport {
@@ -269,14 +345,15 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
   );
 
   const resettingBaseline = options.isBaseline === true && options.force === true;
+  const effectiveBest = resettingBaseline ? null : existingBest;
   const baselineOrBest =
-    resettingBaseline || !existingBest
+    effectiveBest === null
       ? null
       : {
-          compositeScore: existingBest.compositeScore,
+          compositeScore: effectiveBest.compositeScore,
           metrics:
-            existingBest.metrics ??
-            ledger.find((e) => e.iteration === existingBest.iteration)?.metrics,
+            effectiveBest.metrics ??
+            ledger.find((e) => e.iteration === effectiveBest.iteration)?.metrics,
         };
 
   const outcome = evaluateDecision({
@@ -288,12 +365,98 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
   });
 
   const timestamp = nowIso();
-  let updatedBest = existingBest;
+  const repairSnapshotDir = path.join(paths.rsiDir, "snapshots", "repair");
+  let updatedBest = effectiveBest;
+  if (resettingBaseline && outcome.failedGuardrails.length > 0) {
+    fs.rmSync(paths.bestConfigPath, { force: true });
+    fs.rmSync(path.join(paths.rsiDir, "snapshots", "best"), {
+      recursive: true,
+      force: true,
+    });
+  }
+  let updatedRepair: BestRepairFile | null =
+    effectiveBest === null
+      ? resettingBaseline
+        ? null
+        : readJsonIfExists<BestRepairFile>(paths.bestRepairPath)
+      : null;
+  let repairProgress = false;
   let snapshotSaved = false;
   const revertedFiles: string[] = [];
   const autoCapturedDefects: string[] = [];
 
-  if (
+  if (effectiveBest === null) {
+    // Phase-I feasibility restoration (Deb's feasibility rule): before any valid
+    // all-guardrails-passing solution exists, track least-infeasible progress in
+    // best_repair.json without ever promoting a failing candidate to best_config.json.
+    if (outcome.failedGuardrails.length > 0) {
+      const improvedRepair =
+        !updatedRepair ||
+        outcome.failedGuardrails.length < updatedRepair.failedGuardrailCount ||
+        (outcome.failedGuardrails.length === updatedRepair.failedGuardrailCount &&
+          report.compositeScore > updatedRepair.compositeScore + minImprovementDelta);
+
+      if (improvedRepair) {
+        updatedRepair = {
+          version: 1,
+          iteration,
+          compositeScore: report.compositeScore,
+          failedGuardrailCount: outcome.failedGuardrails.length,
+          failedGuardrails: outcome.failedGuardrails.map((g) => g.name),
+          params: candidateParams,
+          metrics: report.metrics,
+          sourceFingerprint,
+          updatedAt: timestamp,
+        };
+        atomicWriteJson(paths.bestRepairPath, updatedRepair);
+        repairProgress = true;
+
+        for (const tracked of trackedEntries) {
+          if (fs.existsSync(tracked.abs) && fs.statSync(tracked.abs).isFile()) {
+            copyFileAtomic(tracked.abs, getSnapshotPath(paths, "repair", tracked.rel));
+            copyFileAtomic(
+              tracked.abs,
+              getSnapshotPath(paths, `iter_${iteration}`, tracked.rel),
+            );
+            snapshotSaved = true;
+          }
+        }
+      } else if (options.noAutoRevert !== true) {
+        for (const tracked of trackedEntries) {
+          const repairSnapshot = getSnapshotPath(paths, "repair", tracked.rel);
+          if (fs.existsSync(repairSnapshot) && fs.statSync(repairSnapshot).isFile()) {
+            copyFileAtomic(repairSnapshot, tracked.abs);
+            revertedFiles.push(tracked.rel);
+          }
+        }
+      }
+    } else {
+      updatedBest = {
+        version: 1,
+        iteration,
+        compositeScore: report.compositeScore,
+        params: candidateParams,
+        metrics: report.metrics,
+        sourceFingerprint,
+        updatedAt: timestamp,
+      };
+      atomicWriteJson(paths.bestConfigPath, updatedBest);
+      fs.rmSync(paths.bestRepairPath, { force: true });
+      fs.rmSync(repairSnapshotDir, { recursive: true, force: true });
+      updatedRepair = null;
+
+      for (const tracked of trackedEntries) {
+        if (fs.existsSync(tracked.abs) && fs.statSync(tracked.abs).isFile()) {
+          copyFileAtomic(tracked.abs, getSnapshotPath(paths, "best", tracked.rel));
+          copyFileAtomic(
+            tracked.abs,
+            getSnapshotPath(paths, `iter_${iteration}`, tracked.rel),
+          );
+          snapshotSaved = true;
+        }
+      }
+    }
+  } else if (
     outcome.decision === "KEEP" ||
     (outcome.decision === "BASELINE" && outcome.failedGuardrails.length === 0)
   ) {
@@ -307,6 +470,8 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
       updatedAt: timestamp,
     };
     atomicWriteJson(paths.bestConfigPath, updatedBest);
+    fs.rmSync(paths.bestRepairPath, { force: true });
+    fs.rmSync(repairSnapshotDir, { recursive: true, force: true });
 
     for (const tracked of trackedEntries) {
       if (fs.existsSync(tracked.abs) && fs.statSync(tracked.abs).isFile()) {
@@ -318,13 +483,6 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
         snapshotSaved = true;
       }
     }
-  } else if (resettingBaseline && outcome.failedGuardrails.length > 0) {
-    updatedBest = null;
-    fs.rmSync(paths.bestConfigPath, { force: true });
-    fs.rmSync(path.join(paths.rsiDir, "snapshots", "best"), {
-      recursive: true,
-      force: true,
-    });
   } else if (
     (outcome.decision === "REVERT" || outcome.decision === "OUTER_ESCALATE") &&
     options.noAutoRevert !== true
@@ -411,6 +569,8 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     entry,
     outcome,
     bestConfig: updatedBest,
+    bestRepair: updatedRepair,
+    repairProgress,
     nextGenPatchesPath,
     snapshotSaved,
     revertedFiles,

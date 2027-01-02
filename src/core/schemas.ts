@@ -39,6 +39,18 @@ export const BestConfigFileSchema = z.object({
   updatedAt: z.string(),
 });
 
+export const BestRepairFileSchema = z.object({
+  version: z.literal(1),
+  iteration: z.number().int().min(1),
+  compositeScore: z.number().finite(),
+  failedGuardrailCount: z.number().int().min(1),
+  failedGuardrails: z.array(z.string()),
+  params: z.record(z.string(), z.unknown()),
+  metrics: z.record(z.string(), z.number().finite()).optional(),
+  sourceFingerprint: z.string(),
+  updatedAt: z.string(),
+});
+
 export const DefectHistoryEntrySchema = z.object({
   stage: z.enum(DEFECT_STAGES),
   timestamp: z.string(),

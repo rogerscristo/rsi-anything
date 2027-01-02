@@ -21,6 +21,7 @@ import {
   listDefects,
   loadDefectRegistry,
   saveDefectRegistry,
+  verifyDefect,
 } from "./core/defects.js";
 import { distillWorkspace } from "./core/distill.js";
 import { runDoctor } from "./core/doctor.js";
@@ -28,7 +29,7 @@ import { getWorkspaceFrontier, type FrontierEntry } from "./core/frontier.js";
 import { checkPrompt, compileGuardrails } from "./core/guard.js";
 import { plotWorkspace } from "./core/plot.js";
 import { listReviews, submitReview } from "./core/review.js";
-import { runIteration } from "./core/runner.js";
+import { checkoutIteration, runIteration } from "./core/runner.js";
 import { getWorkspaceStatus } from "./core/status.js";
 import {
   assertWorkspaceInitialized,
@@ -96,6 +97,23 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       const key = token.slice(2);
       if (BOOLEAN_FLAGS.has(key)) {
         booleans.add(key);
+        continue;
+      }
+      if (key === "non-circular") {
+        const next = argv[i + 1];
+        if (
+          next !== undefined &&
+          /^(?:true|false|1|0|yes|no)$/i.test(next.trim())
+        ) {
+          i += 1;
+          const list = flags.get(key) ?? [];
+          list.push(next);
+          flags.set(key, list);
+        } else {
+          const list = flags.get(key) ?? [];
+          list.push("true");
+          flags.set(key, list);
+        }
         continue;
       }
       const next = argv[i + 1];
@@ -416,6 +434,8 @@ function renderHelp(): string {
     "  defect advance <id> (<stage> | --stage <stage>) [--note <text>] [--evidence <text>]",
     "             [--sweep-scope|--units <text>] [--gate-name|--gate <text>] [--non-circular <bool>]",
     "             [--verification-evidence|--reviewer <text>]",
+    "  defect verify <id> [--gate <name>] [--sweep-scope <scope>] [--non-circular] [--evidence <text>]",
+    "             [--note <text>]",
     "  defect list [--stage <stage>] [--severity <level>] [--scope <scope>]",
     "  run [--exec <cmd>] [--score-file <path>] [--param-patch|--patch <json>]",
     "      [--label <text>] [--hypothesis <id>] [--title <text>] [--rationale <text>]",
@@ -423,6 +443,7 @@ function renderHelp(): string {
     "      [--timeout-ms <ms>] [--parent <iter>] [--min-delta <n>]",
     "      [--tie-break-min <metric> | --tie-break-max <metric>] [--tie-break-delta <n>]",
     "      [--track <paths>] [--no-auto-revert] [--auto-defect]",
+    "  checkout <iter|best>",
     "  frontier|archive [--x <metric>] [--x-dir <min|max>] [--y <metric>] [--y-dir <min|max>]",
     "                   [--top <k>] [--include-invalid]",
     "  review submit --unit <id> --artifact <path> --generator <id> --reviewer <id>",
@@ -673,6 +694,40 @@ async function runCli(argv: readonly string[]): Promise<number> {
         return 0;
       }
 
+      if (subcommand === "verify") {
+        const id = rest[0] ?? getFlag(parsed, "id");
+        if (!id) {
+          throw new UsageError("Usage: rsi defect verify <id> [options]");
+        }
+        const { registry: updated, defect, alreadyVerified } = verifyDefect(
+          registry,
+          id,
+          {
+            gateName: getFlag(parsed, "gate-name") ?? getFlag(parsed, "gate"),
+            sweepScope: getFlag(parsed, "sweep-scope") ?? getFlag(parsed, "units"),
+            nonCircular: parseOptionalBoolean(
+              getFlag(parsed, "non-circular"),
+              "non-circular",
+            ),
+            evidence: getFlag(parsed, "evidence"),
+            note: getFlag(parsed, "note"),
+            verificationEvidence:
+              getFlag(parsed, "verification-evidence") ?? getFlag(parsed, "reviewer"),
+          },
+        );
+        if (!alreadyVerified) {
+          saveDefectRegistry(paths, updated);
+        }
+        printOutput(
+          { ...defect, alreadyVerified },
+          alreadyVerified
+            ? `${defect.id} is already verified.`
+            : `Verified ${defect.id} (stage: "${defect.stage}").`,
+          asJson,
+        );
+        return 0;
+      }
+
       if (subcommand === "list") {
         const defects = listDefects(registry, {
           stage: getFlag(parsed, "stage") as DefectStage | undefined,
@@ -694,7 +749,7 @@ async function runCli(argv: readonly string[]): Promise<number> {
       }
 
       throw new UsageError(
-        `Unknown defect subcommand "${subcommand ?? ""}". Expected "add", "advance", or "list".`,
+        `Unknown defect subcommand "${subcommand ?? ""}". Expected "add", "advance", "verify", or "list".`,
       );
     }
 
@@ -776,10 +831,52 @@ async function runCli(argv: readonly string[]): Promise<number> {
           `Outer-loop patches written to ${result.nextGenPatchesPath} (${result.outcome.outerLoopPatches.length} patch(es)).`,
         );
       }
+      if (!asJson) {
+        const paths = getWorkspacePaths(dir);
+        const registry = loadDefectRegistry(paths);
+        const openDefects = registry.defects.filter((d) => d.stage !== "verified").length;
+        const paretoFront = getWorkspaceFrontier({ dir }).paretoFront.length;
+        const bestLabel = result.bestConfig
+          ? result.bestConfig.compositeScore.toFixed(4)
+          : result.bestRepair
+            ? `none(repair:${result.bestRepair.failedGuardrailCount}_failed)`
+            : "none";
+        if (result.repairProgress && result.bestRepair) {
+          textLines.push(
+            `Repair progress: ${result.bestRepair.failedGuardrailCount} failed guardrail(s) (saved repair + iter_${result.entry.iteration})`,
+          );
+        }
+        textLines.push(
+          `State: best=${bestLabel} | open_defects=${openDefects} | pareto_front=${paretoFront}`,
+        );
+      }
       printOutput(result, textLines.join("\n"), asJson);
       return result.outcome.decision === "BASELINE" || result.outcome.decision === "KEEP"
         ? 0
         : 1;
+    }
+
+    case "checkout": {
+      if (!subcommand) {
+        throw new UsageError("Usage: rsi checkout <iter|best> [--dir <path>] [--json]");
+      }
+      let iteration: number | "best";
+      if (subcommand === "best") {
+        iteration = "best";
+      } else if (/^\d+$/.test(subcommand) && Number(subcommand) >= 1) {
+        iteration = Number(subcommand);
+      } else {
+        throw new UsageError(
+          `Invalid checkout target "${subcommand}". Expected a positive integer iteration or "best".`,
+        );
+      }
+      const result = checkoutIteration({ dir, iteration });
+      const text =
+        result.restoredFiles.length === 0
+          ? `Snapshot ${result.source} contained no files to restore.`
+          : `Restored ${result.restoredFiles.length} file(s) from ${result.source}: ${result.restoredFiles.join(", ")}`;
+      printOutput(result, text, asJson);
+      return 0;
     }
 
     case "frontier":

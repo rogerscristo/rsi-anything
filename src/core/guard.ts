@@ -10,7 +10,31 @@ export interface GuardOptions {
   scopes?: readonly string[];
 }
 
-const NEGATED_CLAUSE_REGEX = /\b(?:never|no|zero|without|avoid|not)\b[^.,;\n]*/gi;
+// General English linguistic negation cues: multi-word phrases first so they match whole,
+// followed by contractions (straight or curly apostrophe) and base lexical negators.
+const NEGATION_CUE_SOURCE =
+  "(?:" +
+  "free\\s+of|devoid\\s+of|absent\\s+of|instead\\s+of|rather\\s+than|" +
+  "don['’]t|doesn['’]t|didn['’]t|won['’]t|can['’]t|cannot|couldn['’]t|" +
+  "shouldn['’]t|wouldn['’]t|mustn['’]t|isn['’]t|aren['’]t|wasn['’]t|weren['’]t|" +
+  "haven['’]t|hasn['’]t|" +
+  "never|no|zero|without|avoid|not|exclude|excluding|omit|omitting|" +
+  "ban|banning|forbid|forbidding|prohibit|prohibiting|skip|skipping" +
+  ")";
+const POSITIVE_IDIOM_SOURCE =
+  "(?:not\\s+(?:only|just|merely)|no\\s+(?:problem|issue|harm|trouble)|nothing\\s+wrong\\s+with)";
+const POSITIVE_IDIOM_REGEX = new RegExp(`\\b${POSITIVE_IDIOM_SOURCE}\\b`, "gi");
+const POSITIVE_IDIOM_START_REGEX = new RegExp(`^${POSITIVE_IDIOM_SOURCE}\\b`, "i");
+const HYPHENATED_FREE_REGEX = /\b[a-z0-9]+(?:-[a-z0-9]+)*-free\b/gi;
+const CLAUSE_DELIMITER_REGEX = /[.,;:\r\n—–]| - /g;
+const CLAUSE_REVERSAL_REGEX =
+  /\b(?:but|however|yet|except|although|though)\b|\band\s+(?:keep|include|add|use|preserve|retain|enable|allow|make|play)\b/gi;
+const NEGATION_CUE_REGEX = new RegExp(`\\b${NEGATION_CUE_SOURCE}\\b`, "gi");
+const LEADING_NEGATION_CUE_REGEX = new RegExp(`^${NEGATION_CUE_SOURCE}\\b`, "i");
+const POST_POSITIONAL_NEGATION_REGEX =
+  /\b(?:is|are)\s+(?:(?:strictly|explicitly|completely|hereby)\s+)?(?:prohibited|forbidden|disallowed|banned|excluded|omitted|not\s+allowed)\b/gi;
+const TRAILING_NEGATION_WORD_REGEX =
+  /\b(?:disallowed|prohibited|forbidden|banned)[.!]?$/i;
 const MAX_REGEX_LENGTH = 256;
 const QUANTIFIER_BRACE_REGEX = /^\{\d+(?:,\d*)?\}/;
 
@@ -309,22 +333,115 @@ function stripCompiledNegativeClauses(
   // Remove the full "### Must Avoid" section lines first so verbatim negative blocks round-trip cleanly.
   working = working.replace(/### Must Avoid\r?\n(?:- [^\r\n]*(?:\r?\n|$))*/gi, " ");
   // Also strip individual negative constraint strings longest-first in case they were pasted inline,
-  // but only strip bare inline text when it starts with an explicit negation word so bare noun
-  // constraints (e.g. "background music") never hide an affirmed violation in the prompt body.
+  // but only strip bare inline text when it starts with an explicit negation cue (excluding positive
+  // idioms like "not only") or ends with a trailing ban predicate so bare noun constraints
+  // (e.g. "background music") never hide an affirmed violation in the prompt body.
   const sortedNegatives = [...compiled.negativeConstraints].sort(
     (a, b) => b.length - a.length,
   );
   for (const clause of sortedNegatives) {
     working = stripLiteralInsensitive(working, `- ${clause}`);
-    if (/^(?:never|no|zero|without|avoid|not)\b/i.test(clause)) {
+    const isExplicitlyNegated =
+      (!POSITIVE_IDIOM_START_REGEX.test(clause) &&
+        LEADING_NEGATION_CUE_REGEX.test(clause)) ||
+      TRAILING_NEGATION_WORD_REGEX.test(clause);
+    if (isExplicitlyNegated) {
       working = stripLiteralInsensitive(working, clause);
     }
   }
   return working;
 }
 
+function stripNegatedSpansInClause(clause: string): string {
+  // 1. Post-positional predicates: "<subject> is/are prohibited|forbidden|disallowed|..."
+  // Start after any preceding reversal conjunction inside the clause, and stop right after
+  // the predicate so affirmed text after a conjunction stays intact.
+  let working = clause;
+  const postMatches = [...working.matchAll(POST_POSITIONAL_NEGATION_REGEX)];
+  for (let i = postMatches.length - 1; i >= 0; i -= 1) {
+    const match = postMatches[i];
+    if (!match || match.index === undefined) {
+      continue;
+    }
+    const predStart = match.index;
+    const predEnd = predStart + match[0].length;
+    let spanStart = 0;
+    CLAUSE_REVERSAL_REGEX.lastIndex = 0;
+    for (
+      let rev = CLAUSE_REVERSAL_REGEX.exec(working);
+      rev !== null && rev.index < predStart;
+      rev = CLAUSE_REVERSAL_REGEX.exec(working)
+    ) {
+      spanStart = rev.index + rev[0].length;
+    }
+    working = `${working.slice(0, spanStart)} ${working.slice(predEnd)}`;
+  }
+
+  // 2. Forward-scoping negation cues terminated at adversative/additive-reversal conjunctions.
+  const out: string[] = [];
+  let cursor = 0;
+  NEGATION_CUE_REGEX.lastIndex = 0;
+  for (
+    let cue = NEGATION_CUE_REGEX.exec(working);
+    cue !== null;
+    cue = NEGATION_CUE_REGEX.exec(working)
+  ) {
+    if (cue.index < cursor) {
+      continue;
+    }
+    out.push(working.slice(cursor, cue.index));
+    out.push(" ");
+    const afterCue = cue.index + cue[0].length;
+    CLAUSE_REVERSAL_REGEX.lastIndex = afterCue;
+    const rev = CLAUSE_REVERSAL_REGEX.exec(working);
+    const spanEnd = rev ? rev.index : working.length;
+    cursor = spanEnd;
+    NEGATION_CUE_REGEX.lastIndex = spanEnd;
+  }
+  out.push(working.slice(cursor));
+  return out.join("");
+}
+
 function buildAffirmedText(textWithoutCompiledNegatives: string): string {
-  return textWithoutCompiledNegatives.replace(NEGATED_CLAUSE_REGEX, " ");
+  // Mask positive/non-negating idioms first so words like "not only" or "no problem" stay affirmed.
+  let sentinel = "\u0000RSI_IDIOM_";
+  while (textWithoutCompiledNegatives.includes(sentinel)) {
+    sentinel += "_";
+  }
+  const preservedIdioms: string[] = [];
+  let working = textWithoutCompiledNegatives.replace(POSITIVE_IDIOM_REGEX, (match) => {
+    const token = `${sentinel}${preservedIdioms.length}\u0000`;
+    preservedIdioms.push(match);
+    return token;
+  });
+
+  // Strip hyphenated "-free" compound tokens (e.g., "watermark-free", "drop-shadow-free").
+  working = working.replace(HYPHENATED_FREE_REGEX, " ");
+
+  // Process each clause independently so punctuation and em/en dashes cleanly bound negation scope.
+  const rebuilt: string[] = [];
+  let cursor = 0;
+  CLAUSE_DELIMITER_REGEX.lastIndex = 0;
+  for (
+    let delim = CLAUSE_DELIMITER_REGEX.exec(working);
+    delim !== null;
+    delim = CLAUSE_DELIMITER_REGEX.exec(working)
+  ) {
+    rebuilt.push(stripNegatedSpansInClause(working.slice(cursor, delim.index)));
+    rebuilt.push(delim[0]);
+    cursor = delim.index + delim[0].length;
+  }
+  rebuilt.push(stripNegatedSpansInClause(working.slice(cursor)));
+  working = rebuilt.join("");
+
+  // Restore masked positive idioms verbatim.
+  if (preservedIdioms.length > 0) {
+    for (let i = 0; i < preservedIdioms.length; i += 1) {
+      const original = preservedIdioms[i] ?? "";
+      working = working.replace(`${sentinel}${i}\u0000`, original);
+    }
+  }
+  return working;
 }
 
 function triggerMatchesPrompt(trigger: string, prompt: string): boolean {
