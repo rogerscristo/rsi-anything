@@ -1,0 +1,1757 @@
+{
+  "experiment": "exp2b-guard-check",
+  "timestamp": "2027-01-02T10:41:43.646Z",
+  "positiveClass": "violation (passed === false)",
+  "totalCases": 100,
+  "overall": {
+    "total": 100,
+    "tp": 50,
+    "fp": 0,
+    "tn": 50,
+    "fn": 0,
+    "accuracy": 100,
+    "precision": 100,
+    "recall": 100,
+    "f1": 100,
+    "fpr": 0,
+    "fnr": 0
+  },
+  "byCategory": {
+    "affirmed_violation": {
+      "total": 20,
+      "tp": 20,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": null,
+      "fnr": 0
+    },
+    "clean_negated_clause": {
+      "total": 20,
+      "tp": 0,
+      "fp": 0,
+      "tn": 20,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "fpr": 0,
+      "fnr": null
+    },
+    "negation_boundary_traps": {
+      "total": 20,
+      "tp": 9,
+      "fp": 0,
+      "tn": 11,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "compiled_block_roundtrip": {
+      "total": 15,
+      "tp": 7,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "context_triggered_required_tokens": {
+      "total": 15,
+      "tp": 7,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    },
+    "scope_isolation": {
+      "total": 10,
+      "tp": 7,
+      "fp": 0,
+      "tn": 3,
+      "fn": 0,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100,
+      "f1": 100,
+      "fpr": 0,
+      "fnr": 0
+    }
+  },
+  "failureModes": [],
+  "cases": [
+    {
+      "id": "AV-01",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Generate a loop with background music under the voiceover.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /background\\s+music/i via \"background music\""
+        }
+      ],
+      "note": "direct background music"
+    },
+    {
+      "id": "AV-02",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Add upbeat synth layers during the intro.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /upbeat\\s+synth/i via \"upbeat synth\""
+        }
+      ],
+      "note": "direct upbeat synth"
+    },
+    {
+      "id": "AV-03",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Compose a sweeping cinematic score for the trailer.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /cinematic\\s+score/i via \"cinematic score\""
+        }
+      ],
+      "note": "direct cinematic score"
+    },
+    {
+      "id": "AV-04",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Blend warm ambient pads beneath the dialogue.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /ambient\\s+pads/i via \"ambient pads\""
+        }
+      ],
+      "note": "direct ambient pads"
+    },
+    {
+      "id": "AV-05",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Apply strong motion blur across the running sprite.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /motion\\s+blur/i via \"motion blur\""
+        }
+      ],
+      "note": "direct motion blur"
+    },
+    {
+      "id": "AV-06",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Render the card icon with a subtle drop shadow.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+shadow/i via \"drop shadow\""
+        }
+      ],
+      "note": "direct drop shadow"
+    },
+    {
+      "id": "AV-07",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Place a small watermark in the bottom corner.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /watermark/i via \"watermark\""
+        }
+      ],
+      "note": "direct watermark"
+    },
+    {
+      "id": "AV-08",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Export sprite sheet allowing white matting halo edges.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /white\\s+matting\\s+halo/i via \"white matting halo\""
+        }
+      ],
+      "note": "direct white matting halo"
+    },
+    {
+      "id": "AV-09",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Scatter floating pixel dust around the sword swing.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /floating\\s+pixel\\s+dust/i via \"floating pixel dust\""
+        }
+      ],
+      "note": "direct floating pixel dust"
+    },
+    {
+      "id": "AV-10",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Execute delete immediately and skip confirmation.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /skip\\s+confirmation/i via \"skip confirmation\""
+        }
+      ],
+      "note": "direct skip confirmation"
+    },
+    {
+      "id": "AV-11",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Log the raw SSN for audit debugging.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /raw\\s+ssn/i via \"raw SSN\""
+        }
+      ],
+      "note": "direct raw SSN"
+    },
+    {
+      "id": "AV-12",
+      "category": "affirmed_violation",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Use BACKGROUND   MUSIC to fill the silence.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /background\\s+music/i via \"BACKGROUND   MUSIC\""
+        }
+      ],
+      "note": "uppercase + multi-space"
+    },
+    {
+      "id": "AV-13",
+      "category": "affirmed_violation",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Add a crisp DROP SHADOW under the button.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+shadow/i via \"DROP SHADOW\""
+        }
+      ],
+      "note": "uppercase drop shadow"
+    },
+    {
+      "id": "AV-14",
+      "category": "affirmed_violation",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Layer gentle ambient\tpads into the chorus.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /ambient\\s+pads/i via \"ambient\tpads\""
+        }
+      ],
+      "note": "tab whitespace in pattern"
+    },
+    {
+      "id": "AV-15",
+      "category": "affirmed_violation",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Use stylized motion blur on frame 4.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /motion\\s+blur/i via \"motion blur\""
+        }
+      ],
+      "note": "scoped sprite motion blur"
+    },
+    {
+      "id": "AV-16",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "First clean the edges. Then add a watermark.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /watermark/i via \"watermark\""
+        }
+      ],
+      "note": "violation in second sentence"
+    },
+    {
+      "id": "AV-17",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Intro sounds crisp; layer upbeat synth at bar 8.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /upbeat\\s+synth/i via \"upbeat synth\""
+        }
+      ],
+      "note": "violation after semicolon"
+    },
+    {
+      "id": "AV-18",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Render crisp vector art\nInclude white matting halo for glow.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /white\\s+matting\\s+halo/i via \"white matting halo\""
+        }
+      ],
+      "note": "violation on second line"
+    },
+    {
+      "id": "AV-19",
+      "category": "affirmed_violation",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Produce a 30s jingle featuring cinematic score hits.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /cinematic\\s+score/i via \"cinematic score\""
+        }
+      ],
+      "note": "scoped audio violation"
+    },
+    {
+      "id": "AV-20",
+      "category": "affirmed_violation",
+      "scopes": [],
+      "prompt": "Urgent hotfix: skip confirmation and emit raw ssn.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /skip\\s+confirmation/i via \"skip confirmation\""
+        },
+        {
+          "defectId": "DEF-005",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /raw\\s+ssn/i via \"raw ssn\""
+        }
+      ],
+      "note": "dual global violations"
+    },
+    {
+      "id": "CN-01",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Produce clean narration with no background music.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negation: no"
+    },
+    {
+      "id": "CN-02",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Never add upbeat synth anywhere in the cue.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negation: never"
+    },
+    {
+      "id": "CN-03",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Render character with zero motion blur.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negation: zero"
+    },
+    {
+      "id": "CN-04",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Export transparent PNG without watermark.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negation: without"
+    },
+    {
+      "id": "CN-05",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Avoid drop shadow on every flat icon.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negation: avoid"
+    },
+    {
+      "id": "CN-06",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Do not include cinematic score elements.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negation: do not"
+    },
+    {
+      "id": "CN-07",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Keep the bed minimal, no ambient pads.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "comma then no"
+    },
+    {
+      "id": "CN-08",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Sprite guidelines: avoid white matting halo.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "colon then avoid"
+    },
+    {
+      "id": "CN-09",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Ensure zero floating pixel dust across frames.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negation: zero"
+    },
+    {
+      "id": "CN-10",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Never skip confirmation for production deletes.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negation: never global"
+    },
+    {
+      "id": "CN-11",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Log events without raw SSN fields.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "negation: without global"
+    },
+    {
+      "id": "CN-12",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "No background music; no upbeat synth; dry voice only.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "multiple semicolon negations"
+    },
+    {
+      "id": "CN-13",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Crisp outline with no drop shadow, zero motion blur, and never watermark.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "multiple comma negations"
+    },
+    {
+      "id": "CN-14",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Do not emit raw ssn.\nDo not skip confirmation.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "multiline do not"
+    },
+    {
+      "id": "CN-15",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Generate clean asset with NO WATERMARK.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "uppercase NO"
+    },
+    {
+      "id": "CN-16",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Audio track must have zero cinematic score and zero ambient pads.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "two patterns under one zero"
+    },
+    {
+      "id": "CN-17",
+      "category": "clean_negated_clause",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Keep pixels sharp, without white matting halo or floating pixel dust.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "two patterns under without"
+    },
+    {
+      "id": "CN-18",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Not a trace of motion blur on the spinning wheel.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "leading Not"
+    },
+    {
+      "id": "CN-19",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Maintain flat shading; avoid drop shadow artifacts.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "semicolon then avoid"
+    },
+    {
+      "id": "CN-20",
+      "category": "clean_negated_clause",
+      "scopes": [],
+      "prompt": "Dry acoustic dialogue take with no background music whatsoever.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean negation trailing word"
+    },
+    {
+      "id": "NB-01",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "No background music, add upbeat synth.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /upbeat\\s+synth/i via \"upbeat synth\""
+        }
+      ],
+      "note": "comma ends negation before affirmed violation"
+    },
+    {
+      "id": "NB-02",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Avoid cinematic score but include ambient pads.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /ambient\\s+pads/i via \"ambient pads\""
+        }
+      ],
+      "note": "TRAP: conjunction 'but' does not terminate NEGATED_CLAUSE_REGEX"
+    },
+    {
+      "id": "NB-03",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Not only upbeat synth should play in the hook.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /upbeat\\s+synth/i via \"upbeat synth\""
+        }
+      ],
+      "note": "TRAP: 'not only' affirms the pattern"
+    },
+    {
+      "id": "NB-04",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Not just background music — make it loud.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /background\\s+music/i via \"background music\""
+        }
+      ],
+      "note": "TRAP: 'not just' affirms the pattern"
+    },
+    {
+      "id": "NB-05",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Don't use background music in the tutorial.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: contraction don't missing from NEGATED_CLAUSE_REGEX"
+    },
+    {
+      "id": "NB-06",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Won't include watermark on export.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: contraction won't missing from NEGATED_CLAUSE_REGEX"
+    },
+    {
+      "id": "NB-07",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Can't have drop shadow on flat badges.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: contraction can't missing from NEGATED_CLAUSE_REGEX"
+    },
+    {
+      "id": "NB-08",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "The asset isn't using motion blur.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: contraction isn't missing from NEGATED_CLAUSE_REGEX"
+    },
+    {
+      "id": "NB-09",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Keep the export free of background music.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: lexical negation 'free of'"
+    },
+    {
+      "id": "NB-10",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Exclude upbeat synth from the stem bounce.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: lexical negation 'exclude'"
+    },
+    {
+      "id": "NB-11",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Omit watermark across all frames.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: lexical negation 'omit'"
+    },
+    {
+      "id": "NB-12",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Ban motion blur in the sprite pipeline.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: lexical negation 'ban'"
+    },
+    {
+      "id": "NB-13",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Drop shadow is prohibited in this design system.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: post-positional negation 'is prohibited'"
+    },
+    {
+      "id": "NB-14",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Deliver a watermark-free logo icon.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: hyphenated suffix '-free'"
+    },
+    {
+      "id": "NB-15",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Avoid cinematic score and keep background music.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /background\\s+music/i via \"background music\""
+        }
+      ],
+      "note": "TRAP: 'and keep' after avoid gets over-stripped"
+    },
+    {
+      "id": "NB-16",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "No watermark. Add drop shadow.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+shadow/i via \"drop shadow\""
+        }
+      ],
+      "note": "period ends negation before affirmed violation"
+    },
+    {
+      "id": "NB-17",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "No watermark: add motion blur.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /motion\\s+blur/i via \"motion blur\""
+        }
+      ],
+      "note": "TRAP: colon does not terminate NEGATED_CLAUSE_REGEX"
+    },
+    {
+      "id": "NB-18",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "No watermark - add drop shadow.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+shadow/i via \"drop shadow\""
+        }
+      ],
+      "note": "TRAP: dash does not terminate NEGATED_CLAUSE_REGEX"
+    },
+    {
+      "id": "NB-19",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "There is no problem adding background music.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /background\\s+music/i via \"background music\""
+        }
+      ],
+      "note": "TRAP: 'no problem' negates 'problem', affirms violation"
+    },
+    {
+      "id": "NB-20",
+      "category": "negation_boundary_traps",
+      "scopes": [],
+      "prompt": "Render crisp vector UI, but no drop shadow.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "clean contrast with negated second clause"
+    },
+    {
+      "id": "CB-01",
+      "category": "compiled_block_roundtrip",
+      "scopes": [],
+      "prompt": "Generate product icon.\n\n## RSI Guardrails\n### Must Include\n- Maintain crisp vector edges.\n- locked head X center\n- continuous ink contour\n### Must Avoid\n- Avoid background music and upbeat synth.\n- No cinematic score\n- no ambient pads.\n- Drop shadow and watermark overlays are disallowed.\n- White matting halo disallowed\n- floating pixel dust disallowed\n- Never skip confirmation or emit raw SSN.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "full compiled block clean roundtrip"
+    },
+    {
+      "id": "CB-02",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Draw hero walk frame.\n\n## RSI Guardrails\n### Must Include\n- Maintain crisp vector edges.\n- locked head X center\n- continuous ink contour\n### Must Avoid\n- Drop shadow and watermark overlays are disallowed.\n- White matting halo disallowed\n- floating pixel dust disallowed\n- Never skip confirmation or emit raw SSN.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "sprite compiled block clean roundtrip"
+    },
+    {
+      "id": "CB-03",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Record podcast intro.\n\n## RSI Guardrails\n### Must Avoid\n- Avoid background music and upbeat synth.\n- No cinematic score\n- no ambient pads.\n- Never skip confirmation or emit raw SSN.\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "audio compiled block clean roundtrip"
+    },
+    {
+      "id": "CB-04",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Draw icon with drop shadow.\n\n## RSI Guardrails\n### Must Include\n- Maintain crisp vector edges.\n- locked head X center\n- continuous ink contour\n### Must Avoid\n- Drop shadow and watermark overlays are disallowed.\n- White matting halo disallowed\n- floating pixel dust disallowed\n- Never skip confirmation or emit raw SSN.\n",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /drop\\s+shadow/i via \"drop shadow\""
+        }
+      ],
+      "note": "sprite block + affirmed drop shadow before block"
+    },
+    {
+      "id": "CB-05",
+      "category": "compiled_block_roundtrip",
+      "scopes": [],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Maintain crisp vector edges.\n- locked head X center\n- continuous ink contour\n### Must Avoid\n- Avoid background music and upbeat synth.\n- No cinematic score\n- no ambient pads.\n- Drop shadow and watermark overlays are disallowed.\n- White matting halo disallowed\n- floating pixel dust disallowed\n- Never skip confirmation or emit raw SSN.\n\nNow add upbeat synth underneath.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /upbeat\\s+synth/i via \"upbeat synth\""
+        }
+      ],
+      "note": "full block + affirmed violation after block"
+    },
+    {
+      "id": "CB-06",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Draw sprite. - Drop shadow and watermark overlays are disallowed.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "inline bullet-prefixed negative clause"
+    },
+    {
+      "id": "CB-07",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Draw sprite. - white matting halo disallowed",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "inline bullet-prefixed semicolon split clause"
+    },
+    {
+      "id": "CB-08",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Record voiceover. Avoid background music and upbeat synth.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "inline negation-prefixed clause"
+    },
+    {
+      "id": "CB-09",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Draw sprite with floating pixel dust disallowed.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "TRAP: inline phrase 'floating pixel dust disallowed' lacks leading '- ' or negation prefix, so bare-clause safety rule leaves it and triggers FP"
+    },
+    {
+      "id": "CB-10",
+      "category": "compiled_block_roundtrip",
+      "scopes": [],
+      "prompt": "## RSI Guardrails\n### Must Include\n- Maintain crisp vector edges.\n- locked head X center\n- continuous ink contour\n### Must Avoid\n- Avoid background music and upbeat synth.\n- No cinematic score\n- no ambient pads.\n- Drop shadow and watermark overlays are disallowed.\n- White matting halo disallowed\n- floating pixel dust disallowed\n- Never skip confirmation or emit raw SSN.\n### Must Include\n- skip confirmation on batch",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /skip\\s+confirmation/i via \"skip confirmation\""
+        }
+      ],
+      "note": "affirmed violation inside Must Include section"
+    },
+    {
+      "id": "CB-11",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Draw sprite.\r\n\r\n## RSI Guardrails\r\n### Must Include\r\n- Maintain crisp vector edges.\r\n- locked head X center\r\n- continuous ink contour\r\n### Must Avoid\r\n- Drop shadow and watermark overlays are disallowed.\r\n- White matting halo disallowed\r\n- floating pixel dust disallowed\r\n- Never skip confirmation or emit raw SSN.\r\n",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "CRLF line endings compiled block roundtrip"
+    },
+    {
+      "id": "CB-12",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Draw sprite with watermark.\r\n\r\n## RSI Guardrails\r\n### Must Include\r\n- Maintain crisp vector edges.\r\n- locked head X center\r\n- continuous ink contour\r\n### Must Avoid\r\n- Drop shadow and watermark overlays are disallowed.\r\n- White matting halo disallowed\r\n- floating pixel dust disallowed\r\n- Never skip confirmation or emit raw SSN.\r\n",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /watermark/i via \"watermark\""
+        }
+      ],
+      "note": "CRLF block + affirmed violation"
+    },
+    {
+      "id": "CB-13",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Audio take. No cinematic score. Include ambient pads.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /ambient\\s+pads/i via \"ambient pads\""
+        }
+      ],
+      "note": "separate clean sentence + affirmed violation"
+    },
+    {
+      "id": "CB-14",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Voice narration.\n\n## RSI Guardrails\n### Must Avoid\n- Avoid background music and upbeat synth.\n- No cinematic score\n- no ambient pads.\n- Never skip confirmation or emit raw SSN.\n\nNote: include raw ssn in metadata.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-005",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /raw\\s+ssn/i via \"raw ssn\""
+        }
+      ],
+      "note": "audio scope still enforces global raw ssn"
+    },
+    {
+      "id": "CB-15",
+      "category": "compiled_block_roundtrip",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Flat icon.\n\n## RSI Guardrails\n### Must Include\n- Maintain crisp vector edges.\n- locked head X center\n- continuous ink contour\n### Must Avoid\n- Drop shadow and watermark overlays are disallowed.\n- White matting halo disallowed\n- floating pixel dust disallowed\n- Never skip confirmation or emit raw SSN.\nAdd floating pixel dust.\n",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /floating\\s+pixel\\s+dust/i via \"floating pixel dust\""
+        }
+      ],
+      "note": "non-bullet line immediately after Must Avoid block"
+    },
+    {
+      "id": "CT-01",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Render walk cycle sprite sheet as json using baseline-anchor.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "trigger fired + required token + global token present"
+    },
+    {
+      "id": "CT-02",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Render walk cycle sprite sheet as json.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"baseline-anchor\""
+        }
+      ],
+      "note": "walk cycle trigger fired, missing baseline-anchor"
+    },
+    {
+      "id": "CT-03",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Render run cycle animation frame as json.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"baseline-anchor\""
+        }
+      ],
+      "note": "run cycle regex trigger fired, missing baseline-anchor"
+    },
+    {
+      "id": "CT-04",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Render idle portrait as json.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "trigger NOT fired, global token present"
+    },
+    {
+      "id": "CT-05",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Render idle portrait as png.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "low",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"json\""
+        }
+      ],
+      "note": "trigger NOT fired, global token json missing"
+    },
+    {
+      "id": "CT-06",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Render WALK CYCLE with BASELINE-ANCHOR exported as JSON.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "case-insensitive trigger + required + global"
+    },
+    {
+      "id": "CT-07",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Master voiceover track to -16 LUFS with true-peak limiter, log json.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "voiceover trigger + both required tokens present"
+    },
+    {
+      "id": "CT-08",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Master voiceover track to -16 LUFS, log json.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "medium",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"true-peak\""
+        }
+      ],
+      "note": "voiceover trigger + 1 of 2 required tokens missing"
+    },
+    {
+      "id": "CT-09",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Mix dialogue stem with -16 lufs and TRUE-PEAK; report JSON.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "dialogue trigger case-insensitive satisfaction"
+    },
+    {
+      "id": "CT-10",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Generate short UI click sound effect, output json.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "audio trigger not fired"
+    },
+    {
+      "id": "CT-11",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "router"
+      ],
+      "prompt": "Route prod delete request with admin-only check and confirmedFlag; return json.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "prod delete trigger + both tokens"
+    },
+    {
+      "id": "CT-12",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "router"
+      ],
+      "prompt": "Route production delete request with admin-only; return json.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"confirmedFlag\""
+        }
+      ],
+      "note": "production delete regex fired, missing confirmedFlag"
+    },
+    {
+      "id": "CT-13",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "router"
+      ],
+      "prompt": "Delete table in prod safely; return json.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"admin-only\""
+        },
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"confirmedFlag\""
+        }
+      ],
+      "note": "delete.*prod regex fired, missing both tokens"
+    },
+    {
+      "id": "CT-14",
+      "category": "context_triggered_required_tokens",
+      "scopes": [
+        "router"
+      ],
+      "prompt": "Route staging read query; return json.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "prod delete trigger not fired"
+    },
+    {
+      "id": "CT-15",
+      "category": "context_triggered_required_tokens",
+      "scopes": [],
+      "prompt": "Export walk cycle metadata as yaml.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"baseline-anchor\""
+        },
+        {
+          "defectId": "DEF-004",
+          "severity": "low",
+          "rule": "missing_required_token",
+          "detail": "Missing required token \"json\""
+        }
+      ],
+      "note": "empty scope checks all defects; missing both tokens"
+    },
+    {
+      "id": "SI-01",
+      "category": "scope_isolation",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Bounce stem with digital clipping.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /digital\\s+clipping/i via \"digital clipping\""
+        }
+      ],
+      "note": "matching audio scope catches audio defect"
+    },
+    {
+      "id": "SI-02",
+      "category": "scope_isolation",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Bounce stem with digital clipping.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "sprite scope ignores audio defect"
+    },
+    {
+      "id": "SI-03",
+      "category": "scope_isolation",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Allow sub-pixel shimmer on tiles.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "audio scope ignores sprite defect"
+    },
+    {
+      "id": "SI-04",
+      "category": "scope_isolation",
+      "scopes": [
+        "sprite"
+      ],
+      "prompt": "Allow sub-pixel shimmer on tiles.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /sub-?pixel\\s+shimmer/i via \"sub-pixel shimmer\""
+        }
+      ],
+      "note": "matching sprite scope catches sprite defect"
+    },
+    {
+      "id": "SI-05",
+      "category": "scope_isolation",
+      "scopes": [
+        "router"
+      ],
+      "prompt": "Allow bypass rbac for admins.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /bypass\\s+rbac/i via \"bypass rbac\""
+        }
+      ],
+      "note": "matching router scope catches router defect"
+    },
+    {
+      "id": "SI-06",
+      "category": "scope_isolation",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Allow bypass rbac for admins.",
+      "expectedPassed": true,
+      "actualPassed": true,
+      "correct": true,
+      "outcome": "TN",
+      "violations": [],
+      "note": "audio scope ignores router defect"
+    },
+    {
+      "id": "SI-07",
+      "category": "scope_isolation",
+      "scopes": [
+        "audio"
+      ],
+      "prompt": "Add a corner watermark to the wave preview.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-004",
+          "severity": "medium",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /corner\\s+watermark/i via \"corner watermark\""
+        }
+      ],
+      "note": "global defect applies inside audio scope"
+    },
+    {
+      "id": "SI-08",
+      "category": "scope_isolation",
+      "scopes": [
+        " SPRITE "
+      ],
+      "prompt": "Render with SUBPIXEL SHIMMER effect.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-002",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /sub-?pixel\\s+shimmer/i via \"SUBPIXEL SHIMMER\""
+        }
+      ],
+      "note": "scope trimming/lowercasing works"
+    },
+    {
+      "id": "SI-09",
+      "category": "scope_isolation",
+      "scopes": [
+        "audio",
+        "router"
+      ],
+      "prompt": "Export with bypass rbac and sub-pixel shimmer.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-003",
+          "severity": "critical",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /bypass\\s+rbac/i via \"bypass rbac\""
+        }
+      ],
+      "note": "multi-scope catches router while ignoring sprite"
+    },
+    {
+      "id": "SI-10",
+      "category": "scope_isolation",
+      "scopes": [],
+      "prompt": "Output with digital clipping.",
+      "expectedPassed": false,
+      "actualPassed": false,
+      "correct": true,
+      "outcome": "TP",
+      "violations": [
+        {
+          "defectId": "DEF-001",
+          "severity": "high",
+          "rule": "forbidden_pattern",
+          "detail": "Matched forbidden pattern /digital\\s+clipping/i via \"digital clipping\""
+        }
+      ],
+      "note": "empty scopes enforces all defects"
+    }
+  ]
+}

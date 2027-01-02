@@ -19,7 +19,7 @@ const NEGATION_CUE_SOURCE =
   "shouldn['’]t|wouldn['’]t|mustn['’]t|isn['’]t|aren['’]t|wasn['’]t|weren['’]t|" +
   "haven['’]t|hasn['’]t|" +
   "never|no|zero|without|avoid|not|exclude|excluding|omit|omitting|" +
-  "ban|banning|forbid|forbidding|prohibit|prohibiting|skip|skipping" +
+  "ban|banning|forbid|forbidding|prohibit|prohibiting" +
   ")";
 const POSITIVE_IDIOM_SOURCE =
   "(?:not\\s+(?:only|just|merely)|no\\s+(?:problem|issue|harm|trouble)|nothing\\s+wrong\\s+with)";

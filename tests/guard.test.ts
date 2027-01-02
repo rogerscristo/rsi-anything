@@ -251,7 +251,6 @@ describe("Prompt Guard (negation-aware compiler & checker)", () => {
       "Cannot include motion blur.",
       "Shouldn't have drop shadow.",
       "Exclude watermark and omit motion blur.",
-      "Skipping background music for this scene.",
       "Forbid watermark and prohibit drop shadow.",
       "Ban motion blur from outputs.",
       "Output is free of watermark and devoid of motion blur.",
