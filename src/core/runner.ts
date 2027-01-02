@@ -24,6 +24,11 @@ import {
   evaluateDecision,
 } from "./decision.js";
 import { computeFrontier } from "./frontier.js";
+import {
+  loadIslandState,
+  recordIslandIteration,
+  type IslandRecordResult,
+} from "./evolve.js";
 import { EvaluationReportSchema } from "./schemas.js";
 import {
   appendJsonl,
@@ -59,6 +64,7 @@ export interface RunIterationOptions {
   trackedFiles?: string[];
   noAutoRevert?: boolean;
   autoDefect?: boolean;
+  island?: string;
 }
 
 export interface RunIterationResult {
@@ -73,6 +79,7 @@ export interface RunIterationResult {
   revertedFiles: string[];
   autoCapturedDefects: string[];
   reopenedDefects: string[];
+  island?: IslandRecordResult;
 }
 
 export interface CheckoutIterationOptions {
@@ -276,6 +283,16 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     }
   }
   const autoDefect = options.autoDefect ?? config.autoCaptureDefects ?? false;
+  const islandId = options.island?.trim() || undefined;
+  if (islandId) {
+    const islandState = loadIslandState(paths.rootDir);
+    if (!islandState.islands.some((item) => item.id === islandId)) {
+      throw new Error(
+        `Island "${islandId}" not found. Available islands: ${islandState.islands.map((i) => i.id).join(", ")}.`,
+      );
+    }
+  }
+  const allowGlobalAutoRevert = options.noAutoRevert !== true && !islandId;
 
   const paramPatch = options.paramPatch ?? {};
   const baseParams = parentEntry
@@ -479,7 +496,7 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
             snapshotSaved = true;
           }
         }
-      } else if (options.noAutoRevert !== true) {
+      } else if (allowGlobalAutoRevert) {
         for (const tracked of trackedEntries) {
           const repairSnapshot = getSnapshotPath(paths, "repair", tracked.rel);
           if (fs.existsSync(repairSnapshot) && fs.statSync(repairSnapshot).isFile()) {
@@ -587,7 +604,7 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     }
     if (
       (outcome.decision === "REVERT" || outcome.decision === "OUTER_ESCALATE") &&
-      options.noAutoRevert !== true
+      allowGlobalAutoRevert
     ) {
       for (const tracked of trackedEntries) {
         const bestSnapshot = getSnapshotPath(paths, "best", tracked.rel);
@@ -688,6 +705,23 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
 
   appendJsonl(paths.ledgerPath, entry);
 
+  let islandResult: IslandRecordResult | undefined;
+  if (islandId) {
+    islandResult = recordIslandIteration(
+      paths.rootDir,
+      islandId,
+      entry,
+      trackedEntries.length > 0 ? trackedEntries.map((t) => t.rel) : undefined,
+      {
+        revertOnNonImprove: options.noAutoRevert !== true,
+        minImprovementDelta,
+      },
+    );
+    if (islandResult.revertedFiles.length > 0) {
+      revertedFiles.push(...islandResult.revertedFiles);
+    }
+  }
+
   let nextGenPatchesPath: string | null = null;
   if (outcome.outerLoopPatches.length > 0) {
     const patchesFile: NextGenPatchesFile = {
@@ -713,5 +747,6 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     revertedFiles,
     autoCapturedDefects,
     reopenedDefects,
+    ...(islandResult ? { island: islandResult } : {}),
   };
 }

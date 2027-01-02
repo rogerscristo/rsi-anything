@@ -108,7 +108,7 @@ describe("MCP stdio server (dist/cli.js mcp)", () => {
     expect(initResp.error).toBeUndefined();
     expect(initResp.result?.serverInfo).toMatchObject({
       name: "rsi-anything",
-      version: "2.3.0",
+      version: "3.0.0",
     });
 
     client.notify("notifications/initialized");

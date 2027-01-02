@@ -278,13 +278,81 @@ export interface CompiledGuardrails {
 
 export type GuardVerdict = "pass" | "needs_semantic_review" | "block";
 
+export const CASCADE_MODES = ["ambiguous", "triggered", "always"] as const;
+
+export type CascadeMode = (typeof CASCADE_MODES)[number];
+
+export interface CriticConfig {
+  url?: string;
+  model?: string;
+  apiKey?: string;
+  cmd?: string;
+  timeoutMs?: number;
+}
+
+export interface Stage2Decision {
+  defectId: string;
+  violates: boolean;
+  reason: string;
+  confidence?: number;
+}
+
 export interface GuardCheckResult {
   passed: boolean;
   verdict: GuardVerdict;
   reviewReasons?: string[];
   violations: GuardViolation[];
+  stage1Violations?: GuardViolation[];
   checkedDefects: number;
   scopes: string[];
+  stage2Invoked?: boolean;
+  stage2LatencyMs?: number;
+  stage2Overturned?: boolean;
+  stage2Model?: string;
+  stage2Decisions?: Stage2Decision[];
+  criticError?: string;
+}
+
+export const ISLAND_STATUSES = ["active", "stagnated", "converged"] as const;
+
+export type IslandStatus = (typeof ISLAND_STATUSES)[number];
+
+export interface IslandState {
+  id: string;
+  label: string;
+  strategyHint: string;
+  parentIter: number | null;
+  bestIter: number | null;
+  bestScore: number | null;
+  bestValid: boolean;
+  bestFailedGuardrails: number;
+  bestViolationMagnitude: number;
+  runtimeMs: number | null;
+  evalCount: number;
+  codeSizeBytes: number;
+  artifactSha256: string | null;
+  snapshotDir: string;
+  stagnationCount: number;
+  status: IslandStatus;
+  updatedAt: string;
+}
+
+export interface CrossoverRecord {
+  generation: number;
+  timestamp: string;
+  parentIslandIds: string[];
+  parentIters: Array<number | null>;
+  childIslandId?: string;
+  childIter?: number;
+}
+
+export interface IslandArchiveState {
+  version: 1;
+  generation: number;
+  totalEvals: number;
+  islands: IslandState[];
+  crossoverHistory: CrossoverRecord[];
+  updatedAt: string;
 }
 
 export interface DoctorFinding {

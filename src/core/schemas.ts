@@ -3,6 +3,7 @@ import {
   DECISIONS,
   DEFECT_SEVERITIES,
   DEFECT_STAGES,
+  ISLAND_STATUSES,
   LOOP_TYPES,
   REVIEW_VERDICTS,
   TEMPLATE_NAMES,
@@ -232,5 +233,43 @@ export const ReviewRecordSchema = z.object({
 export const ReviewLedgerSchema = z.object({
   version: z.literal(1),
   reviews: z.array(ReviewRecordSchema),
+  updatedAt: z.string(),
+});
+
+export const IslandStateSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  strategyHint: z.string(),
+  parentIter: z.number().int().min(1).nullable(),
+  bestIter: z.number().int().min(1).nullable(),
+  bestScore: z.number().finite().nullable(),
+  bestValid: z.boolean(),
+  bestFailedGuardrails: z.number().int().min(0),
+  bestViolationMagnitude: z.number().finite().min(0),
+  runtimeMs: z.number().finite().nullable(),
+  evalCount: z.number().int().min(0),
+  codeSizeBytes: z.number().int().min(0),
+  artifactSha256: z.string().nullable(),
+  snapshotDir: z.string().min(1),
+  stagnationCount: z.number().int().min(0),
+  status: z.enum(ISLAND_STATUSES),
+  updatedAt: z.string(),
+});
+
+export const CrossoverRecordSchema = z.object({
+  generation: z.number().int().min(0),
+  timestamp: z.string(),
+  parentIslandIds: z.array(z.string().min(1)),
+  parentIters: z.array(z.number().int().min(1).nullable()),
+  childIslandId: z.string().min(1).optional(),
+  childIter: z.number().int().min(1).optional(),
+});
+
+export const IslandArchiveStateSchema = z.object({
+  version: z.literal(1),
+  generation: z.number().int().min(0),
+  totalEvals: z.number().int().min(0),
+  islands: z.array(IslandStateSchema),
+  crossoverHistory: z.array(CrossoverRecordSchema),
   updatedAt: z.string(),
 });

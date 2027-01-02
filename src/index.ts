@@ -24,6 +24,38 @@ export { checkPrompt, compileGuardrails } from "./core/guard.js";
 export type { GuardOptions } from "./core/guard.js";
 
 export {
+  DEFAULT_CRITIC_TIMEOUT_MS,
+  checkPromptWithCritic,
+  parseCriticVerdict,
+} from "./core/critic.js";
+export type {
+  CheckPromptWithCriticInput,
+  CriticRulePayload,
+  CriticVerdictPayload,
+} from "./core/critic.js";
+
+export {
+  checkoutIsland,
+  evolveStatus,
+  getIslandsDir,
+  getIslandsStatePath,
+  initIslands,
+  loadIslandState,
+  recordIslandIteration,
+  saveIslandState,
+  selectCrossoverParents,
+} from "./core/evolve.js";
+export type {
+  CheckoutIslandResult,
+  CrossoverParent,
+  CrossoverSelection,
+  EvolveNextAction,
+  EvolveStatus,
+  InitIslandsOptions,
+  IslandRecordResult,
+} from "./core/evolve.js";
+
+export {
   advanceDefect,
   captureDefect,
   createEmptyRegistry,

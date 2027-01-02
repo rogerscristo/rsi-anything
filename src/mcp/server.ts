@@ -2,11 +2,13 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import {
+  CASCADE_MODES,
   DEFECT_SEVERITIES,
   DEFECT_STAGES,
   LOOP_TYPES,
   TEMPLATE_NAMES,
 } from "../types.js";
+import { checkPromptWithCritic } from "../core/critic.js";
 import {
   advanceDefect,
   captureDefect,
@@ -56,7 +58,7 @@ function errorResult(err: unknown) {
 export function createRsiMcpServer(): McpServer {
   const server = new McpServer({
     name: "rsi-anything",
-    version: "2.3.0",
+    version: "3.0.0",
   });
 
   server.tool(
@@ -157,18 +159,38 @@ export function createRsiMcpServer(): McpServer {
 
   server.tool(
     "rsi_guard_check",
-    "Check prompt against guards (pass | needs_semantic_review | block).",
+    "Check prompt against guards.",
     {
       dir: z.string().optional(),
       prompt: z.string(),
       scopes: z.array(z.string()).optional(),
       advisory: z.boolean().optional(),
+      criticUrl: z.string().optional(),
+      criticModel: z.string().optional(),
+      criticCmd: z.string().optional(),
+      cascadeMode: z.enum(CASCADE_MODES).optional(),
     },
     async (args) => {
       try {
         const paths = getWorkspacePaths(args.dir);
         assertWorkspaceInitialized(paths);
         const registry = loadDefectRegistry(paths);
+        if (args.criticUrl || args.criticCmd) {
+          return jsonResult(
+            await checkPromptWithCritic({
+              prompt: args.prompt,
+              compiledGuards: registry,
+              scopes: args.scopes,
+              mode: args.cascadeMode ?? "triggered",
+              advisory: args.advisory,
+              critic: {
+                url: args.criticUrl,
+                model: args.criticModel,
+                cmd: args.criticCmd,
+              },
+            }),
+          );
+        }
         return jsonResult(
           checkPrompt(registry, args.prompt, {
             scopes: args.scopes,

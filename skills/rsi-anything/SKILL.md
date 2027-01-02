@@ -4,7 +4,7 @@ description: Run dual-loop Recursive Self-Improvement (RSI) on any artifact, pro
 license: MIT
 compatibility: Requires Node.js >= 20 and rsi-anything CLI (npx -y rsi-anything) or MCP server (rsi mcp). State is stored locally in .rsi/.
 metadata:
-  version: "2.3.0"
+  version: "3.0.0"
   spec: agentskills-v1
 ---
 
@@ -13,7 +13,7 @@ metadata:
 Pair an **inner parameter hill-climber** with an **outer defect-memory ratchet**,
 hard guardrails, surgical unit repair, and independent adversarial review.
 
-## Fast Path (v2.3)
+## Fast Path (v3.0)
 
 ```bash
 rsi init --template <t> --track policy.mjs --auto-defect
@@ -21,13 +21,21 @@ rsi run --baseline --exec "node eval.mjs"
 rsi run --exec "node eval.mjs" --label "H001"
 rsi defect verify DEF-001 --gate <g> --evidence "green"
 rsi guard check --file prompt.txt --advisory   # pass | needs_semantic_review | block
+rsi guard check --file prompt.txt --critic-url http://127.0.0.1:11434/api/chat --critic-model qwen2.5:3b
 rsi frontier --select-diverse                  # list Pareto elites to branch from
 rsi run --from-iter <N> --exec "node eval.mjs" # restore snapshot & branch
+rsi evolve init --islands 3 --strategies "algo;speed;simplify"
+rsi run --island island-1 --exec "node eval.mjs"
+rsi evolve select --json                       # pick diverse elites + synthesis brief
+rsi evolve checkout island-2                   # restore island-2 best snapshot
 ```
 
 Use `--track` for auto-snapshot/revert + Phase-I `REPAIR_KEEP` margin progress,
-`--auto-defect` to capture guardrail vetoes (reopened on regression), and
-`stagnation=<N>` hints to escape local basins.
+`--auto-defect` to capture guardrail vetoes (reopened on regression),
+`--critic-url` / `--critic-cmd` for Stage-2 semantic cascade verification
+(modes: `triggered`, `ambiguous`, `always`), `rsi evolve` for AlphaEvolve-style
+multi-island quality-diversity evolution, and `stagnation=<N>` hints to escape
+local basins.
 
 ## Scope Gate (Check First)
 

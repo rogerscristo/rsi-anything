@@ -2,11 +2,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  CASCADE_MODES,
   DEFECT_SEVERITIES,
   DEFECT_STAGES,
   HARNESS_NAMES,
   LOOP_TYPES,
   TEMPLATE_NAMES,
+  type CascadeMode,
   type DefectSeverity,
   type DefectStage,
   type LoopType,
@@ -15,6 +17,7 @@ import {
   type TieBreakRule,
 } from "./types.js";
 import { getConnectSnippet } from "./core/connect.js";
+import { checkPromptWithCritic } from "./core/critic.js";
 import {
   advanceDefect,
   captureDefect,
@@ -25,6 +28,12 @@ import {
 } from "./core/defects.js";
 import { distillWorkspace } from "./core/distill.js";
 import { runDoctor } from "./core/doctor.js";
+import {
+  checkoutIsland,
+  evolveStatus,
+  initIslands,
+  selectCrossoverParents,
+} from "./core/evolve.js";
 import { getWorkspaceFrontier, type FrontierEntry } from "./core/frontier.js";
 import { checkPrompt, compileGuardrails } from "./core/guard.js";
 import { plotWorkspace } from "./core/plot.js";
@@ -42,7 +51,7 @@ import {
 import { initWorkspace } from "./core/templates.js";
 import { startMcpStdioServer } from "./mcp/server.js";
 
-const VERSION = "2.3.0";
+const VERSION = "3.0.0";
 
 const BOOLEAN_FLAGS = new Set([
   "json",
@@ -428,6 +437,8 @@ function renderHelp(): string {
     "  status",
     "  guard compile [--scope|--scopes <scope,...>]",
     "  guard check (--prompt <text> | --prompt-file|--file <path>) [--scope|--scopes <scope,...>] [--advisory]",
+    "              [--critic-url <url> --critic-model <model> | --critic-cmd <cmd>]",
+    "              [--critic-api-key <key>] [--cascade-mode <triggered|ambiguous|always>] [--critic-timeout-ms <ms>]",
     "  defect add --title <text> [--description <text>] [--category <cat>] [--root-cause <text>]",
     "             [--severity <level>] [--scope|--scopes <scope,...>] [--loop-type <type>]",
     "             [--positive <text>] [--negative <text>] [--forbid <regex;...>]",
@@ -446,7 +457,11 @@ function renderHelp(): string {
     "      [--target-metric <name>] [--cost-usd <num>] [--baseline] [--force]",
     "      [--timeout-ms <ms>] [--parent <iter>] [--from-iter <iter|best|repair>] [--min-delta <n>]",
     "      [--tie-break-min <metric> | --tie-break-max <metric>] [--tie-break-delta <n>]",
-    "      [--track <paths>] [--no-auto-revert] [--auto-defect]",
+    "      [--track <paths>] [--no-auto-revert] [--auto-defect] [--island <id>]",
+    "  evolve init [--islands <K>] [--labels \"l1;l2;...\"] [--strategies \"s1;s2;...\"] [--track <paths>] [--force]",
+    "  evolve status",
+    "  evolve select [--count <N>]",
+    "  evolve checkout <islandId>",
     "  checkout <iter|best|repair>",
     "  frontier|archive [--x <metric>] [--x-dir <min|max>] [--y <metric>] [--y-dir <min|max>]",
     "                   [--top <k>] [--include-invalid] [--select-diverse]",
@@ -610,7 +625,46 @@ async function runCli(argv: readonly string[]): Promise<number> {
           );
         }
         const advisory = parsed.booleans.has("advisory");
-        const result = checkPrompt(registry, prompt, { scopes, advisory });
+        const criticUrl = getFlag(parsed, "critic-url");
+        const criticModel = getFlag(parsed, "critic-model");
+        const criticApiKey = getFlag(parsed, "critic-api-key");
+        const criticCmd = getFlag(parsed, "critic-cmd");
+        const cascadeModeRaw = getFlag(parsed, "cascade-mode");
+        const criticTimeoutRaw = getFlag(parsed, "critic-timeout-ms");
+
+        if (cascadeModeRaw !== undefined && !CASCADE_MODES.includes(cascadeModeRaw as CascadeMode)) {
+          throw new UsageError(
+            `Invalid --cascade-mode "${cascadeModeRaw}". Expected one of: ${CASCADE_MODES.join(", ")}.`,
+          );
+        }
+        let criticTimeoutMs: number | undefined;
+        if (criticTimeoutRaw !== undefined) {
+          criticTimeoutMs = Number(criticTimeoutRaw);
+          if (!Number.isFinite(criticTimeoutMs) || criticTimeoutMs <= 0) {
+            throw new UsageError(
+              `Invalid positive number for --critic-timeout-ms: "${criticTimeoutRaw}".`,
+            );
+          }
+        }
+
+        const useCritic = Boolean(criticUrl?.trim() || criticCmd?.trim());
+        const result = useCritic
+          ? await checkPromptWithCritic({
+              prompt,
+              compiledGuards: registry,
+              scopes,
+              mode: (cascadeModeRaw as CascadeMode | undefined) ?? "triggered",
+              advisory,
+              critic: {
+                url: criticUrl,
+                model: criticModel,
+                apiKey: criticApiKey,
+                cmd: criticCmd,
+                timeoutMs: criticTimeoutMs,
+              },
+            })
+          : checkPrompt(registry, prompt, { scopes, advisory });
+
         const verdictLabel =
           result.verdict === "pass"
             ? "PASS"
@@ -623,11 +677,16 @@ async function runCli(argv: readonly string[]): Promise<number> {
           result.reviewReasons && result.reviewReasons.length > 0
             ? `; reasons: ${result.reviewReasons.join(", ")}`
             : "";
+        const stage2Suffix = result.stage2Invoked
+          ? ` [stage2: ${result.criticError ? `error=${result.criticError}` : result.stage2Overturned ? "overturned" : "confirmed"}, ${result.stage2LatencyMs ?? 0}ms]`
+          : useCritic
+            ? " [stage2: skipped]"
+            : "";
         const textLines =
           result.verdict === "pass"
-            ? [`${verdictLabel} (${result.checkedDefects} defect guard(s) checked)`]
+            ? [`${verdictLabel} (${result.checkedDefects} defect guard(s) checked)${stage2Suffix}`]
             : [
-                `${verdictLabel} (${result.violations.length} violation(s) across ${result.checkedDefects} defect guard(s)${reasonsSuffix})`,
+                `${verdictLabel} (${result.violations.length} violation(s) across ${result.checkedDefects} defect guard(s)${reasonsSuffix})${stage2Suffix}`,
                 ...result.violations.map(
                   (v) => `- [${v.severity}] ${v.defectId} (${v.rule}): ${v.detail}`,
                 ),
@@ -864,11 +923,18 @@ async function runCli(argv: readonly string[]): Promise<number> {
           : undefined,
         noAutoRevert: parsed.booleans.has("no-auto-revert") ? true : undefined,
         autoDefect: parsed.booleans.has("auto-defect") ? true : undefined,
+        island: getFlag(parsed, "island"),
       });
       const textLines = [
         `Iter ${result.entry.iteration}: ${result.outcome.decision} (score ${result.entry.compositeScore.toFixed(4)})`,
         `Reason: ${result.outcome.reason}`,
       ];
+      if (result.island) {
+        const islandTag = result.island.improved ? "IMPROVED" : "KEPT_PRIOR";
+        textLines.push(
+          `Island ${result.island.island.id}: ${islandTag} (eval #${result.island.island.evalCount}, best=${result.island.island.bestScore?.toFixed(4) ?? "n/a"}, status=${result.island.island.status})`,
+        );
+      }
       if (result.paretoSnapshotSaved) {
         textLines.push(`Snapshot saved: iter_${result.entry.iteration} (Pareto elite)`);
       } else if (result.snapshotSaved) {
@@ -1129,6 +1195,94 @@ async function runCli(argv: readonly string[]): Promise<number> {
       ].join("\n");
       printOutput(snippet, text, asJson);
       return 0;
+    }
+
+    case "evolve": {
+      if (subcommand === "init") {
+        const countRaw = getFlag(parsed, "islands");
+        const count = countRaw !== undefined ? Number(countRaw) : undefined;
+        if (count !== undefined && (!Number.isInteger(count) || count < 1)) {
+          throw new UsageError(
+            `Invalid integer for --islands: "${countRaw}". Expected an integer >= 1.`,
+          );
+        }
+        const labels = parsed.flags.has("labels")
+          ? getSemicolonMultiFlag(parsed, "labels")
+          : undefined;
+        const strategies = parsed.flags.has("strategies")
+          ? getSemicolonMultiFlag(parsed, "strategies")
+          : undefined;
+        const trackedFiles = parsed.flags.has("track")
+          ? getCsvMultiFlag(parsed, "track")
+          : undefined;
+        const state = initIslands(dir, {
+          count,
+          labels,
+          strategies,
+          trackedFiles,
+          force: parsed.booleans.has("force"),
+        });
+        const lines = [
+          `Initialized ${state.islands.length} island(s) under .rsi/islands/`,
+          ...state.islands.map(
+            (isl) => `- ${isl.id} (${isl.label}): ${isl.strategyHint}`,
+          ),
+        ];
+        printOutput(state, lines.join("\n"), asJson);
+        return 0;
+      }
+
+      if (subcommand === "status") {
+        const status = evolveStatus(dir);
+        if (!status.initialized) {
+          printOutput(status, status.recommendationReason, asJson);
+          return 1;
+        }
+        const lines = [
+          `Islands: ${status.islandCount} (evaluated: ${status.evaluatedIslands}, valid: ${status.validIslands}, unique artifacts: ${status.uniqueArtifacts})`,
+          `Generation: ${status.generation} | Total Evals: ${status.totalEvals}`,
+          ...status.leaderboard.map((isl) => {
+            const scoreStr = isl.bestScore !== null ? isl.bestScore.toFixed(4) : "-";
+            const rtStr = isl.runtimeMs !== null ? `${isl.runtimeMs.toFixed(2)}ms` : "-";
+            const validStr = isl.bestIter === null ? "UNEVAL" : isl.bestValid ? "VALID" : `FAIL(${isl.bestFailedGuardrails})`;
+            return `  ${isl.id}\t${validStr}\tscore=${scoreStr}\trt=${rtStr}\tsize=${isl.codeSizeBytes}B\tevals=${isl.evalCount}\t${isl.status}`;
+          }),
+          `Recommendation: ${status.recommendedNextAction}${status.recommendedIslandId ? ` (${status.recommendedIslandId})` : ""} — ${status.recommendationReason}`,
+        ];
+        printOutput(status, lines.join("\n"), asJson);
+        return 0;
+      }
+
+      if (subcommand === "select") {
+        const countRaw = getFlag(parsed, "count");
+        const count = countRaw !== undefined ? Number(countRaw) : undefined;
+        if (count !== undefined && (!Number.isInteger(count) || count < 1)) {
+          throw new UsageError(
+            `Invalid integer for --count: "${countRaw}". Expected an integer >= 1.`,
+          );
+        }
+        const selection = selectCrossoverParents(dir, { count });
+        printOutput(selection, selection.synthesisBrief, asJson);
+        return 0;
+      }
+
+      if (subcommand === "checkout") {
+        const islandId = rest[0] ?? getFlag(parsed, "island");
+        if (!islandId) {
+          throw new UsageError("Usage: rsi evolve checkout <islandId> [--dir <path>] [--json]");
+        }
+        const result = checkoutIsland(dir, islandId);
+        const text =
+          result.restoredFiles.length === 0
+            ? `Island ${result.islandId} snapshot ${result.source} contained no files to restore.`
+            : `Restored ${result.restoredFiles.length} file(s) from island ${result.islandId} (${result.source}): ${result.restoredFiles.join(", ")}`;
+        printOutput(result, text, asJson);
+        return 0;
+      }
+
+      throw new UsageError(
+        `Unknown evolve subcommand "${subcommand ?? ""}". Expected "init", "status", "select", or "checkout".`,
+      );
     }
 
     case "mcp": {
