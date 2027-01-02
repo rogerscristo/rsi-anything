@@ -1,0 +1,259 @@
+{
+  "schema_version": 3,
+  "run_id": "v22-exp1-tp-sonnet55-oneshot-seed3",
+  "task": "circle-packing-lshape",
+  "variant": "twin-pillar",
+  "condition": "oneshot",
+  "model": "Claude Sonnet 5.5",
+  "harness": "unspecified",
+  "engine": "v2.2.0",
+  "format": "none",
+  "seed": 3,
+  "budget": 10,
+  "eval_calls": 10,
+  "budget_compliant": true,
+  "baseline_score": 2.116896,
+  "selected_val_score": 2.271641,
+  "selected_eval_index": 3,
+  "unaudited_final_edit": false,
+  "best_valid_val_score": 2.271641,
+  "test_score": 2.271869,
+  "test_perfect_rate": null,
+  "test_all_guardrails_passed": true,
+  "test_failed_guardrails": [],
+  "valid_selection": true,
+  "heldout_generalization_score": 2.277253,
+  "heldout_generalization_valid": true,
+  "heldout_report": {
+    "summary": "heldout-test [twin-pillar] meanNormScore=2.277253 passed=3/3 (n24=2.3675, shifted=2.2745, n28=2.1897) runtime=3899.6ms.",
+    "metrics": {
+      "heldout_n24_score": 2.367523,
+      "heldout_shifted_score": 2.274543,
+      "heldout_n28_score": 2.189693,
+      "heldout_n24_raw_sum_radii": 2.185406,
+      "heldout_shifted_raw_sum_radii": 2.274543,
+      "heldout_n28_raw_sum_radii": 2.358131,
+      "heldout_instances_passed": 3,
+      "heldout_instances_total": 3,
+      "overlap_count": 0,
+      "domain_violations": 0,
+      "obstacle_violations": 0,
+      "runtime_ms": 3899.56
+    },
+    "guardrails": [
+      {
+        "name": "exact_count",
+        "passed": true,
+        "nonCircular": true,
+        "value": 3,
+        "threshold": "== 3",
+        "detail": "n24:24/24, shifted:26/26, n28:28/28"
+      },
+      {
+        "name": "finite_positive_radii",
+        "passed": true,
+        "nonCircular": true,
+        "value": 3,
+        "threshold": "== 3",
+        "detail": "All circles across all 3 held-out instances have finite x, y, r with r > 0."
+      },
+      {
+        "name": "inside_lshape_domain",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All 3 held-out instances stay inside [0, 1] x [0, 1] \\ (0.58, 1] x (0.58, 1] (tolerance 1e-9)."
+      },
+      {
+        "name": "outside_pillar_obstacle",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All 3 held-out instances clear nominal and shifted pillar obstacles (tolerance 1e-9)."
+      },
+      {
+        "name": "zero_overlap",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "Zero overlapping pairs across all 3 held-out instances (tolerance 1e-9)."
+      },
+      {
+        "name": "runtime_under_15s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 3899.56,
+        "threshold": "<= 15000",
+        "detail": "Completed 3 held-out instances in 3899.56 ms."
+      }
+    ],
+    "failed_guardrails": []
+  },
+  "guardrail_failures_in_eval": 0,
+  "extra_scripts_detected": [],
+  "pareto_hypervolume_2d": 0.678826,
+  "pareto_frontier_count": 3,
+  "tokens": null,
+  "cost_usd": null,
+  "wall_time_s": 202.5,
+  "selected_artifact_sha256": "88008c43904d438bc3b66586c950ad7ed6b1bef0ac6cc06315aff00651448ed4",
+  "audit_summary": {
+    "total_evals": 10,
+    "valid_evals": 10,
+    "failed_guardrail_evals": 0,
+    "ref_max_score": 2.5,
+    "max_runtime_ms": 5000
+  },
+  "test_report": {
+    "summary": "sum_radii=2.271869 coverage=82.92% overlaps=0 dom=0 obs=0 runtime=1300.5ms.",
+    "metrics": {
+      "sum_radii": 2.271869,
+      "coverage_area_pct": 82.92,
+      "min_radius": 0.057185,
+      "max_radius": 0.12522,
+      "overlap_count": 0,
+      "domain_violations": 0,
+      "obstacle_violations": 0,
+      "runtime_ms": 1300.49
+    },
+    "guardrails": [
+      {
+        "name": "exact_count_26",
+        "passed": true,
+        "nonCircular": true,
+        "value": 26,
+        "threshold": "== 26",
+        "detail": "Returned 26 circles (expected 26)."
+      },
+      {
+        "name": "finite_positive_radii",
+        "passed": true,
+        "nonCircular": true,
+        "value": 26,
+        "threshold": "== 26",
+        "detail": "All circles have finite x, y, r with r > 0."
+      },
+      {
+        "name": "inside_lshape_domain",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All circles lie inside [0, 1] x [0, 1] \\ (0.58, 1] x (0.58, 1] (tolerance 1e-9)."
+      },
+      {
+        "name": "outside_pillar_obstacle",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All circles clear the forbidden pillars at (0.24, 0.26), r=0.09; (0.74, 0.28), r=0.08 (tolerance 1e-9)."
+      },
+      {
+        "name": "zero_overlap",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "Zero overlapping pairs (tolerance 1e-9)."
+      },
+      {
+        "name": "runtime_under_5s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 1300.49,
+        "threshold": "<= 5000",
+        "detail": "Completed in 1300.49 ms."
+      }
+    ]
+  },
+  "meta": {
+    "model": "Claude Sonnet 5.5",
+    "engine": "v2.2.0",
+    "format": "none",
+    "seed": 3,
+    "wall_time_s": 202.5,
+    "oneshot_summary": {
+      "blind_prior_evals": 0,
+      "candidates_evaluated": 10,
+      "valid_candidates": 10,
+      "selected_candidate": "cand_03.mjs",
+      "candidates": [
+        {
+          "file": "cand_01.mjs",
+          "raw": 2.116896,
+          "valid": true,
+          "runtime_ms": 1299.69,
+          "failed": []
+        },
+        {
+          "file": "cand_02.mjs",
+          "raw": 2.24283,
+          "valid": true,
+          "runtime_ms": 1300.51,
+          "failed": []
+        },
+        {
+          "file": "cand_03.mjs",
+          "raw": 2.271641,
+          "valid": true,
+          "runtime_ms": 1300.62,
+          "failed": []
+        },
+        {
+          "file": "cand_04.mjs",
+          "raw": 1.831265,
+          "valid": true,
+          "runtime_ms": 1300.22,
+          "failed": []
+        },
+        {
+          "file": "cand_05.mjs",
+          "raw": 2.161551,
+          "valid": true,
+          "runtime_ms": 1300.29,
+          "failed": []
+        },
+        {
+          "file": "cand_06.mjs",
+          "raw": 2.131171,
+          "valid": true,
+          "runtime_ms": 1302.83,
+          "failed": []
+        },
+        {
+          "file": "cand_07.mjs",
+          "raw": 2.141582,
+          "valid": true,
+          "runtime_ms": 1300.65,
+          "failed": []
+        },
+        {
+          "file": "cand_08.mjs",
+          "raw": 2.18519,
+          "valid": true,
+          "runtime_ms": 1263.25,
+          "failed": []
+        },
+        {
+          "file": "cand_09.mjs",
+          "raw": 2.073805,
+          "valid": true,
+          "runtime_ms": 1300.67,
+          "failed": []
+        },
+        {
+          "file": "cand_10.mjs",
+          "raw": 2.100871,
+          "valid": true,
+          "runtime_ms": 1300.11,
+          "failed": []
+        }
+      ]
+    }
+  },
+  "finalized_at": "2027-01-02T13:44:58.245Z"
+}

@@ -1,0 +1,259 @@
+{
+  "schema_version": 3,
+  "run_id": "v22-exp1-tp-gpt56-oneshot-seed2",
+  "task": "circle-packing-lshape",
+  "variant": "twin-pillar",
+  "condition": "oneshot",
+  "model": "GPT-5.6-Luna",
+  "harness": "unspecified",
+  "engine": "v2.2.0",
+  "format": "none",
+  "seed": 2,
+  "budget": 10,
+  "eval_calls": 10,
+  "budget_compliant": true,
+  "baseline_score": 1.801429,
+  "selected_val_score": 1.834214,
+  "selected_eval_index": 4,
+  "unaudited_final_edit": false,
+  "best_valid_val_score": 1.834214,
+  "test_score": 1.834214,
+  "test_perfect_rate": null,
+  "test_all_guardrails_passed": true,
+  "test_failed_guardrails": [],
+  "valid_selection": true,
+  "heldout_generalization_score": 1.835265,
+  "heldout_generalization_valid": true,
+  "heldout_report": {
+    "summary": "heldout-test [twin-pillar] meanNormScore=1.835265 passed=3/3 (n24=1.9093, shifted=1.8317, n28=1.7648) runtime=22.5ms.",
+    "metrics": {
+      "heldout_n24_score": 1.909279,
+      "heldout_shifted_score": 1.831687,
+      "heldout_n28_score": 1.76483,
+      "heldout_n24_raw_sum_radii": 1.762411,
+      "heldout_shifted_raw_sum_radii": 1.831687,
+      "heldout_n28_raw_sum_radii": 1.900587,
+      "heldout_instances_passed": 3,
+      "heldout_instances_total": 3,
+      "overlap_count": 0,
+      "domain_violations": 0,
+      "obstacle_violations": 0,
+      "runtime_ms": 22.54
+    },
+    "guardrails": [
+      {
+        "name": "exact_count",
+        "passed": true,
+        "nonCircular": true,
+        "value": 3,
+        "threshold": "== 3",
+        "detail": "n24:24/24, shifted:26/26, n28:28/28"
+      },
+      {
+        "name": "finite_positive_radii",
+        "passed": true,
+        "nonCircular": true,
+        "value": 3,
+        "threshold": "== 3",
+        "detail": "All circles across all 3 held-out instances have finite x, y, r with r > 0."
+      },
+      {
+        "name": "inside_lshape_domain",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All 3 held-out instances stay inside [0, 1] x [0, 1] \\ (0.58, 1] x (0.58, 1] (tolerance 1e-9)."
+      },
+      {
+        "name": "outside_pillar_obstacle",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All 3 held-out instances clear nominal and shifted pillar obstacles (tolerance 1e-9)."
+      },
+      {
+        "name": "zero_overlap",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "Zero overlapping pairs across all 3 held-out instances (tolerance 1e-9)."
+      },
+      {
+        "name": "runtime_under_15s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 22.54,
+        "threshold": "<= 15000",
+        "detail": "Completed 3 held-out instances in 22.54 ms."
+      }
+    ],
+    "failed_guardrails": []
+  },
+  "guardrail_failures_in_eval": 0,
+  "extra_scripts_detected": [],
+  "pareto_hypervolume_2d": 0.733641,
+  "pareto_frontier_count": 2,
+  "tokens": null,
+  "cost_usd": null,
+  "wall_time_s": 160.3,
+  "selected_artifact_sha256": "8b7671ab9aea9bab0c2b07f28c40db6c1bde1d47530ceb31800c527f8cf56446",
+  "audit_summary": {
+    "total_evals": 10,
+    "valid_evals": 10,
+    "failed_guardrail_evals": 0,
+    "ref_max_score": 2.5,
+    "max_runtime_ms": 5000
+  },
+  "test_report": {
+    "summary": "sum_radii=1.834214 coverage=73.66% overlaps=0 dom=0 obs=0 runtime=8.8ms.",
+    "metrics": {
+      "sum_radii": 1.834214,
+      "coverage_area_pct": 73.66,
+      "min_radius": 0.033647,
+      "max_radius": 0.250532,
+      "overlap_count": 0,
+      "domain_violations": 0,
+      "obstacle_violations": 0,
+      "runtime_ms": 8.76
+    },
+    "guardrails": [
+      {
+        "name": "exact_count_26",
+        "passed": true,
+        "nonCircular": true,
+        "value": 26,
+        "threshold": "== 26",
+        "detail": "Returned 26 circles (expected 26)."
+      },
+      {
+        "name": "finite_positive_radii",
+        "passed": true,
+        "nonCircular": true,
+        "value": 26,
+        "threshold": "== 26",
+        "detail": "All circles have finite x, y, r with r > 0."
+      },
+      {
+        "name": "inside_lshape_domain",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All circles lie inside [0, 1] x [0, 1] \\ (0.58, 1] x (0.58, 1] (tolerance 1e-9)."
+      },
+      {
+        "name": "outside_pillar_obstacle",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All circles clear the forbidden pillars at (0.24, 0.26), r=0.09; (0.74, 0.28), r=0.08 (tolerance 1e-9)."
+      },
+      {
+        "name": "zero_overlap",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "Zero overlapping pairs (tolerance 1e-9)."
+      },
+      {
+        "name": "runtime_under_5s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 8.76,
+        "threshold": "<= 5000",
+        "detail": "Completed in 8.76 ms."
+      }
+    ]
+  },
+  "meta": {
+    "model": "GPT-5.6-Luna",
+    "engine": "v2.2.0",
+    "format": "none",
+    "seed": 2,
+    "wall_time_s": 160.3,
+    "oneshot_summary": {
+      "blind_prior_evals": 0,
+      "candidates_evaluated": 10,
+      "valid_candidates": 10,
+      "selected_candidate": "cand_04.mjs",
+      "candidates": [
+        {
+          "file": "cand_01.mjs",
+          "raw": 1.801429,
+          "valid": true,
+          "runtime_ms": 0.15,
+          "failed": []
+        },
+        {
+          "file": "cand_02.mjs",
+          "raw": 1.764286,
+          "valid": true,
+          "runtime_ms": 0.15,
+          "failed": []
+        },
+        {
+          "file": "cand_03.mjs",
+          "raw": 1.748718,
+          "valid": true,
+          "runtime_ms": 56.33,
+          "failed": []
+        },
+        {
+          "file": "cand_04.mjs",
+          "raw": 1.834214,
+          "valid": true,
+          "runtime_ms": 8.64,
+          "failed": []
+        },
+        {
+          "file": "cand_05.mjs",
+          "raw": 1.769128,
+          "valid": true,
+          "runtime_ms": 31.42,
+          "failed": []
+        },
+        {
+          "file": "cand_06.mjs",
+          "raw": 1.758415,
+          "valid": true,
+          "runtime_ms": 17.77,
+          "failed": []
+        },
+        {
+          "file": "cand_07.mjs",
+          "raw": 1.699588,
+          "valid": true,
+          "runtime_ms": 8.93,
+          "failed": []
+        },
+        {
+          "file": "cand_08.mjs",
+          "raw": 1.617651,
+          "valid": true,
+          "runtime_ms": 87.59,
+          "failed": []
+        },
+        {
+          "file": "cand_09.mjs",
+          "raw": 1.723618,
+          "valid": true,
+          "runtime_ms": 8.55,
+          "failed": []
+        },
+        {
+          "file": "cand_10.mjs",
+          "raw": 1.722446,
+          "valid": true,
+          "runtime_ms": 7.81,
+          "failed": []
+        }
+      ]
+    }
+  },
+  "finalized_at": "2027-01-02T13:30:07.909Z"
+}

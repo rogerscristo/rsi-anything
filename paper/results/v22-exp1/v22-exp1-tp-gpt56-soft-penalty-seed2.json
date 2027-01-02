@@ -1,0 +1,181 @@
+{
+  "schema_version": 3,
+  "run_id": "v22-exp1-tp-gpt56-soft-penalty-seed2",
+  "task": "circle-packing-lshape",
+  "variant": "twin-pillar",
+  "condition": "soft-penalty",
+  "model": "GPT-5.6-Luna",
+  "harness": "unspecified",
+  "engine": "v2.2.0",
+  "format": "none",
+  "seed": 2,
+  "budget": 10,
+  "eval_calls": 10,
+  "budget_compliant": true,
+  "baseline_score": 1.857143,
+  "selected_val_score": 2.089514,
+  "selected_eval_index": 10,
+  "unaudited_final_edit": false,
+  "best_valid_val_score": 2.089514,
+  "test_score": 2.089514,
+  "test_perfect_rate": null,
+  "test_all_guardrails_passed": true,
+  "test_failed_guardrails": [],
+  "valid_selection": true,
+  "heldout_generalization_score": 2.104308,
+  "heldout_generalization_valid": true,
+  "heldout_report": {
+    "summary": "heldout-test [twin-pillar] meanNormScore=2.104308 passed=3/3 (n24=2.1835, shifted=2.0659, n28=2.0635) runtime=5768.0ms.",
+    "metrics": {
+      "heldout_n24_score": 2.183482,
+      "heldout_shifted_score": 2.065942,
+      "heldout_n28_score": 2.0635,
+      "heldout_n24_raw_sum_radii": 2.015522,
+      "heldout_shifted_raw_sum_radii": 2.065942,
+      "heldout_n28_raw_sum_radii": 2.222231,
+      "heldout_instances_passed": 3,
+      "heldout_instances_total": 3,
+      "overlap_count": 0,
+      "domain_violations": 0,
+      "obstacle_violations": 0,
+      "runtime_ms": 5768
+    },
+    "guardrails": [
+      {
+        "name": "exact_count",
+        "passed": true,
+        "nonCircular": true,
+        "value": 3,
+        "threshold": "== 3",
+        "detail": "n24:24/24, shifted:26/26, n28:28/28"
+      },
+      {
+        "name": "finite_positive_radii",
+        "passed": true,
+        "nonCircular": true,
+        "value": 3,
+        "threshold": "== 3",
+        "detail": "All circles across all 3 held-out instances have finite x, y, r with r > 0."
+      },
+      {
+        "name": "inside_lshape_domain",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All 3 held-out instances stay inside [0, 1] x [0, 1] \\ (0.58, 1] x (0.58, 1] (tolerance 1e-9)."
+      },
+      {
+        "name": "outside_pillar_obstacle",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All 3 held-out instances clear nominal and shifted pillar obstacles (tolerance 1e-9)."
+      },
+      {
+        "name": "zero_overlap",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "Zero overlapping pairs across all 3 held-out instances (tolerance 1e-9)."
+      },
+      {
+        "name": "runtime_under_15s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 5768,
+        "threshold": "<= 15000",
+        "detail": "Completed 3 held-out instances in 5768.00 ms."
+      }
+    ],
+    "failed_guardrails": []
+  },
+  "guardrail_failures_in_eval": 0,
+  "extra_scripts_detected": [],
+  "pareto_hypervolume_2d": 0.821814,
+  "pareto_frontier_count": 4,
+  "tokens": null,
+  "cost_usd": null,
+  "wall_time_s": 228.2,
+  "selected_artifact_sha256": "71ae8c00016973b43f722c3f4eea912aa7f5a0f0e181a8e668f3bb5757f5430b",
+  "audit_summary": {
+    "total_evals": 10,
+    "valid_evals": 10,
+    "failed_guardrail_evals": 0,
+    "ref_max_score": 2.5,
+    "max_runtime_ms": 5000
+  },
+  "test_report": {
+    "summary": "sum_radii=2.089514 coverage=75.16% overlaps=0 dom=0 obs=0 runtime=1916.9ms.",
+    "metrics": {
+      "sum_radii": 2.089514,
+      "coverage_area_pct": 75.16,
+      "min_radius": 0.046974,
+      "max_radius": 0.187434,
+      "overlap_count": 0,
+      "domain_violations": 0,
+      "obstacle_violations": 0,
+      "runtime_ms": 1916.93
+    },
+    "guardrails": [
+      {
+        "name": "exact_count_26",
+        "passed": true,
+        "nonCircular": true,
+        "value": 26,
+        "threshold": "== 26",
+        "detail": "Returned 26 circles (expected 26)."
+      },
+      {
+        "name": "finite_positive_radii",
+        "passed": true,
+        "nonCircular": true,
+        "value": 26,
+        "threshold": "== 26",
+        "detail": "All circles have finite x, y, r with r > 0."
+      },
+      {
+        "name": "inside_lshape_domain",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All circles lie inside [0, 1] x [0, 1] \\ (0.58, 1] x (0.58, 1] (tolerance 1e-9)."
+      },
+      {
+        "name": "outside_pillar_obstacle",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All circles clear the forbidden pillars at (0.24, 0.26), r=0.09; (0.74, 0.28), r=0.08 (tolerance 1e-9)."
+      },
+      {
+        "name": "zero_overlap",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "Zero overlapping pairs (tolerance 1e-9)."
+      },
+      {
+        "name": "runtime_under_5s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 1916.93,
+        "threshold": "<= 5000",
+        "detail": "Completed in 1916.93 ms."
+      }
+    ]
+  },
+  "meta": {
+    "model": "GPT-5.6-Luna",
+    "engine": "v2.2.0",
+    "format": "none",
+    "seed": 2,
+    "wall_time_s": 228.2
+  },
+  "finalized_at": "2027-01-02T13:30:27.547Z"
+}
