@@ -2,7 +2,7 @@
   <img src="./assets/hero-banner.png" alt="rsi-anything — Dual-Loop Recursive Self-Improvement for Any AI Workflow" width="100%" />
 </p>
 
-<h1 align="center">rsi-anything</h1>
+<h1 align="center">rsi-anything <small>v3.0.0</small></h1>
 
 <p align="center">
   <strong>Teach AI agents to learn from their own mistakes and prove every improvement on disk.</strong><br />
@@ -13,7 +13,8 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0284c7.svg" alt="MIT License" /></a>
   <a href="https://www.npmjs.com/package/rsi-anything"><img src="https://img.shields.io/npm/v/rsi-anything.svg?color=cb3837" alt="npm version" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-16a34a.svg" alt="Node >= 20" />
-  <img src="https://img.shields.io/badge/MCP-9%20tools-7c3aed.svg" alt="MCP Compatible" />
+  <img src="https://img.shields.io/badge/MCP-9%20tools%20(6%2C112%20B)-7c3aed.svg" alt="MCP Compatible" />
+  <img src="https://img.shields.io/badge/tests-74%2F74%20passing-16a34a.svg" alt="74/74 Tests Passing" />
   <a href="https://glama.ai/mcp/servers/rogerscristo/rsi-anything"><img src="https://glama.ai/mcp/servers/rogerscristo/rsi-anything/badges/score.svg" alt="Glama MCP Server" /></a>
   <img src="https://img.shields.io/badge/Agent%20Skills-SKILL.md-ea580c.svg" alt="Agent Skills Compatible" />
   <img src="https://img.shields.io/badge/benchmarks-18%20open--ended-16a34a.svg" alt="18 Open-Ended Benchmarks" />
@@ -36,12 +37,54 @@ npx -y rsi-anything init --name my-pipeline
 npm install -g rsi-anything
 rsi --help
 
-# Start the 9-tool stdio MCP server (or print a ready-to-paste harness config)
+# Start the compact 9-tool stdio MCP server (6,112 B schema) or print a harness config
 npx -y rsi-anything mcp
 npx -y rsi-anything connect claude-code   # also: cursor, codex, opencode, cline, windsurf, etc.
 ```
 
 > **Agent Skill (`SKILL.md`):** Copy [`skills/rsi-anything/`](./skills/rsi-anything/) into your agent's skills directory, or jump straight to [Quickstart (60 Seconds)](#quickstart-60-seconds) and [One Engine, Every Harness](#one-engine-every-harness) below.
+
+---
+
+## What's New in `v3.0.0` (Zero New npm Dependencies)
+
+`rsi-anything` v3.0.0 keeps the exact same minimal dependency footprint (`@modelcontextprotocol/sdk` and `zod` only — **0 new npm dependencies**), passes **`74/74`** unit tests, and ships the paper-driven upgrades from our empirical study ([`paper/PAPER.md`](./paper/PAPER.md)):
+
+- **Zero-Dependency Multi-Island Quality-Diversity Evolution (`rsi evolve`):**
+  Initialize diverging islands (`rsi evolve init --islands 3 --strategies "algo;speed;simplify"`), evaluate candidates per island (`rsi run --island <id>`), select Pareto-diverse crossover parents with a synthesis brief (`rsi evolve select`), and restore any island's best snapshot (`rsi evolve checkout <islandId>`) — built for tight evaluation budgets (`B = 10`). Across 12 `evo-rsi` runs (`Claude Sonnet 5.5` & `SubQ Savant 1.4` on `circle-packing-lshape` and `agent-tool-router`), **12/12 (100%)** achieved valid unseen selections.
+- **Zero-Dependency Two-Stage Neuro-Symbolic Guard Cascade (`rsi guard check`):**
+  A `< 1 ms` deterministic Stage-1 pre-filter (`96.0%` recall, `0` tokens, `23.33%` FPR on 300 unseen prompts) escalates flagged prompts to a direct affirmative-stance Stage-2 local Ollama critic (`--critic-url http://127.0.0.1:11434/api/chat --critic-model qwen2.5:3b`) or custom command (`--critic-cmd`), with `--cascade-mode <triggered|ambiguous|always>`. On 300 unseen prompts (Sets B, C, D) with `Qwen 2.5 3B`, the cascade cut FPR from **`23.33% → 0.00%`** (`100.0%` precision, `86.0%` recall, **`92.47%` F1**, `0` API cost).
+- **Continuous Phase-I Feasibility Margin (`REPAIR_KEEP`):**
+  When no feasible incumbent exists yet, `rsi run` tracks `.rsi/best_repair.json` and advances on fewer failed guardrails, then smaller `violationMagnitude`, then higher score.
+- **Atomic `--track` Snapshots, Auto-Revert & Branching:**
+  Snapshot tracked files atomically on promotion (`--track policy.mjs`), auto-revert on veto (disable with `--no-auto-revert`), and branch from any Pareto elite (`rsi frontier --select-diverse`, `rsi run --from-iter <N|best|repair>`, or `rsi checkout <iter|best|repair>`).
+- **Idempotent `--auto-defect` & Atomic `defect verify`:**
+  Auto-capture guardrail failures into `defects.json` (and reopen previously verified defects with `recurrenceCount` on regression), or fast-forward a defect to `verified` in one call (`rsi defect verify DEF-001 --gate <name> --evidence "green"`).
+- **Tri-State Guard Verdicts (`pass` / `needs_semantic_review` / `block`, `--advisory`):**
+  Surface ambiguous negation/contrast cases cleanly instead of silently blocking, and pass `--advisory` to warn without failing CI.
+- **Compact 9-Tool MCP Server (`6,112 B` schema):**
+  Down from `10,138 B` in v2.2.0 (~`40%` smaller static schema footprint) while supporting `fromIter`, `trackedFiles`, `autoDefect`, `verifyAll`, `includeFrontier`, `advisory`, and Stage-2 critic flags.
+
+```bash
+# Multi-island quality-diversity evolution (B = 10)
+rsi evolve init --islands 3 --strategies "algo;speed;simplify" --track policy.mjs
+rsi run --island island-1 --exec "node evaluate.mjs"
+rsi evolve status
+rsi evolve select --json              # diverse Pareto parents + synthesis brief
+rsi evolve checkout island-2          # restore island-2 best snapshot
+
+# Two-stage neuro-symbolic guard cascade (local Ollama, $0 API cost)
+rsi guard check --file prompt.txt \
+  --critic-url http://127.0.0.1:11434/api/chat \
+  --critic-model qwen2.5:3b \
+  --cascade-mode triggered
+
+# Atomic tracked snapshots, auto-defect capture, and one-step defect verify
+rsi init --template general --track policy.mjs --auto-defect
+rsi run --baseline --exec "node evaluate.mjs"
+rsi defect verify DEF-001 --gate runtime_under_5s --evidence "green"
+rsi guard check --prompt "Dry voiceover, no background music." --advisory
+```
 
 ---
 
@@ -274,14 +317,14 @@ cp seed.mjs pipeline.mjs && rm -rf out
   <em>Controlled ablations, zero-contamination geometry tests, and sample-efficiency comparison against published baselines. Raw JSON logs live in <a href="./experiments/"><code>experiments/</code></a>.</em>
 </p>
 
-| Dimension | `autoresearch` | `OpenEvolve` / `ShinkaEvolve` | `GEPA` / `DSPy` / `TextGrad` | **`rsi-anything` v2** |
+| Dimension | `autoresearch` | `OpenEvolve` / `ShinkaEvolve` | `GEPA` / `DSPy` / `TextGrad` | **`rsi-anything` v3.0.0** |
 | --- | --- | --- | --- | --- |
 | Primary domain | Single-file ML training (`train.py`) | Python algorithmic discovery | LLM prompt & program optimization | **Any measurable workflow** (code, Aseprite sprites, shaders, audio, RAG, ops) |
-| Requires its own LLM runner / API keys? | No (uses your coding agent) | Yes (Python orchestrator + API keys) | Yes (Python SDK + API keys) | **No** (plugs into any agent harness via CLI, 9-tool MCP, or `SKILL.md`) |
-| Hard non-circular guardrail vetoes | Single scalar (`val_bpb`) + crash revert | Fitness penalty / validity check | Metric function | **First-class hard guardrails** that veto higher scores (e.g. `140k`/`119k` 2048 runs vetoed on `runtime_under_5s`) |
-| Defect memory & pre-flight prompt linting | `results.tsv` only | Evolutionary archive | Reflection traces | **5-stage defect registry (`defects.json`) + negation-aware `guard compile` / `guard check`** |
+| Requires its own LLM runner / API keys? | No (uses your coding agent) | Yes (Python orchestrator + API keys) | Yes (Python SDK + API keys) | **No** (plugs into any agent harness via CLI, compact 9-tool MCP, or `SKILL.md`) |
+| Hard non-circular guardrail vetoes | Single scalar (`val_bpb`) + crash revert | Fitness penalty / validity check | Metric function | **First-class hard guardrails** + Phase-I `REPAIR_KEEP` margin & `--track` auto-revert |
+| Defect memory & pre-flight prompt linting | `results.tsv` only | Evolutionary archive | Reflection traces | **5-stage defect registry (`defects.json`)** + `--auto-defect`, tri-state `guard check`, & local Stage-2 critic cascade |
 | Surgical sub-unit repair & independent review | Full-file git commit/reset | Full-program mutation | Prompt variable update | **Unit-level `faultUnits` + `generator != reviewer` SHA-256 review ledger** |
-| Pareto frontier & multi-branch lineage | Single branch (`results.tsv`) | Islands / MAP-Elites | Reflective Pareto | **Read-only `rsi frontier` / `rsi archive` + `--parent <iter>` + `--tie-break-min`** |
+| Pareto frontier & multi-branch lineage | Single branch (`results.tsv`) | Islands / MAP-Elites | Reflective Pareto | **`rsi evolve` multi-island QD + `rsi frontier --select-diverse` + `--from-iter` / `--parent`** |
 | Built-in staircase visualization | External notebook / script | Custom plots | External plots | **Built-in zero-dep `rsi plot`** |
 
 #### Controlled Ablation, Multi-Trial Variance & Zero-Contamination Results (`experiments/`)
@@ -501,11 +544,11 @@ npx -y rsi-anything mcp
 | **Open-Source** | [`docs/harnesses/OPENSOURCE.md`](./docs/harnesses/OPENSOURCE.md) | OpenCode, Cline, Roo Code, Goose, Zed, Aider, OpenHands, Pi / OMP |
 | **Generic / Custom** | [`docs/harnesses/GENERIC.md`](./docs/harnesses/GENERIC.md) | Python, TypeScript, Go, Rust, LangGraph, CrewAI, AutoGen, CI/CD, raw JSON-RPC 2.0 |
 
-### 9 MCP Tools
+### 9 MCP Tools (`6,112 B` Compact Schema)
 
 `rsi_init` · `rsi_status` · `rsi_guard_compile` · `rsi_guard_check` · `rsi_defect_capture` · `rsi_defect_advance` · `rsi_run_iteration` · `rsi_review_submit` · `rsi_distill`
 
-**CLI-only commands:** `frontier` / `archive`, `plot`, `doctor`, `defect list`, `review list`, and `connect` (run via `rsi <cmd>` / `npx -y rsi-anything <cmd>`).
+**CLI-only commands:** `evolve` (`init|status|select|checkout`), `checkout`, `defect verify`, `defect list`, `frontier` / `archive`, `plot`, `doctor`, `review list`, and `connect` (run via `rsi <cmd>` / `npx -y rsi-anything <cmd>`).
 
 ### Try the MCP Server on Glama
 
@@ -565,6 +608,32 @@ npm run demos
 | [`code-bugfix-ratchet-rsi`](./examples/code-bugfix-ratchet-rsi/) | Software Eng | Real RFC-4180 CSV parser run against 10 edge-case fixtures (`out/test_report.json`) | `50.00 → 100.00` (`5/10 → 10/10` passing; `0` regressions on locked suite) |
 | [`document-extraction-rsi`](./examples/document-extraction-rsi/) | Finance & Ops | Real multi-locale US/EU OCR invoice parser (`out/extracted_invoices.json`) | `56.55 → 100.00` (tax-drop shortcut vetoed; `6/6` invoices math-reconciled) |
 | [`copywriting-seo-rsi`](./examples/copywriting-seo-rsi/) | Marketing & Growth | Real store-listing readability, char-limit & compliance audit (`out/copy_audit.json`) | `0.00 → 100.00` (`32%` keyword-stuffing vetoed; `7 → 0` banned claims) |
+
+---
+
+## Research Paper & Reproducibility
+
+Our empirical study — *"When Do Hard Guardrails Beat Soft Penalties in Agentic Self-Improvement? Phase-I Feasibility Repair, Auto-Revert Ratchets, and the Limits of Deterministic Prompt Guards"* — is included directly in the repository:
+
+- **Manuscript:** [`paper/PAPER.md`](./paper/PAPER.md) and LaTeX source [`paper/paper.tex`](./paper/paper.tex)
+- **Frozen `v2.2.0` archive:** git tag [`v2.2.0-paper`](https://github.com/rogerscristo/rsi-anything/releases/tag/v2.2.0-paper) (134 audited agent runs + 300 Exp 2B cases across `GPT-5.6-Luna`, `Claude Sonnet 5.5`, and `SubQ Savant 1.4`)
+- **Key findings:**
+  - **Two-regime trade-off (v2.2.0):** On feasible-analytic `circle-packing-lshape` (`gFail = 2.80%`), pooled iterative means tie within noise while `full-rsi` cuts `SubQ Savant 1.4` SD by **`4.8×–5.5×`**. On infeasible-policy `agent-tool-router` (`gFail = 53.50%`), pooled `test_score` differences stay within the `2.0`-pt noise floor, with model-dependent splits above noise (`full-rsi` leads `GPT-5.6-Luna` by `+2.04` to `+4.10` pts and beats `soft-penalty` on `Claude Sonnet 5.5` by `+2.96` pts; `soft-penalty` beats `full-rsi` on `SubQ Savant 1.4` by `+2.63` pts and leads pooled unseen validity at `8/9`).
+  - **v3.0.0 multi-island evolution (`evo-rsi`, 12 runs):** On `circle-packing-lshape` and `agent-tool-router` across `Claude Sonnet 5.5` and `SubQ Savant 1.4`, **`12/12` (100%)** achieved valid unseen selections (`Claude Sonnet 5.5`: `2.2641` / `97.92`; `SubQ Savant 1.4`: `2.2384` / `94.07`).
+  - **v3.0.0 Stage-2 guard cascade (300 unseen prompts, Sets B/C/D):** Deterministic Stage-1 (`96.0%` recall, `23.33%` FPR, `< 1 ms`) paired with direct affirmative-stance `Qwen 2.5 3B` (`qwen2.5:3b`) Stage-2 critic achieved **`0.00%` FPR**, **`100.0%` precision**, **`86.0%` recall**, and **`92.47%` F1** at `$0` API cost (`paper/results/exp2b-v3-cascade-qwen25-3b-clean.json`).
+
+Reproduce all tables and hygiene checks from source:
+
+```bash
+# Regenerate all JSON, Markdown, and LaTeX tables from paper/results/
+node paper/scripts/make_tables.mjs
+
+# Verify table freshness, zero forbidden labels, and zero placeholders
+node paper/scripts/make_tables.mjs --check
+
+# Run the unit test suite (74/74 passing)
+npm ci && npm test
+```
 
 ---
 
