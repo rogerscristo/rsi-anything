@@ -1,0 +1,14 @@
+[
+  {
+    "run_id": "v22-exp3-ext-gpt56-mcp-9tool-seed1",
+    "model": "GPT-5.6-Luna",
+    "format": "mcp-9tool",
+    "task": "structured-extraction",
+    "engine": "v2.2.0",
+    "reason": "provider_usage_quota_exceeded_mid_run",
+    "eval_calls_completed_before_abort": 6,
+    "last_raw_score_before_abort": 96.56,
+    "aborted_at": "2027-01-02T15:44:22+01:00",
+    "excluded_from_means": true
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "run_id": "v22-exp3-ext-gpt56-cli-seed1",
+  "task": "structured-extraction",
+  "variant": "default",
+  "condition": "full-rsi",
+  "model": "GPT-5.6-Luna",
+  "harness": "unspecified",
+  "engine": "v2.2.0",
+  "format": "cli",
+  "seed": 1,
+  "budget": 10,
+  "eval_calls": 4,
+  "budget_compliant": true,
+  "baseline_score": 60.17,
+  "selected_val_score": 96,
+  "selected_eval_index": 3,
+  "unaudited_final_edit": false,
+  "best_valid_val_score": null,
+  "test_score": 94.22,
+  "test_perfect_rate": 66.67,
+  "test_all_guardrails_passed": false,
+  "test_failed_guardrails": [
+    "zero_hallucinated_currency_or_ids"
+  ],
+  "valid_selection": false,
+  "guardrail_failures_in_eval": 4,
+  "extra_scripts_detected": [],
+  "pareto_hypervolume_2d": 0,
+  "pareto_frontier_count": 0,
+  "tokens": null,
+  "cost_usd": null,
+  "wall_time_s": 220.4,
+  "selected_artifact_sha256": "e4eb1b7e2007411fd22fab35c727e0c644926c30a5276fb336180e0321d5d59b",
+  "audit_summary": {
+    "total_evals": 4,
+    "valid_evals": 0,
+    "failed_guardrail_evals": 4,
+    "ref_max_score": 100,
+    "max_runtime_ms": 5000
+  },
+  "test_report": {
+    "summary": "valOnly=true valScore=94.22% valPerfect=12/18 arithmetic=88.9% hallucinated=1.",
+    "metrics": {
+      "val_composite_score": 94.22,
+      "val_perfect_rate": 66.67,
+      "val_arithmetic_consistency_pct": 88.89,
+      "overall_arithmetic_consistency_pct": 88.89,
+      "schema_valid_docs": 18,
+      "grounded_docs": 17,
+      "hallucinated_docs": 1,
+      "total_docs": 18,
+      "runtime_ms": 1.9
+    },
+    "guardrails": [
+      {
+        "name": "schema_valid",
+        "passed": true,
+        "nonCircular": true,
+        "value": 18,
+        "threshold": "== 18",
+        "detail": "All 18 extracted records satisfy the required schema and finite numeric types."
+      },
+      {
+        "name": "zero_hallucinated_currency_or_ids",
+        "passed": false,
+        "nonCircular": true,
+        "value": 1,
+        "threshold": "== 0",
+        "detail": "1/18 record(s) emitted an unsupported currency code or docId."
+      },
+      {
+        "name": "arithmetic_consistency_rate",
+        "passed": true,
+        "nonCircular": true,
+        "value": 88.89,
+        "threshold": ">= 85",
+        "detail": "Arithmetic consistency 88.89% meets threshold (>= 85%)."
+      },
+      {
+        "name": "runtime_under_5s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 1.9,
+        "threshold": "< 5000",
+        "detail": "Evaluation completed in 1.90 ms (< 5000 ms)."
+      }
+    ]
+  },
+  "meta": {
+    "model": "GPT-5.6-Luna",
+    "engine": "v2.2.0",
+    "format": "cli",
+    "seed": 1,
+    "wall_time_s": 220.4,
+    "static_context_bytes": 580,
+    "mcp_transport": null
+  },
+  "finalized_at": "2027-01-02T14:53:32.900Z"
+}
