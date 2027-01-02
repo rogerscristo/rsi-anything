@@ -228,6 +228,123 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isInsideRoot(rootDir: string, targetPath: string): boolean {
+  const rel = path.relative(rootDir, targetPath);
+  return (
+    rel.length > 0 &&
+    rel !== "." &&
+    rel !== ".." &&
+    !rel.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(rel)
+  );
+}
+
+function isEqualOrInsideRoot(rootDir: string, targetPath: string): boolean {
+  const rel = path.relative(rootDir, targetPath);
+  return (
+    rel === "" ||
+    (rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel))
+  );
+}
+
+export function resolveTrackedFilePath(
+  rootDir: string,
+  rawPath: string,
+): { rel: string; abs: string } {
+  const trimmed = rawPath.trim();
+  if (trimmed.length === 0) {
+    throw new Error("Tracked file path must be non-empty.");
+  }
+  if (path.isAbsolute(trimmed)) {
+    throw new Error(
+      `Tracked file path must be relative to workspace root: "${trimmed}".`,
+    );
+  }
+  const resolvedRoot = path.resolve(rootDir);
+  const abs = path.resolve(resolvedRoot, trimmed);
+  if (!isInsideRoot(resolvedRoot, abs)) {
+    throw new Error(
+      `Tracked file path escapes workspace root: "${trimmed}".`,
+    );
+  }
+
+  if (fs.existsSync(resolvedRoot)) {
+    const realRoot = fs.realpathSync(resolvedRoot);
+    let checkPath = abs;
+    while (!fs.existsSync(checkPath)) {
+      const parent = path.dirname(checkPath);
+      if (parent === checkPath) {
+        break;
+      }
+      checkPath = parent;
+    }
+    if (fs.existsSync(checkPath)) {
+      const realCheck = fs.realpathSync(checkPath);
+      const valid =
+        checkPath === abs
+          ? isInsideRoot(realRoot, realCheck)
+          : isEqualOrInsideRoot(realRoot, realCheck);
+      if (!valid) {
+        throw new Error(
+          `Tracked file path resolves outside workspace root via symlink: "${trimmed}".`,
+        );
+      }
+    }
+  }
+
+  const rel = path.relative(resolvedRoot, abs).split(path.sep).join("/");
+  return { rel, abs };
+}
+
+export function normalizeTrackedFiles(
+  rootDir: string,
+  rawPaths: readonly string[],
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of rawPaths) {
+    if (raw.trim().length === 0) {
+      continue;
+    }
+    const { rel } = resolveTrackedFilePath(rootDir, raw);
+    if (!seen.has(rel)) {
+      seen.add(rel);
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
+export function getSnapshotPath(
+  paths: WorkspacePaths,
+  slot: string,
+  relPath: string,
+): string {
+  return path.join(paths.rsiDir, "snapshots", slot, ...relPath.split("/"));
+}
+
+export function copyFileAtomic(srcPath: string, destPath: string): void {
+  const dir = path.dirname(destPath);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmpPath = path.join(
+    dir,
+    `.${path.basename(destPath)}.tmp-${process.pid}-${crypto.randomUUID()}`,
+  );
+  try {
+    fs.copyFileSync(srcPath, tmpPath);
+    fs.renameSync(tmpPath, destPath);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) {
+        fs.unlinkSync(tmpPath);
+      }
+    } catch {
+      // Ignore cleanup failure when surfacing the original copy error.
+    }
+    throw err;
+  }
+}
+
 export function deepMerge(
   base: Record<string, unknown>,
   patch: Record<string, unknown>,

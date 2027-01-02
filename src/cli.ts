@@ -32,8 +32,11 @@ import { runIteration } from "./core/runner.js";
 import { getWorkspaceStatus } from "./core/status.js";
 import {
   assertWorkspaceInitialized,
+  atomicWriteJson,
   getWorkspacePaths,
   isPlainObject,
+  normalizeTrackedFiles,
+  resolveWorkspaceRoot,
 } from "./core/storage.js";
 import { initWorkspace } from "./core/templates.js";
 import { startMcpStdioServer } from "./mcp/server.js";
@@ -52,6 +55,8 @@ const BOOLEAN_FLAGS = new Set([
   "global",
   "no-superseded",
   "include-invalid",
+  "auto-defect",
+  "no-auto-revert",
 ]);
 
 interface ParsedArgs {
@@ -399,6 +404,7 @@ function renderHelp(): string {
     "Commands:",
     "  init [--template <name>] [--name <name>] [--min-delta <n>] [--force]",
     "       [--tie-break-min <metric> | --tie-break-max <metric>] [--tie-break-delta <n>]",
+    "       [--track <paths>] [--auto-defect]",
     "  status",
     "  guard compile [--scope|--scopes <scope,...>]",
     "  guard check (--prompt <text> | --prompt-file|--file <path>) [--scope|--scopes <scope,...>]",
@@ -416,6 +422,7 @@ function renderHelp(): string {
     "      [--target-metric <name>] [--cost-usd <num>] [--baseline] [--force]",
     "      [--timeout-ms <ms>] [--parent <iter>] [--min-delta <n>]",
     "      [--tie-break-min <metric> | --tie-break-max <metric>] [--tie-break-delta <n>]",
+    "      [--track <paths>] [--no-auto-revert] [--auto-defect]",
     "  frontier|archive [--x <metric>] [--x-dir <min|max>] [--y <metric>] [--y-dir <min|max>]",
     "                   [--top <k>] [--include-invalid]",
     "  review submit --unit <id> --artifact <path> --generator <id> --reviewer <id>",
@@ -480,6 +487,15 @@ async function runCli(argv: readonly string[]): Promise<number> {
         "min-delta",
       );
       const tieBreakFlags = parseTieBreakFlags(parsed);
+      const trackedFiles = parsed.flags.has("track")
+        ? normalizeTrackedFiles(
+            resolveWorkspaceRoot(dir),
+            getCsvMultiFlag(parsed, "track"),
+          )
+        : undefined;
+      const autoCaptureDefects = parsed.booleans.has("auto-defect")
+        ? true
+        : undefined;
       const result = initWorkspace(dir, {
         template: templateRaw as TemplateName,
         name: getFlag(parsed, "name"),
@@ -491,6 +507,15 @@ async function runCli(argv: readonly string[]): Promise<number> {
         evalCommand: getFlag(parsed, "exec"),
         scoreFile: getFlag(parsed, "score-file"),
       });
+      if (trackedFiles !== undefined || autoCaptureDefects !== undefined) {
+        if (trackedFiles !== undefined) {
+          result.config.trackedFiles = trackedFiles;
+        }
+        if (autoCaptureDefects !== undefined) {
+          result.config.autoCaptureDefects = autoCaptureDefects;
+        }
+        atomicWriteJson(result.paths.configPath, result.config);
+      }
       printOutput(
         {
           created: result.created,
@@ -725,11 +750,27 @@ async function runCli(argv: readonly string[]): Promise<number> {
         parentIteration,
         minImprovementDelta,
         tieBreak,
+        trackedFiles: parsed.flags.has("track")
+          ? getCsvMultiFlag(parsed, "track")
+          : undefined,
+        noAutoRevert: parsed.booleans.has("no-auto-revert") ? true : undefined,
+        autoDefect: parsed.booleans.has("auto-defect") ? true : undefined,
       });
       const textLines = [
         `Iter ${result.entry.iteration}: ${result.outcome.decision} (score ${result.entry.compositeScore.toFixed(4)})`,
         `Reason: ${result.outcome.reason}`,
       ];
+      if (result.snapshotSaved) {
+        textLines.push(`Snapshot saved: best + iter_${result.entry.iteration}`);
+      }
+      if (result.revertedFiles.length > 0) {
+        textLines.push(`Auto-reverted: ${result.revertedFiles.join(", ")}`);
+      }
+      if (result.autoCapturedDefects.length > 0) {
+        textLines.push(
+          `Auto-captured defects: ${result.autoCapturedDefects.join(", ")}`,
+        );
+      }
       if (result.nextGenPatchesPath) {
         textLines.push(
           `Outer-loop patches written to ${result.nextGenPatchesPath} (${result.outcome.outerLoopPatches.length} patch(es)).`,

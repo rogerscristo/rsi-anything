@@ -14,9 +14,12 @@ import { checkPrompt, compileGuardrails } from "../src/core/guard.js";
 import { submitReview } from "../src/core/review.js";
 import { runIteration } from "../src/core/runner.js";
 import {
+  atomicWriteJson,
   computeSourceFingerprint,
   deepMerge,
+  getSnapshotPath,
   getWorkspacePaths,
+  normalizeTrackedFiles,
 } from "../src/core/storage.js";
 import { initWorkspace } from "../src/core/templates.js";
 
@@ -355,5 +358,241 @@ console.log(JSON.stringify({
 
     const fp = computeSourceFingerprint(tmpDir, ["src", "top-dangling"]);
     expect(fp).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+  it("snapshots tracked files on BASELINE/KEEP, auto-reverts on REVERT/OUTER_ESCALATE, honors noAutoRevert, and records candidate fingerprint before revert", () => {
+    const policyPath = path.join(tmpDir, "policy.mjs");
+    fs.writeFileSync(policyPath, "export const v = 'baseline';\n", "utf8");
+
+    const { paths, config } = initWorkspace(tmpDir, {
+      template: "evals",
+      name: "auto-snapshot-test",
+      fingerprintPaths: ["policy.mjs"],
+      minImprovementDelta: 0.01,
+    });
+    config.trackedFiles = ["policy.mjs"];
+    atomicWriteJson(paths.configPath, config);
+
+    const evalScript = path.join(tmpDir, "eval-track.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `
+import fs from "node:fs";
+const content = fs.readFileSync("policy.mjs", "utf8");
+if (content.includes("'baseline'")) {
+  console.log(JSON.stringify({ compositeScore: 10, metrics: { s: 10 }, guardrails: [{ name: "safe", passed: true }], bottlenecks: [] }));
+} else if (content.includes("'good'")) {
+  console.log(JSON.stringify({ compositeScore: 20, metrics: { s: 20 }, guardrails: [{ name: "safe", passed: true }], bottlenecks: [] }));
+} else if (content.includes("'worse'")) {
+  console.log(JSON.stringify({ compositeScore: 15, metrics: { s: 15 }, guardrails: [{ name: "safe", passed: true }], bottlenecks: [] }));
+} else {
+  console.log(JSON.stringify({
+    compositeScore: 99,
+    metrics: { s: 99 },
+    guardrails: [{ name: "safe", passed: false, detail: "illegal move" }],
+    bottlenecks: [{
+      name: "safe",
+      loopType: "OUTER_LOOP_GENERATION",
+      severity: "high",
+      faultUnits: ["policy.mjs"],
+      diagnosis: "Illegal move returned.",
+      prescription: "Return only legal moves."
+    }]
+  }));
+}
+`,
+      "utf8",
+    );
+
+    const base = runIteration({ dir: tmpDir, exec: `node "${evalScript}"`, isBaseline: true });
+    expect(base.outcome.decision).toBe("BASELINE");
+    expect(base.snapshotSaved).toBe(true);
+    expect(fs.readFileSync(getSnapshotPath(paths, "best", "policy.mjs"), "utf8")).toBe(
+      "export const v = 'baseline';\n",
+    );
+    expect(fs.readFileSync(getSnapshotPath(paths, "iter_1", "policy.mjs"), "utf8")).toBe(
+      "export const v = 'baseline';\n",
+    );
+
+    fs.writeFileSync(policyPath, "export const v = 'good';\n", "utf8");
+    const keep = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(keep.outcome.decision).toBe("KEEP");
+    expect(keep.snapshotSaved).toBe(true);
+    expect(fs.readFileSync(getSnapshotPath(paths, "best", "policy.mjs"), "utf8")).toBe(
+      "export const v = 'good';\n",
+    );
+    expect(fs.readFileSync(getSnapshotPath(paths, "iter_2", "policy.mjs"), "utf8")).toBe(
+      "export const v = 'good';\n",
+    );
+
+    // REVERT must record candidate fingerprint before restoring best snapshot.
+    fs.writeFileSync(policyPath, "export const v = 'worse';\n", "utf8");
+    const worseFp = computeSourceFingerprint(tmpDir, ["policy.mjs"]);
+    const reverted = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(reverted.outcome.decision).toBe("REVERT");
+    expect(reverted.snapshotSaved).toBe(false);
+    expect(reverted.revertedFiles).toEqual(["policy.mjs"]);
+    expect(reverted.entry.sourceFingerprint).toBe(worseFp);
+    expect(fs.readFileSync(policyPath, "utf8")).toBe("export const v = 'good';\n");
+
+    // OUTER_ESCALATE auto-reverts by default.
+    fs.writeFileSync(policyPath, "export const v = 'veto';\n", "utf8");
+    const vetoFp = computeSourceFingerprint(tmpDir, ["policy.mjs"]);
+    const escalated = runIteration({ dir: tmpDir, exec: `node "${evalScript}"` });
+    expect(escalated.outcome.decision).toBe("OUTER_ESCALATE");
+    expect(escalated.revertedFiles).toEqual(["policy.mjs"]);
+    expect(escalated.entry.sourceFingerprint).toBe(vetoFp);
+    expect(fs.readFileSync(policyPath, "utf8")).toBe("export const v = 'good';\n");
+
+    // noAutoRevert leaves the candidate file intact.
+    fs.writeFileSync(policyPath, "export const v = 'worse';\n", "utf8");
+    const noRevert = runIteration({
+      dir: tmpDir,
+      exec: `node "${evalScript}"`,
+      noAutoRevert: true,
+    });
+    expect(noRevert.outcome.decision).toBe("REVERT");
+    expect(noRevert.revertedFiles).toEqual([]);
+    expect(fs.readFileSync(policyPath, "utf8")).toBe("export const v = 'worse';\n");
+
+    // Prior winning iteration snapshot remains intact for branching/inspection.
+    expect(fs.readFileSync(getSnapshotPath(paths, "iter_1", "policy.mjs"), "utf8")).toBe(
+      "export const v = 'baseline';\n",
+    );
+  });
+
+  it("rejects tracked file paths that traverse outside workspace root or escape via symlink", () => {
+    const outsideFile = path.join(path.dirname(tmpDir), `outside-${path.basename(tmpDir)}.mjs`);
+    fs.writeFileSync(outsideFile, "export const secret = 1;\n", "utf8");
+    try {
+      expect(() => normalizeTrackedFiles(tmpDir, ["../escape.mjs"])).toThrow(
+        /escapes workspace root/i,
+      );
+      expect(() => normalizeTrackedFiles(tmpDir, [outsideFile])).toThrow(
+        /must be relative/i,
+      );
+      expect(() => normalizeTrackedFiles(tmpDir, ["."])).toThrow(
+        /escapes workspace root/i,
+      );
+
+      const linkPath = path.join(tmpDir, "escape-link.mjs");
+      fs.symlinkSync(outsideFile, linkPath);
+      expect(() => normalizeTrackedFiles(tmpDir, ["escape-link.mjs"])).toThrow(
+        /symlink/i,
+      );
+
+      initWorkspace(tmpDir, {
+        template: "evals",
+        name: "traversal-runner-test",
+        fingerprintPaths: ["src"],
+      });
+      const evalScript = path.join(tmpDir, "eval-noop.mjs");
+      fs.writeFileSync(
+        evalScript,
+        'console.log(JSON.stringify({ compositeScore: 1, metrics: {}, guardrails: [], bottlenecks: [] }));\n',
+        "utf8",
+      );
+      expect(() =>
+        runIteration({
+          dir: tmpDir,
+          exec: `node "${evalScript}"`,
+          trackedFiles: ["src/../../escape.mjs"],
+        }),
+      ).toThrow(/escapes workspace root/i);
+    } finally {
+      fs.rmSync(outsideFile, { force: true });
+    }
+  });
+
+  it("auto-captures guardrail vetoes into defects.json idempotently when autoDefect is enabled", () => {
+    const { paths, config } = initWorkspace(tmpDir, {
+      template: "evals",
+      name: "auto-defect-test",
+      fingerprintPaths: ["src"],
+      minImprovementDelta: 0.01,
+    });
+    config.autoCaptureDefects = true;
+    atomicWriteJson(paths.configPath, config);
+
+    const evalScript = path.join(tmpDir, "eval-veto.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `
+import fs from "node:fs";
+const cfg = JSON.parse(fs.readFileSync(process.env.RSI_CANDIDATE_CONFIG, "utf8"));
+if (cfg.params.mode === "fail_base") {
+  console.log(JSON.stringify({
+    compositeScore: 10,
+    metrics: {},
+    guardrails: [
+      { name: "runtime_under_5s", passed: false, threshold: "<= 5000", detail: "took 6200ms" }
+    ],
+    bottlenecks: []
+  }));
+} else {
+  console.log(JSON.stringify({
+    compositeScore: 99,
+    metrics: {},
+    guardrails: [
+      { name: "RUNTIME_UNDER_5S", passed: false, threshold: "<= 5000" },
+      { name: "zero_illegal_moves", passed: false, threshold: "== 0", detail: "returned null" }
+    ],
+    bottlenecks: [{
+      name: "zero_illegal_moves",
+      loopType: "OUTER_LOOP_GENERATION",
+      severity: "critical",
+      faultUnits: ["policy.mjs"],
+      diagnosis: "Returned null.",
+      prescription: "Always return a legal move."
+    }]
+  }));
+}
+`,
+      "utf8",
+    );
+
+    const base = runIteration({
+      dir: tmpDir,
+      exec: `node "${evalScript}"`,
+      isBaseline: true,
+      paramPatch: { mode: "fail_base" },
+    });
+    expect(base.autoCapturedDefects).toEqual(["DEF-001"]);
+    let registry = loadDefectRegistry(paths);
+    expect(registry.defects).toHaveLength(1);
+    expect(registry.defects[0]).toMatchObject({
+      id: "DEF-001",
+      title: "Guardrail veto: runtime_under_5s",
+      description: "took 6200ms",
+      severity: "high",
+      gateName: "runtime_under_5s",
+    });
+
+    // Repeat veto with different casing must not duplicate DEF-001; new guardrail captures DEF-002.
+    const second = runIteration({
+      dir: tmpDir,
+      exec: `node "${evalScript}"`,
+      paramPatch: { mode: "veto" },
+    });
+    expect(second.autoCapturedDefects).toEqual(["DEF-002"]);
+    registry = loadDefectRegistry(paths);
+    expect(registry.defects).toHaveLength(2);
+    expect(registry.defects[1]).toMatchObject({
+      id: "DEF-002",
+      title: "Guardrail veto: zero_illegal_moves",
+      description: "returned null",
+      severity: "high",
+      gateName: "zero_illegal_moves",
+      loopType: "OUTER_LOOP_GENERATION",
+    });
+
+    // Running again captures zero new defects.
+    const third = runIteration({
+      dir: tmpDir,
+      exec: `node "${evalScript}"`,
+      paramPatch: { mode: "veto" },
+    });
+    expect(third.autoCapturedDefects).toEqual([]);
+    expect(loadDefectRegistry(paths).defects).toHaveLength(2);
   });
 });

@@ -12,6 +12,11 @@ import type {
   RsiConfig,
   TieBreakRule,
 } from "../types.js";
+import {
+  captureDefect,
+  loadDefectRegistry,
+  saveDefectRegistry,
+} from "./defects.js";
 import { evaluateDecision } from "./decision.js";
 import { EvaluationReportSchema } from "./schemas.js";
 import {
@@ -19,12 +24,15 @@ import {
   assertWorkspaceInitialized,
   atomicWriteJson,
   computeSourceFingerprint,
+  copyFileAtomic,
   deepMerge,
+  getSnapshotPath,
   getWorkspacePaths,
   nowIso,
   readJson,
   readJsonIfExists,
   readJsonl,
+  resolveTrackedFilePath,
 } from "./storage.js";
 
 export const DEFAULT_EVAL_TIMEOUT_MS = 60_000;
@@ -41,6 +49,9 @@ export interface RunIterationOptions {
   parentIteration?: number;
   minImprovementDelta?: number;
   tieBreak?: TieBreakRule | null;
+  trackedFiles?: string[];
+  noAutoRevert?: boolean;
+  autoDefect?: boolean;
 }
 
 export interface RunIterationResult {
@@ -48,6 +59,9 @@ export interface RunIterationResult {
   outcome: DecisionOutcome;
   bestConfig: BestConfigFile | null;
   nextGenPatchesPath: string | null;
+  snapshotSaved: boolean;
+  revertedFiles: string[];
+  autoCapturedDefects: string[];
 }
 
 function parseReportJson(raw: string, sourceDescription: string): EvaluationReport {
@@ -154,6 +168,21 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
       `tieBreak.minDelta must be a non-negative finite number, received: ${String(tieBreak.minDelta)}`,
     );
   }
+  const rawTrackedFiles = options.trackedFiles ?? config.trackedFiles ?? [];
+  const trackedEntries: Array<{ rel: string; abs: string }> = [];
+  const seenTracked = new Set<string>();
+  for (const rawPath of rawTrackedFiles) {
+    if (rawPath.trim().length === 0) {
+      continue;
+    }
+    const resolved = resolveTrackedFilePath(paths.rootDir, rawPath);
+    if (!seenTracked.has(resolved.rel)) {
+      seenTracked.add(resolved.rel);
+      trackedEntries.push(resolved);
+    }
+  }
+  const autoDefect = options.autoDefect ?? config.autoCaptureDefects ?? false;
+
   const paramPatch = options.paramPatch ?? {};
   const baseParams = parentEntry
     ? parentEntry.paramsSnapshot
@@ -258,6 +287,10 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
 
   const timestamp = nowIso();
   let updatedBest = existingBest;
+  let snapshotSaved = false;
+  const revertedFiles: string[] = [];
+  const autoCapturedDefects: string[] = [];
+
   if (
     outcome.decision === "KEEP" ||
     (outcome.decision === "BASELINE" && outcome.failedGuardrails.length === 0)
@@ -272,6 +305,62 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
       updatedAt: timestamp,
     };
     atomicWriteJson(paths.bestConfigPath, updatedBest);
+
+    for (const tracked of trackedEntries) {
+      if (fs.existsSync(tracked.abs) && fs.statSync(tracked.abs).isFile()) {
+        copyFileAtomic(tracked.abs, getSnapshotPath(paths, "best", tracked.rel));
+        copyFileAtomic(
+          tracked.abs,
+          getSnapshotPath(paths, `iter_${iteration}`, tracked.rel),
+        );
+        snapshotSaved = true;
+      }
+    }
+  } else if (
+    (outcome.decision === "REVERT" || outcome.decision === "OUTER_ESCALATE") &&
+    options.noAutoRevert !== true
+  ) {
+    for (const tracked of trackedEntries) {
+      const bestSnapshot = getSnapshotPath(paths, "best", tracked.rel);
+      if (fs.existsSync(bestSnapshot) && fs.statSync(bestSnapshot).isFile()) {
+        copyFileAtomic(bestSnapshot, tracked.abs);
+        revertedFiles.push(tracked.rel);
+      }
+    }
+  }
+
+  if (autoDefect && outcome.failedGuardrails.length > 0) {
+    let registry = loadDefectRegistry(paths);
+    let registryChanged = false;
+    const loopType =
+      outcome.decision === "OUTER_ESCALATE"
+        ? "OUTER_LOOP_GENERATION"
+        : "INNER_LOOP_TUNABLE";
+    for (const g of outcome.failedGuardrails) {
+      const gateKey = g.name.toLowerCase();
+      const exists = registry.defects.some(
+        (d) => d.gateName?.toLowerCase() === gateKey,
+      );
+      if (exists) {
+        continue;
+      }
+      const captured = captureDefect(registry, {
+        title: `Guardrail veto: ${g.name}`,
+        description:
+          g.detail?.trim() ||
+          `${g.name} failed threshold ${String(g.threshold ?? "")}`.trim(),
+        severity: "high",
+        gateName: g.name,
+        loopType,
+        note: `Auto-captured on iter ${iteration}`,
+      });
+      registry = captured.registry;
+      autoCapturedDefects.push(captured.defect.id);
+      registryChanged = true;
+    }
+    if (registryChanged) {
+      saveDefectRegistry(paths, registry);
+    }
   }
 
   const entry: ExperimentEntry = {
@@ -314,5 +403,8 @@ export function runIteration(options: RunIterationOptions): RunIterationResult {
     outcome,
     bestConfig: updatedBest,
     nextGenPatchesPath,
+    snapshotSaved,
+    revertedFiles,
+    autoCapturedDefects,
   };
 }

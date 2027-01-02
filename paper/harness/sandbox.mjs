@@ -380,9 +380,7 @@ function cmdInit(flags) {
     copyFileSync(join(challengeDir, "seed.mjs"), join(outDir, targetFile));
   }
 
-  if (task === "2048-policy") {
-    copyFileSync(join(challengeDir, "game.mjs"), join(outDir, "game.mjs"));
-  } else if (TRAIN_FILES[task]) {
+  if (TRAIN_FILES[task]) {
     copyFileSync(join(challengeDir, TRAIN_FILES[task]), join(outDir, TRAIN_FILES[task]));
   }
 

@@ -82,6 +82,8 @@ export interface RsiConfig {
   fingerprintPaths: string[];
   evalCommand?: string;
   scoreFile?: string;
+  trackedFiles?: string[];
+  autoCaptureDefects?: boolean;
   scopes?: string[];
   defaultParams: Record<string, unknown>;
   weights?: Record<string, number>;

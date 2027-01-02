@@ -20,7 +20,10 @@ import { runIteration } from "../core/runner.js";
 import { getWorkspaceStatus } from "../core/status.js";
 import {
   assertWorkspaceInitialized,
+  atomicWriteJson,
   getWorkspacePaths,
+  normalizeTrackedFiles,
+  resolveWorkspaceRoot,
 } from "../core/storage.js";
 import { initWorkspace } from "../core/templates.js";
 
@@ -62,14 +65,29 @@ export function createRsiMcpServer(): McpServer {
       template: z.enum(TEMPLATE_NAMES).optional().describe("Starter template name."),
       name: z.string().optional().describe("Project display name."),
       force: z.boolean().optional().describe("Overwrite existing .rsi/config.json."),
+      trackedFiles: z.array(z.string()).optional().describe("Relative file paths to snapshot on KEEP and auto-revert on REVERT/OUTER_ESCALATE."),
+      autoDefect: z.boolean().optional().describe("Automatically capture failed guardrails into defects.json."),
     },
     async (args) => {
       try {
+        const trackedFiles =
+          args.trackedFiles !== undefined
+            ? normalizeTrackedFiles(resolveWorkspaceRoot(args.dir), args.trackedFiles)
+            : undefined;
         const result = initWorkspace(args.dir, {
           template: args.template,
           name: args.name,
           force: args.force,
         });
+        if (trackedFiles !== undefined || args.autoDefect !== undefined) {
+          if (trackedFiles !== undefined) {
+            result.config.trackedFiles = trackedFiles;
+          }
+          if (args.autoDefect !== undefined) {
+            result.config.autoCaptureDefects = args.autoDefect;
+          }
+          atomicWriteJson(result.paths.configPath, result.config);
+        }
         return jsonResult({
           created: result.created,
           workspaceDir: result.paths.rsiDir,
@@ -212,6 +230,9 @@ export function createRsiMcpServer(): McpServer {
       isBaseline: z.boolean().optional().describe("Force recording this iteration as baseline."),
       force: z.boolean().optional().describe("Allow overwriting an existing best_config when isBaseline is true."),
       timeoutMs: z.number().int().positive().optional().describe("Evaluator command timeout in milliseconds (default: 60000)."),
+      trackedFiles: z.array(z.string()).optional().describe("Override tracked files to snapshot/auto-revert."),
+      noAutoRevert: z.boolean().optional().describe("Disable automatic restore of tracked files on REVERT/OUTER_ESCALATE."),
+      autoDefect: z.boolean().optional().describe("Override automatic guardrail-veto defect capture."),
     },
     async (args) => {
       try {
@@ -224,6 +245,9 @@ export function createRsiMcpServer(): McpServer {
           isBaseline: args.isBaseline,
           force: args.force,
           timeoutMs: args.timeoutMs,
+          trackedFiles: args.trackedFiles,
+          noAutoRevert: args.noAutoRevert,
+          autoDefect: args.autoDefect,
         });
         return jsonResult(result);
       } catch (err) {

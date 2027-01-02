@@ -21,6 +21,8 @@ export const RsiConfigSchema = z.object({
   fingerprintPaths: z.array(z.string()),
   evalCommand: z.string().optional(),
   scoreFile: z.string().optional(),
+  trackedFiles: z.array(z.string()).optional(),
+  autoCaptureDefects: z.boolean().optional(),
   scopes: z.array(z.string()).optional(),
   defaultParams: z.record(z.string(), z.unknown()),
   weights: z.record(z.string(), z.number().finite()).optional(),

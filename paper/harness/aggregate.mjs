@@ -8,7 +8,7 @@
  * Zero external dependencies (Node >= 20).
  *
  * Usage:
- *   node paper/harness/aggregate.mjs [--runs-dir paper/results/runs] [--format both|markdown|latex|json] [--out <file>]
+ *   node paper/harness/aggregate.mjs [--dir <dir> | --runs-dir paper/results/runs] [--format both|markdown|latex|json] [--out <file>]
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -188,7 +188,8 @@ function renderLatexTable(caption, label, keyCols, rows) {
 
 function main() {
   const flags = parseArgs(process.argv.slice(2));
-  const runsDir = flags["runs-dir"] ? resolve(String(flags["runs-dir"])) : DEFAULT_RUNS_DIR;
+  const dirFlag = flags.dir ?? flags["runs-dir"];
+  const runsDir = dirFlag ? resolve(String(dirFlag)) : DEFAULT_RUNS_DIR;
   const format = String(flags.format ?? "both");
   const outPath = flags.out ? resolve(String(flags.out)) : null;
 
