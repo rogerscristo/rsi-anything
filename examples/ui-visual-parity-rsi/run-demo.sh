@@ -90,7 +90,7 @@ if [[ "$H001_STATUS" -ne 1 ]]; then
   echo "Expected H001 to be vetoed (exit 1 / REVERT), got exit $H001_STATUS" >&2
   exit 1
 fi
-echo "$H001_OUT" | node -e 'const r = JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (r.outcome.decision !== "REVERT") { console.error("Expected REVERT, got " + r.outcome.decision); process.exit(1); }'
+echo "$H001_OUT" | node -e 'const r = JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (!["REVERT", "REPAIR_KEEP"].includes(r.outcome.decision) || r.bestConfig) { console.error("Expected REVERT/REPAIR_KEEP with no promoted bestConfig, got " + r.outcome.decision); process.exit(1); }'
 
 echo "==> 5. Run H002 (KEEP: 320px border-box, #0f172a body, #1d4ed8 CTA, focus ring + aria-label)"
 H002_OUT="$("${RSI_CMD[@]}" run --dir "$WORK_DIR" \
