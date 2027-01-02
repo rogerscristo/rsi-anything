@@ -4,14 +4,14 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Exp 2A: Fresh-context multi-session regression control (3 sprints, budget $B=5$ per sprint). Top: conflicting-rules \texttt{agent-tool-router} (v2.2.0, 16 sprint cases + 24 unseen test cases). Bottom: low-conflict \texttt{structured-extraction} (v2.1, 12 sprint docs + 18 unseen test docs). \texttt{S1 $\Delta$pts} and \texttt{S2 $\Delta$pts} are score-point drops (0--100 scale) from S1$\to$S3 and S2$\to$S3; \texttt{Regr Items} counts prior-sprint cases whose pass status regressed.}
+\caption{Exp~2A: Fresh-context multi-session regression boundary (3 sprints, $B=5$ per sprint, single-file $\sim$200 LOC). Top: conflicting-rules \texttt{agent-tool-router} (\texttt{v22-exp2a-router/}, 16 sprint + 24 unseen cases). Bottom: low-conflict \texttt{structured-extraction} (v2.1, 12 sprint + 18 unseen docs). \texttt{S1/S2 $\Delta$pts} report score-point drops (0--100); \texttt{Regr} counts regressed prior-sprint items.}
 \label{tab:exp2a}
 \setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{llcccccccc}
 \toprule
-Model & Arm & S1 $\Delta$pts & S2 $\Delta$pts & Regr Items & Train & Unseen & Valid & Evals & Wall(s) \\
+Model & Arm & S1 $\Delta$pts & S2 $\Delta$pts & Regr & Train & Unseen & Valid & Evals & Wall(s) \\
 \midrule
-\multicolumn{10}{l}{\textit{Track A: \texttt{agent-tool-router} conflicting-rules sprints (v2.2.0; 1/9 unseen valid)}} \\
+\multicolumn{10}{l}{\textit{Track A: \texttt{agent-tool-router} conflicting-rules sprints (\texttt{v0.2.0}-era; 1/9 unseen valid)}} \\
 GPT-5.6-Luna & \texttt{stateless} & 0 & 0 & 0 & 100.00 & 87.36 & FAIL (PII) & 6 & 352.1 \\
  & \texttt{notes-only} & 0 & 12 & 1 & 96.25 & 83.61 & FAIL (PII) & 6 & 356.6 \\
  & \texttt{rsi-memory} & 0 & 0 & 0 & 100.00 & 83.61 & FAIL (PII) & 7 & 377.0 \\

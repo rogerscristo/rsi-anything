@@ -4,12 +4,12 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Archival \texttt{full-rsi} evolution on \texttt{agent-tool-router} across engine versions: v2.0 pilot (no Phase-I repair, $n=1$), v2.1 (Phase-I repair added, $n=1$), and v2.2.0 (hardened guard/auto-defect, $n=3$).}
+\caption{Archival \texttt{full-rsi} evolution on \texttt{agent-tool-router} across engine generations: v2.0 pilot (no Phase-I repair, $n=1$), v2.1 (Phase-I repair added, $n=1$), and frozen \texttt{v0.2.0}-era archive (\texttt{v22-exp1-router/}, tag \texttt{v2.2.0-paper}, $n=3$).}
 \label{tab:archival-router}
 \setlength{\tabcolsep}{6.0pt}
 \begin{tabular}{lcccc}
 \toprule
-Model & v2.0 Pilot ($n{=}1$, Valid) & v2.1 Phase-I ($n{=}1$, Valid) & v2.2.0 Frozen ($n{=}3$) & v2.2.0 Valid \\
+Model & v2.0 Pilot ($n{=}1$, Valid) & v2.1 Phase-I ($n{=}1$, Valid) & \texttt{v22-*} Frozen ($n{=}3$) & Valid \\
 \midrule
 GPT-5.6-Luna & 86.84 (FAIL) & 93.30 (FAIL) & $95.42 \pm 1.94$ & 0/3 \\
 Sonnet 5.5 & 93.82 (FAIL) & 98.44 (FAIL) & $96.23 \pm 2.98$ & 3/3 \\

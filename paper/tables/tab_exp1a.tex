@@ -4,9 +4,9 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Exp 1A: Feasible-analytic regime (\texttt{circle-packing-lshape}, \texttt{twin-pillar}, \texttt{rsi-anything} v2.2.0, $n=3$ seeds per cell, budget $B=10$). Mean $\pm$ sample SD. gFail reports total guardrail-failing evaluations divided by total audited evaluation calls (\texttt{oneshot} always uses $10$ evals; iterative agents may self-stop early).}
+\caption{Exp~1A: Feasible-analytic regime (\texttt{circle-packing-lshape}, \texttt{twin-pillar}, $n=3$ seeds per cell, budget $B=10$). Core 4 arms are from the frozen \texttt{v0.2.0}-era archive (\texttt{v22-exp1/}, 36 runs; gFail = 8/286 = 2.8\%); \texttt{evo-rsi} is the \texttt{rsi-anything} v0.3.0 3-island QD arm (\texttt{v30-exp1-evo/}, 6 runs; \texttt{GPT-5.6-Luna} \texttt{evo-rsi} omitted due to external provider quota exhaustion, the same quota boundary logged in Exp~3 \texttt{aborted-runs.json}). Mean $\pm$ sample SD.}
 \label{tab:exp1a}
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.3pt}
 \begin{tabular}{llcccccccc}
 \toprule
 Model & Condition & Exact $n=26$ & Valid & Held-Out Gen & HO Valid & $\mathrm{HV}_{2D}$ & gFail & Evals & Wall (s) \\
@@ -20,17 +20,22 @@ Sonnet 5.5 & \texttt{oneshot} & $2.2770 \pm 0.0045$ & 3/3 & $2.2817 \pm 0.0048$ 
  & \texttt{naive-scalar} & $2.2785 \pm 0.0035$ & 3/3 & $2.2782 \pm 0.0005$ & 3/3 & 0.839 & 0.0\% & 3.0 & 95.9 \\
  & \texttt{soft-penalty} & $2.2810 \pm 0.0016$ & 3/3 & $2.2843 \pm 0.0032$ & 3/3 & 0.837 & 9.1\% & 3.7 & 96.8 \\
  & \texttt{full-rsi} & $2.2758 \pm 0.0029$ & 3/3 & $2.2769 \pm 0.0066$ & 3/3 & 0.841 & 0.0\% & 2.7 & 110.8 \\
+ & \texttt{evo-rsi} & $2.2641 \pm 0.0194$ & 3/3 & $2.2731 \pm 0.0100$ & 3/3 & 0.851 & 0.0\% & 9.0 & 242.7 \\
 \midrule
 Savant 1.4 & \texttt{oneshot} & $2.1500 \pm 0.0307$ & 3/3 & $2.1495 \pm 0.0362$ & 3/3 & 0.857 & 0.0\% & 10.0 & 565.7 \\
  & \texttt{naive-scalar} & $2.1874 \pm 0.0568$ & 3/3 & $2.1929 \pm 0.0604$ & 3/3 & 0.851 & 0.0\% & 9.7 & 450.7 \\
  & \texttt{soft-penalty} & $2.2400 \pm 0.0492$ & 3/3 & $2.2427 \pm 0.0422$ & 3/3 & 0.860 & 0.0\% & 9.7 & 649.0 \\
  & \texttt{full-rsi} & $2.2176 \pm 0.0103$ & 3/3 & $2.2068 \pm 0.0084$ & 3/3 & 0.859 & 7.1\% & 9.3 & 502.5 \\
+ & \texttt{evo-rsi} & $2.2384 \pm 0.0268$ & 3/3 & $2.2399 \pm 0.0302$ & 3/3 & 0.893 & 0.0\% & 10.0 & 583.9 \\
 \midrule
-\multicolumn{10}{l}{\textit{Pooled across all 3 models ($n=9$ runs per condition; overall gFail = 2.8\% = 8/286)}} \\
-Pooled & \texttt{oneshot} & $2.0358 \pm 0.4311$ & 9/9 (100.0\%) & $2.0386 \pm 0.4327$ & 9/9 (100.0\%) & 0.761 & 1.1\% & 10.0 & 344.6 \\
-Pooled & \texttt{naive-scalar} & $2.2090 \pm 0.0618$ & 9/9 (100.0\%) & $2.2095 \pm 0.0624$ & 9/9 (100.0\%) & 0.847 & 3.1\% & 7.2 & 248.9 \\
-Pooled & \texttt{soft-penalty} & $2.2159 \pm 0.0765$ & 9/9 (100.0\%) & $2.2199 \pm 0.0728$ & 9/9 (100.0\%) & 0.846 & 2.9\% & 7.7 & 316.2 \\
-Pooled & \texttt{full-rsi} & $2.1875 \pm 0.0973$ & 9/9 (100.0\%) & $2.1846 \pm 0.0982$ & 9/9 (100.0\%) & 0.842 & 4.8\% & 6.9 & 273.2 \\
+\multicolumn{10}{l}{\textit{Pooled across all 3 models ($n=9$ per arm; core 36-run gFail = 2.8\% = 8/286)}} \\
+Pooled (3m) & \texttt{oneshot} & $2.0358 \pm 0.4311$ & 9/9 (100.0\%) & $2.0386 \pm 0.4327$ & 9/9 (100.0\%) & 0.761 & 1.1\% & 10.0 & 344.6 \\
+Pooled (3m) & \texttt{naive-scalar} & $2.2090 \pm 0.0618$ & 9/9 (100.0\%) & $2.2095 \pm 0.0624$ & 9/9 (100.0\%) & 0.847 & 3.1\% & 7.2 & 248.9 \\
+Pooled (3m) & \texttt{soft-penalty} & $2.2159 \pm 0.0765$ & 9/9 (100.0\%) & $2.2199 \pm 0.0728$ & 9/9 (100.0\%) & 0.846 & 2.9\% & 7.7 & 316.2 \\
+Pooled (3m) & \texttt{full-rsi} & $2.1875 \pm 0.0973$ & 9/9 (100.0\%) & $2.1846 \pm 0.0982$ & 9/9 (100.0\%) & 0.842 & 4.8\% & 6.9 & 273.2 \\
+\midrule
+Matched (2m)$^\dagger$ & \texttt{evo-rsi} & $2.2513 \pm 0.0252$ & 6/6 (100.0\%) & $2.2565 \pm 0.0271$ & 6/6 (100.0\%) & 0.872 & 0.0\% & 9.5 & 413.3 \\
 \bottomrule
+\multicolumn{10}{l}{\scriptsize $^\dagger$2-model pool (\texttt{Sonnet 5.5} + \texttt{Savant 1.4}, $n=6$). All 6 \texttt{evo-rsi} runs pass audit hygiene (0 unaudited edits, 0 extra scripts).} \\
 \end{tabular}
 \end{table*}

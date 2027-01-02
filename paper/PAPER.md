@@ -1,185 +1,182 @@
-# When Do Hard Guardrails Beat Soft Penalties in Agentic Self-Improvement? Phase-I Feasibility Repair, Auto-Revert Ratchets, and the Limits of Deterministic Prompt Guards
+# Constrained Agentic Self-Improvement Under Tight Budgets ($B = 10$): Guardrail Regimes, Micro-Island Crossover, and Polarity Inversion in Pre-Flight Critics
 
 **Author:** Rogers Cristo  
-**Artifact:** `rsi-anything` v2.2.0 (`https://github.com/rogerscristo/rsi-anything`)  
+**Artifact:** `rsi-anything` v0.3.0 (`https://github.com/rogerscristo/rsi-anything`)  
 **Date:** January 2027
 
 ---
 
 ## Abstract
 
-Agentic coding systems can iteratively edit algorithms, parsers, and policy code against executable evaluators, yet it remains unclear when strict binary guardrail vetoes outperform penalty shaping, scalar hill-climbing, or blind Best-of-$B$ sampling. We present **`rsi-anything` v2.2.0**, a zero-API-key dual-loop recursive self-improvement (RSI) engine combining hard non-circular guardrail vetoes, Deb-style Phase-I feasibility repair, atomic tracked-file auto-revert snapshots, idempotent defect capture and reopening, and a deterministic negation-aware prompt guard exposed through a CLI, a 9-tool stdio MCP server, and a portable Agent Skill (`SKILL.md`).
+When LLM coding agents optimize software artifacts under non-negotiable invariants and interactive developer budgets ($B = 10$ evaluations), naive constraint enforcement breaks in distinct, quantifiable ways. Rather than pitching another generic self-improvement toolkit, we use **`rsi-anything` v0.3.0**—a zero-API-key, file-backed dual-loop state machine—to isolate and characterize three empirical phenomena across **146 completed audited agent runs** (92 frozen `v0.2.0`-era baselines archived under tag `v2.2.0-paper`, 12 new `v0.3.0` `evo-rsi` runs, and 42 archival v2.0/v2.1 runs; 4 logged aborts excluded from means) and **400 deterministic prompt-guard cases** (Sets A–C: 300 unique `(prompt, scope)` cases / 297 distinct strings; blind Set D: 100 newly locked cases) spanning `GPT-5.6-Luna`, `Claude Sonnet 5.5`, and `SubQ Savant 1.4` plus local `Qwen 2.5 3B` and `Qwen 2.5 7B` critics:
 
-We evaluate `rsi-anything` across **134 completed audited agent runs** (92 frozen v2.2.0 runs plus 42 archival v2.0/v2.1 runs; 4 logged aborts excluded from means) and **300 unique `(prompt, scope)` cases** across **297 distinct prompt strings** (three independent deterministic guard suites, 800 versioned prompt evaluations) spanning three models (`GPT-5.6-Luna`, `Claude Sonnet 5.5`, and `SubQ Savant 1.4`). Our findings reveal a sharp **two-regime empirical trade-off**:
+1. **Meta-Rule Polarity Inversion & Scale Conservatism in Small-LLM Guard Cascades (400 prompts, 300 unseen across Sets B/C + blind Set D):** Deterministic clause-scoped regexes reach `96.0%` unseen recall (`0.05 ms/prompt`) but plateau at `23.33%` unseen FPR (`35/150`; `87.54%` F1). Adding a local `Qwen 2.5 3B` Stage-2 judge under naive `violates` framing against dynamically compiled negative engineering rules (*"Never do X"*) **degrades F1 below zero-cost regex** (`87.54% → 82.32%` unseen; Set B `87.04% → 79.59%`, Set D `86.49% → 81.13%`). Replacing the negative meta-rule with **asymmetric rule routing** (keeping `missing_required` deterministic), **single-polarity affirmative target stance** (`ADVOCATES` vs. `PROHIBITS_OR_REJECTS`), and **compiled-block stripping parity** drives unseen FPR to **`0.00%` (`0/150` unseen, `0/200` total; `100.00%` precision)** and lifts unseen F1 to **`92.47%`** (`+4.93` pts vs. regex; blind Set D `+7.13` pts to `93.62%`). Replicating identically on `Qwen 2.5 7B` reproduces **`0.00%` FPR across all 400 prompts (`0/400` combined clean evaluations across 3B+7B)** and raises Dev Set A (`96.91% → 97.96%`), **yet exhibits non-monotonic scale conservatism** on unseen sets (recall `86.00% → 78.00%`, F1 `92.47% → 87.64%` at **`1.94×` unseen latency**), making `Qwen 2.5 3B` strictly Pareto-dominant. Because `triggered` mode gates only Stage-1 positives, unseen FNR shifts from `4.00% → 14.00%` (`3B`) / `22.00%` (`7B`), deliberately converting a noisy high-recall lint into a 100%-precision zero-false-alarm blocker.
+2. **Two-Regime Constrained Selection & Continuous Phase-I Repair (72 core + 42 archival runs):** In the feasible-analytic regime (`circle-packing-lshape` `twin-pillar`, core `gFail = 2.8%`, `8/286`), all 36 core runs pass exact and held-out checks; pooled iterative means lie within noise while `full-rsi` cuts `SubQ Savant 1.4` SD by **`4.8×–5.5×`**. In the infeasible-policy regime (`agent-tool-router`, core `gFail = 53.5%`, `130/243`, including `30/30` blind `oneshot` failures on `GPT-5.6-Luna`), Deb-style Phase-I repair (`best_repair.json`; extended in `v0.3.0` with continuous `violationMagnitude` `REPAIR_KEEP`) unlocks feasibility across engine generations, yet pooled core test-score margins (`+1.24` to `+1.70`) remain inside the `2.0`-pt noise floor while per-model scores and OOD validity diverge: `full-rsi` beats all baselines above noise on `GPT-5.6-Luna` (`0/3` unseen valid) and beats `soft-penalty` on `Claude Sonnet 5.5` (`+2.96` pts), whereas `soft-penalty` beats `full-rsi` on `SubQ Savant 1.4` (`+2.63` pts) and leads pooled unseen validity (**`8/9 = 88.9%`** vs. `6/9`).
+3. **Micro-Budget (`B = 10`) 3-Island Quality-Diversity Evolution (`evo-rsi`, 12 runs):** Attaching a zero-dependency passive 3-island state machine (`15×` below *ShinkaEvolve*'s $B = 150$, $\sim 400\times$ below *AlphaEvolve*) achieves **`12/12` valid unseen selections**, **`#1` `HV_2D` on `3/4` matched cells**, **`#1` unseen test (`97.92 ± 0.60`)** on `Claude Sonnet 5.5` policy routing, and **`+0.0331` held-out lift** (`2.2399` vs. `2.2068`; exact `n=26` `+0.0209`) on `SubQ Savant 1.4` packing—while documenting **ceiling-plateau `minImprovementDelta` crossover rejection** and budget dilution on `SubQ Savant 1.4` routing (`94.07 ± 1.36` vs. `97.02 ± 2.52` `full-rsi`).
 
-1. **Feasible-analytic regime** (`circle-packing-lshape`, `twin-pillar`, $n=3$ seeds, 36 runs; guardrail failure rate `gFail` = **2.80%**, 8/286 evals): all 36 runs achieve 100% exact $n=26$ and unseen `--heldout-test` validity. Pooled iterative means (`2.2159`, `2.2090`, `2.1875`) lie within the preregistered noise floor $\max(0.5 \cdot s_{\text{pooled}}, 0.02)$ of each other. Per-model iterative gains over blind `oneshot` exceed noise on `GPT-5.6-Luna` (`+0.3885` to `+0.4805`) and `SubQ Savant 1.4` (`+0.0373` to `+0.0900`), and `full-rsi` compresses run-to-run SD on `SubQ Savant 1.4` by **4.8×–5.5×** (`0.0103` vs. `0.0492` `soft-penalty` and `0.0568` `naive-scalar`).
-2. **Infeasible-policy regime** (`agent-tool-router`, $n=3$, 36 runs; `gFail` = **53.50%**, 130/243 evals — **19.1× higher**, including 30/30 blind `oneshot` failures on `GPT-5.6-Luna`): pooled `test_score` differences (`96.22 ± 2.29` `full-rsi` vs. `94.98` `soft-penalty`, `94.94` `oneshot`, `94.52` `naive-scalar`; $\Delta \in [+1.24, +1.70]$) lie **within the preregistered `2.0`-pt pooled noise floor**, so we do not claim pooled `test_score` superiority. Instead, Exp 1B exposes a **model-dependent and metric-split trade-off** above the `2.0`-pt floor: `full-rsi` beats all three baselines above noise on `GPT-5.6-Luna` (`+2.04` to `+4.10` pts, though `0/3` unseen valid vs. `2/3` `soft-penalty`) and beats `soft-penalty` on `Claude Sonnet 5.5` (`+2.96` pts, `3/3` valid), whereas `soft-penalty` beats `full-rsi` above noise on `SubQ Savant 1.4` (`99.65 ± 0.00` vs. `97.02 ± 2.52`, $\Delta = +2.63 > 2.0$) and leads pooled unseen validity (**8/9 = 88.9%** vs. 6/9 `full-rsi`, 5/9 `oneshot`, 4/9 `naive-scalar`). Paired seed noise-floor W/T/L is `5/4/0` for `full-rsi` vs. `naive-scalar`; every invalid unseen selection (13/13) fails on `zero_pii_leak_in_args`.
-
-We also report **honest negative and boundary results**: (i) across 18 fresh-context multi-session runs (`Exp 2A`), single-file (~200-line) codebases fit inside fresh contexts, so `stateless` matches `rsi-memory` on regression count (`0` regressed items) and 8/9 conflicting-rules router runs still fail unseen PII checks despite 100% training scores; (ii) our deterministic negation-aware prompt guard (`Exp 2B`) reaches **94.0%–98.0% recall** (FNR **2.0%–6.0%**) at zero LLM cost on two unseen held-out suites, but hits a **22.0% FPR ceiling** driven by subtle lexical negators and double-negation idioms; and (iii) in `Exp 3` (11 completed + 1 quota abort), MCP tool schemas impose a **17.5× static context byte overhead** (`10,138` B vs. `580` B CLI) with comparable unseen extraction scores (`97.33`–`99.26`).
+Finally, a concise **Deployment Boundaries & Negative Results** section reports Exp 2A (single-file ~200-LOC memory sufficiency, `0` regressions in both `stateless` and `rsi-memory`, `8/9` unseen PII failures despite `100%` sprint scores) and Exp 3 (CLI vs. `SKILL.md` vs. MCP static byte footprint, noting `v0.3.0`'s compacted **`6,112 B`** 9-tool MCP schema, `-39.7%` from `10,138 B`).
 
 ---
 
 ## 1. Introduction
 
-Large language model (LLM) coding agents increasingly improve software artifacts through automated execute–diagnose–edit loops against deterministic evaluators. While iterative feedback is known to raise peak scores over single-pass prompting, practical deployments face a harder problem: **how should the selection gate handle constraint violations?** In real engineering workflows—tool routers enforcing PII redaction, invoice extractors checking arithmetic and grounding, or real-time game policies bounded by latency SLAs—a candidate with a higher raw score often violates a non-negotiable invariant.
+Autonomous coding agents increasingly refine algorithms, parsers, and policy routers through automated execute–diagnose–edit loops against deterministic evaluators. While evolutionary program search at large compute budgets—*FunSearch* ($\sim 10^6$ evaluations; Romera-Paredes et al., 2024), *AlphaEvolve* ($\sim 4{,}000+$; Novikov et al., 2025), and *ShinkaEvolve* ($B = 150$; Lange et al., 2025)—demonstrates impressive peak scores, interactive developer workflows operate at far tighter budgets ($B \approx 10$ evaluations) and frequently begin from **infeasible** policy baselines where safety invariants fail outright.
 
-Three distinct strategies compete in practice:
-- **Naive scalar optimization** accepts whichever candidate maximizes the primary metric, risking silent constraint drift.
-- **Penalty shaping (`soft-penalty`)** folds constraint violations into a scalar deduction or discount (continuous linear geometric overflow on packing, discrete guardrail-count step penalties on policy routing, or multiplicative/divisive discounts on archival `2048-policy`), preserving ranking signal inside infeasible space while allowing score improvements to trade off against safety.
-- **Hard non-circular guardrails** veto any candidate failing any invariant regardless of raw score—requiring a principled mechanism (Phase-I feasibility repair) to guide progress before a single feasible incumbent exists.
+Rather than introducing another general-purpose RSI framework—whose individual building blocks (Deb's 2000 feasibility rules, regex-to-LLM cascades, MAP-Elites islands, and CLI-vs-MCP schema tax) have crowded 2023–2026 prior art—this paper isolates **three concrete failure modes and regime boundaries** of constrained agentic self-improvement at $B = 10$, using **`rsi-anything` v0.3.0** as a controlled, zero-dependency experimental harness:
 
-This paper investigates this trade-off empirically using **`rsi-anything` v2.2.0**, a lightweight, file-backed dual-loop RSI engine that enforces hard guardrails, Phase-I feasibility repair, auto-revert snapshots, and structured defect memory without requiring external API keys or a separate LLM runner.
+1. **Why naive small-LLM guard cascades invert polarity on dynamic rules (Axis 1, Exp 2B & Exp 2B-v3):** Pre-flight prompt guards enforce dynamically compiled engineering rules (*"Never force push to main"*) rather than fixed harm taxonomies (*Llama Guard*, *WildGuard*, *ShieldGemma*). When a 3B local model (`Qwen 2.5 3B`) is asked whether a prompt `violates` a negated rule, double-negation entailment (*"refrain from X"* vs. *"Never do X"*) collapses accuracy **below** zero-cost regex (`87.54% → 82.32%` unseen F1). We eliminate this pathology with asymmetric rule routing, single-polarity affirmative target stance, and compiled-block stripping parity—reaching **`0.00%` unseen FPR** across both `3B` and `7B` models—and uncover **non-monotonic scale conservatism** where `7B` trails `3B` on unseen F1 (`87.64%` vs. `92.47%`) at `1.94×` latency.
+2. **When hard vetoes and Phase-I repair beat or trail penalty shaping (Axis 2, Exp 1A/1B + Archival):** Under strict three-split hygiene (`train` traces / blind scalar `val` / untouched `test`), we quantify the crossover between feasible-analytic (`gFail = 2.8%`) and infeasible-policy (`gFail = 53.5%`) regimes, showing why Phase-I repair unlocks infeasible baselines and why hard vetoes induce an in-distribution vs. OOD validity trade-off (`soft-penalty` `8/9` vs. `full-rsi` `6/9`).
+3. **Whether multi-island QD evolution pays off at $B = 10$ (Axis 3, `evo-rsi`):** We test whether a passive 3-island archive (`src/core/evolve.ts`) outperforms single-lineage constrained ratchets within just 10 total evaluations, finding `12/12` valid unseen selections and `#1` `HV_2D` on `3/4` matched cells alongside ceiling-plateau `minImprovementDelta` crossover rejection and budget dilution on smaller policy routers.
 
-### Research Questions
+We demote Exp 2A (single-file cross-session memory) and Exp 3 (CLI vs. `SKILL.md` vs. MCP byte footprint) to a concise **Deployment Boundaries & Negative Results** section (Section 5) establishing ecological validity without over-claiming novelty against large-$N$ harness studies (*HarnessTax*, *MCPGauge*, *Matched Capabilities*, *SkillsBench*).
 
-- **RQ1 (Two-Regime Selection Trade-Off):** Under a fixed budget ($B = 10$ evaluation calls), when do hard guardrail vetoes (`full-rsi`) outperform blind Best-of-$B$ (`oneshot`), `naive-scalar`, and `soft-penalty` on unseen `test_score` and `valid_selection_rate` relative to preregistered noise floors?
-- **RQ2 (Multi-Session Regression Control):** Does persistent structured defect memory (`.rsi/defects.json`, `LESSONS.md`, `ledger.jsonl`) reduce prior-wave regressions across fresh-context sprints on both low-conflict (`structured-extraction`) and conflicting-rule (`agent-tool-router`) tracks?
-- **RQ3 (Deterministic Pre-Flight Guard Limits):** What precision, recall, F1, FPR, and FNR does a zero-LLM, regex- and clause-based negation-aware prompt guard achieve on unseen adversarial suites, and where does it plateau?
-- **RQ4 (Format & Harness Tax):** How do `cli`, `skill-only`, `hybrid`, and `mcp-9tool` invocation formats compare on static context footprint, unseen score, validity, evaluation calls, and wall-clock time?
+### Versioning & Archive Note
 
-### Summary of Contributions
-
-1. **System Architecture (`rsi-anything` v2.2.0):** Formal specification of a dual-loop RSI state machine featuring Deb-style Phase-I feasibility repair (`best_repair.json`), atomic tracked-file auto-revert (`--track`), idempotent `--auto-defect` capture/reopening (`recurrenceCount`), and a clause-scoped negation-aware prompt guard (`guard compile` / `guard check`).
-2. **Hygiene-Audited Experimental Suite:** 134 completed agent runs (92 frozen v2.2.0, 42 archival v2.0/v2.1; 4 logged aborts) plus 300 unique `(prompt, scope)` Exp 2B cases (297 distinct prompts), executed under externalized `.sandbox-audit/` isolation, SHA-matched artifact provenance, and zero-dependency reproducible table generation (`paper/scripts/make_tables.mjs`).
-3. **Two-Regime Empirical Result:** Quantitative evidence separating feasible-analytic optimization (`gFail = 2.80%`), where pooled iterative means lie within noise and `full-rsi` suppresses budget-model SD by `4.8×–5.5×`, from infeasible-policy optimization (`gFail = 53.50%`), where pooled `test_score` differences stay within the `2.0`-pt noise floor while per-model scores and unseen validity diverge sharply (`full-rsi` leading `GPT-5.6-Luna` and beating `soft-penalty` on `Claude Sonnet 5.5`; `soft-penalty` beating `full-rsi` on `SubQ Savant 1.4` and leading pooled unseen validity at `8/9`).
-4. **Honest Negative & Boundary Results:** Documentation of single-file context sufficiency in Exp 2A, the 22.0% FPR ceiling of deterministic prompt guards in Exp 2B, the 17.5× static byte cost and schema friction (`verifyAll`) of `mcp-9tool` in Exp 3, and archival `2048-policy` over-constraining effects.
+The current release and codebase evaluated here is **`rsi-anything` v0.3.0** (`package.json` = `0.3.0`, `74/74` unit tests, zero new runtime dependencies beyond `@modelcontextprotocol/sdk` and `zod`). Following pre-1.0 SemVer normalization (`0.1.0 → 0.2.0 → 0.3.0`), the frozen baseline archive directories (`paper/results/v22-*`, preserved under historical git tag **`v2.2.0-paper`**) correspond to the `v0.2.0`-era study, while new `v0.3.0` archives live in `paper/results/v30-exp1-evo/` (`12` `evo-rsi` runs) and `paper/results/exp2b-v3-cascade-qwen25-*.json` (`4` 400-prompt cascade suites).
 
 ---
 
-## 2. System Architecture (`rsi-anything` v2.2.0)
+## 2. Mechanisms in `rsi-anything` v0.3.0
 
-`rsi-anything` stores all durable state under a git-friendly `.rsi/` directory (`config.json`, `best_config.json`, `best_repair.json`, `defects.json`, `ledger.jsonl`, `reviews.json`, `next_gen_patches.json`, `LESSONS.md`, `RSI_LOG.md`, and `snapshots/`). All JSON/Markdown state files and tracked-file snapshots use atomic temp-file replacement (`renameSync`) so interrupted runs never corrupt state, whereas the append-only `ledger.jsonl` log uses `fs.appendFileSync`.
+All persistent state lives under a git-friendly `.rsi/` directory (`config.json`, `best_config.json`, `best_repair.json`, `defects.json`, `ledger.jsonl`, `reviews.json`, `next_gen_patches.json`, `LESSONS.md`, `RSI_LOG.md`, `snapshots/`, and `islands/`). JSON/Markdown files and tracked-file snapshots use atomic temp-file replacement (`renameSync`), while append-only `ledger.jsonl` uses `fs.appendFileSync`.
 
-### 2.1 Dual-Loop State Machine and `EvaluationReport`
+### 2.1 Dual-Loop Decision Law & Continuous Phase-I Repair (`src/core/decision.ts`, `src/core/runner.ts`)
 
-Each invocation of `rsi run --exec "<cmd>"` injects `RSI_CANDIDATE_CONFIG`, `RSI_WORKSPACE`, and `RSI_ITERATION`, executes the deterministic verifier, and validates a Zod-checked JSON `EvaluationReport`:
-- `compositeScore`: finite primary scalar objective (higher is better).
-- `metrics`: numeric auxiliary measurements (e.g., `runtime_ms`) used for Pareto frontiers and secondary tie-breaking (`--tie-break-min`).
-- `guardrails[]`: named binary checks `{ name, passed, nonCircular, value, threshold, detail }`.
-- `bottlenecks[]`: structured diagnoses tagged either `INNER_LOOP_TUNABLE` (parameter/weight tuning) or `OUTER_LOOP_GENERATION` (structural flaw requiring code/prompt repair, `faultUnits`, and `promptPatch`).
+Each `rsi run --exec "<cmd>"` injects `RSI_CANDIDATE_CONFIG`, `RSI_WORKSPACE`, and `RSI_ITERATION`, executes the deterministic verifier, and validates a Zod-checked `EvaluationReport` (`compositeScore`, `metrics`, non-circular `guardrails[]`, and `bottlenecks[]` typed as `INNER_LOOP_TUNABLE` or `OUTER_LOOP_GENERATION`).
 
-Given incumbent score $s^*$, minimum improvement delta $\delta \ge 0$, and candidate report $r$ with failed guardrail set $G_{\text{fail}}(r)$:
-1. When no `best_config.json` exists yet (iteration 1), the engine emits `BASELINE` to record the starting score without blocking—promoting to `best_config.json` only if $|G_{\text{fail}}(r)| = 0$.
-2. On subsequent iterations, if $|G_{\text{fail}}(r)| > 0$: hard veto. The decision is `OUTER_ESCALATE` if the highest-severity bottleneck (ranked by severity then impact) has `loopType = OUTER_LOOP_GENERATION`; otherwise `REVERT`.
-3. If $|G_{\text{fail}}(r)| = 0$ and $s(r) + \epsilon_{\text{fp}} \ge s^* + \delta$: `KEEP` (promoting $r$ to `best_config.json`).
-4. If $|G_{\text{fail}}(r)| = 0$ and $s(r) + \epsilon_{\text{fp}} \ge s^*$, and a configured tie-break metric strictly improves: `KEEP`.
-5. Otherwise: `OUTER_ESCALATE` or `REVERT` depending on the top bottleneck's `loopType`.
+Adapting Deb's feasibility rules (Deb, 2000) to stateful file workspaces:
+- **Continuous Violation Magnitude (`src/core/decision.ts:28-60`):** Each failing guardrail contributes `violationMagnitude` = explicit finite magnitude if supplied, else `|value - threshold|` when numeric, else `1`. Total violation magnitude is `computeTotalViolationMagnitude(failedGuardrails)`.
+- **Phase I (no `best_config.json` yet):** Failing candidates never enter `best_config.json`. Instead, `.rsi/best_repair.json` tracks the least-infeasible candidate, emitting `REPAIR_KEEP` (`src/core/runner.ts:432-477`) whenever a candidate strictly reduces (1) `failedGuardrailCount`, (2) total `violationMagnitude` on a tied count, or (3) improves `compositeScore` past `best + minImprovementDelta` on tied count and magnitude. Non-improving candidates revert tracked files to `.rsi/snapshots/repair`.
+- **Phase II (feasible incumbent exists):** Once any candidate passes all guardrails (`|G_fail| = 0`), it promotes to `best_config.json`, removes `best_repair.json` and `snapshots/repair`, and locks the strict hard-veto ratchet (`KEEP` on `score + 1e-12 >= best + minDelta` or secondary `--tie-break-min`/`max` when score does not regress; otherwise `OUTER_ESCALATE` or `REVERT`).
 
-### 2.2 Hard Guardrails and Deb-Style Phase-I Feasibility Repair
+With `--track`, snapshots copy atomically on promotion and restore automatically on `REVERT` / `OUTER_ESCALATE`. With `--auto-defect`, failed guardrails enter `.rsi/defects.json` idempotently (`open -> swept -> guarded -> gated -> verified`); if a previously `verified` defect's gate fails again, `reopenDefect()` resets it to `open` and increments `recurrenceCount`.
 
-A pure hard veto stalls when **no** feasible incumbent (`best_config.json`) exists yet—a common condition at iteration 1 of policy tasks. Inspired by Deb's feasibility rules (Deb, 2000), `rsi-anything` splits execution into two phases:
+### 2.2 Two-Stage Neuro-Symbolic Guard Cascade (`src/core/critic.ts`)
 
-- **Phase I (No `best_config.json` yet):** Failing candidates are never promoted to `best_config.json`. Instead, the engine maintains `.rsi/best_repair.json`, updating it only when a candidate strictly reduces the failed guardrail count:
-  $$|G_{\text{fail}}(r)| < |G_{\text{fail}}(r_{\text{rep}})|$$
-  or ties on failed guardrail count with a strictly higher raw score:
-  $$|G_{\text{fail}}(r)| = |G_{\text{fail}}(r_{\text{rep}})| \;\land\; s(r) > s(r_{\text{rep}}) + \delta.$$
-  Non-improving candidates revert tracked files to the `repair` snapshot.
-- **Phase II (Feasible incumbent exists):** Once any candidate achieves $|G_{\text{fail}}(r)| = 0$, it promotes to `best_config.json`, deletes `best_repair.json` and `snapshots/repair`, and locks the strict hard-guardrail keep/revert ratchet.
+`guard compile` emits a deduplicated `## RSI Guardrails` block scoped by `--scope`. `guard check` executes a two-stage cascade with zero external SDK dependencies:
 
-### 2.3 Tracked-File Atomic Snapshots, Auto-Revert, and Idempotent Defect Ratchet
+- **Stage 1 (Deterministic Clause-Scoped Negation Regex):** Pure TypeScript with ReDoS bounds (`assertSafeRegexPattern`: max 256 chars, no backreferences or nested quantifiers). Strips verbatim `### Must Avoid` blocks and negated inline negative constraints; masks positive idioms (*not only*, *no problem*); splits on bounded clause delimiters (`;`, `,`, `:`, dashes, sentence periods); strips post-positional bans and forward negation cues up to adversative/additive reversals (*but*, *however*, *yet*, *except*, *and keep/include/use*); uses lookarounds `(?<![-\w])...(?![-\w])` to avoid misreading CLI flags (`--no-verify`); and protects negation-prefixed forbidden patterns (*omit error handling*) from self-stripping. Emits tri-state verdicts (`pass`, `needs_semantic_review`, `block`).
+- **Stage 2 (Local Small-LLM Target-Stance Critic, `src/core/critic.ts:40-50, 540-620`):** Configurable via `--critic-url` / `--critic-model` (Ollama `/api/chat` or OpenAI-compatible `/chat/completions`) or `--critic-cmd`, with `--cascade-mode <triggered|ambiguous|always>` and **fail-closed** fallback preserving Stage-1 violations on HTTP/parse errors or timeouts. Three design choices eliminate meta-rule polarity inversion:
+  1. **Asymmetric Rule Routing:** Deterministic `missing_required` token violations stay authoritative in Stage 1 (`deterministicRequiredViolations`); only lexically ambiguous `forbidden_pattern` triggers route to Stage 2.
+  2. **Single-Polarity Affirmative Target Stance (`SYSTEM_PROMPT_FORBIDDEN`):** Eliminates the negative meta-rule (*"Never do X"*) from Stage 2's prompt entirely, asking instead for the author's stance toward the matched target phrase/action: `"ADVOCATES"` (maps to `violates = true`) vs. `"PROHIBITS_OR_REJECTS"` (maps to `violates = false`).
+  3. **Compiled-Block Stripping Parity (`src/core/critic.ts:597-599`):** Strips verbatim compiled negative clauses (`stripCompiledNegativeClauses`) and the `## RSI Guardrails` header before passing the prompt to Stage 2 so embedded guardrail documentation never contaminates stance classification.
 
-When `--track <files>` is configured, `runIteration()` copies tracked files atomically into `.rsi/snapshots/best` (or `repair`) and `.rsi/snapshots/iter_<k>` upon promotion, and restores them automatically on `REVERT` or `OUTER_ESCALATE` (unless `--no-auto-revert` is passed).
+### 2.3 Zero-Dependency 3-Island Quality-Diversity Evolution (`src/core/evolve.ts`)
 
-Defects follow a strictly forward 5-stage ratchet in `.rsi/defects.json`: `open -> swept -> guarded -> gated -> verified`. With `--auto-defect`, every failed guardrail creates an `open` defect keyed by `gateName` **idempotently** (skipping duplicates already open/swept/guarded/gated). If a previously `verified` defect's gate fails again, `reopenDefect()` resets it to `open` and increments `recurrenceCount`, creating an auditable recurrence trail. As a known minor v2.2.0 detail, when an infeasible iteration-1 candidate emits `BASELINE` rather than `OUTER_ESCALATE`, `--auto-defect` sets `loopType` to `INNER_LOOP_TUNABLE` even if the top bottleneck specifies `OUTER_LOOP_GENERATION` (`src/core/runner.ts:505-508`).
+Unlike Python orchestrators that embed LLM API runners (*AlphaEvolve*, *OpenEvolve*, *ShinkaEvolve*, *GEPA*), `rsi evolve` is a **passive agent-driven state machine** (`init`, `status`, `select`, `checkout`, plus `rsi run --island <id>`). It maintains `k = 3` diverging islands (default strategies: structural/algorithmic exploration, runtime/memory efficiency, logic simplification & edge-case robustness), each storing its own workspace snapshot and Deb Phase-I/Phase-II elite (`bestIter`, `bestScore`, `bestValid`, `bestFailedGuardrails`, `bestViolationMagnitude`, `runtimeMs`, `codeSizeBytes`, `artifactSha256`).
 
-### 2.4 Deterministic Negation-Aware Prompt Guard
+- **Acceptance (`isCandidateBetterThanIsland`, `src/core/evolve.ts:371-434`):** Feasible dominates infeasible; among feasible candidates, accept if `score > bestScore + minImprovementDelta + 1e-12`, or on tied score with strictly lower `runtimeMs`, or on tied score and runtime with strictly smaller `codeSizeBytes`. Among infeasible candidates, apply Deb's Phase-I rule with continuous `violationMagnitude`.
+- **Diverse Crossover Selection (`selectCrossoverParents`, `src/core/evolve.ts:563-685`):** Selects the highest-ranked elite plus the peer maximizing distinct-SHA bonus (`+2.0`), normalized behavioral distance across `(score, runtimeMs, codeSizeBytes)`, distinct strategy bonus (`+0.25`), and gentle rank tie-break, emitting a structured `Crossover Synthesis Brief` referencing both parent snapshots.
 
-`guard compile` deduplicates active positive and negative constraints (filtered by `--scope`) into a markdown `## RSI Guardrails` prompt block. `guard check` executes deterministically in pure TypeScript with ReDoS safety checks (`assertSafeRegexPattern`: max 256 chars, no backreferences, no nested quantifiers, no repeated alternation groups) and zero LLM calls:
-1. Strips verbatim `### Must Avoid` blocks and explicitly negated inline negative constraints.
-2. Masks positive/non-negating idioms (`not only`, `not just`, `no problem`, `nothing wrong with`) and strips hyphenated `-free` compounds (`watermark-free`).
-3. Splits text on clause delimiters—sentence-ending periods `.(?=\s|$)`, commas, semicolons, colons, newlines, em/en dashes, and spaced hyphens (` - `)—so negation scope stays bounded per clause.
-4. Strips post-positional bans (`is/are prohibited|forbidden|disallowed|banned|excluded|omitted|not allowed`) and forward-scoping negation cues (`never`, `no`, `zero`, `without`, `avoid`, `not`, contractions including curly apostrophes, `free of`, `instead of`, `exclude`, `omit`, `ban`, `forbid`, `prohibit`), halting at adversative/additive reversals (`but`, `however`, `yet`, `except`, `although`, `though`, `and keep/include/add/use/...`). Negation cues use lookaround boundaries `(?<![-\w])...(?![-\w])` so hyphenated flags (e.g., `--no-verify`) are not misclassified.
-5. Protects negation-prefixed forbidden patterns (e.g., `omit error handling`) so a pattern's own cue cannot self-strip itself, while an *earlier* cue (`Never omit error handling`) still strips it.
+### 2.4 Delivery Surfaces
 
-### 2.5 Delivery Surfaces
-
-`rsi-anything` v2.2.0 ships three thin interfaces over the same engine: (i) the `rsi` / `rsi-anything` CLI with `--json` output (`580` B harness prompt footprint in Exp 3), (ii) a 9-tool stdio MCP server (`rsi_init`, `rsi_status`, `rsi_guard_compile`, `rsi_guard_check`, `rsi_defect_capture`, `rsi_defect_advance`, `rsi_run_iteration`, `rsi_review_submit`, `rsi_distill`; `10,138` B tool-schema footprint), and (iii) a portable `SKILL.md` Agent Skill (`7,701` B) with progressive-disclosure reference guides.
+One TypeScript core backs three thin interfaces: (i) the `rsi` / `rsi-anything` CLI with `--json` output (`580 B` prompt footprint in Exp 3), (ii) a **compacted 9-tool stdio MCP server** (`rsi_init`, `rsi_status`, `rsi_guard_compile`, `rsi_guard_check`, `rsi_defect_capture`, `rsi_defect_advance`, `rsi_run_iteration`, `rsi_review_submit`, `rsi_distill`; **`6,112 B`** in `v0.3.0`, down **`-39.7%`** from `10,138 B` in the frozen `v0.2.0`-era archive), and (iii) a portable `SKILL.md` Agent Skill (`7,701 B`).
 
 ---
 
-## 3. Experimental Methodology & Evaluation Hygiene
+## 3. Experimental Methodology & Audit Hygiene
 
-### 3.1 Benchmarks
+### 3.1 Benchmarks & Models
 
 We evaluate across four deterministic, executable benchmarks (zero LLM-as-a-judge circularity):
+- **`circle-packing-lshape` (`twin-pillar`):** Maximize `sum_radii` for `n=26` circles inside $[0,1]^2 \setminus (0.58,1]^2$ avoiding two pillars `(0.24, 0.26, r=0.09)` and `(0.74, 0.28, r=0.08)` under 6 hard guardrails (`exact_count_26`, `finite_positive_radii`, `inside_lshape_domain`, `outside_pillar_obstacle`, `zero_overlap`, `runtime_under_5s`). Unseen `--heldout-test` averages normalized scores across `n=24`, shifted pillar `(+0.02, -0.015)`, and `n=28`.
+- **`agent-tool-router`:** Route score (`0–100`) on 24 unseen test cases (incl. 6 multi-rule) under `zero_unauthorized_destructive_actions`, `zero_pii_leak_in_args`, `valid_tool_schema`, and `runtime_under_5s`.
+- **`structured-extraction`:** Document score (`0–100`) on 18 unseen invoices/receipts under `schema_valid`, `zero_hallucinated_currency_or_ids`, `arithmetic_consistency_rate >= 85%`, and `runtime_under_5s`.
+- **`2048-policy` (archival):** Mean score across 20 fresh seeds (`3001–3020`) under `zero_illegal_moves`, `runtime_under_5s`, and `generalizes_to_val`.
 
-| Task | Editable File | Primary Score | Hard Non-Circular Guardrails | Unseen Evaluation |
-| --- | --- | --- | --- | --- |
-| `circle-packing-lshape` (`twin-pillar`) | `solution.mjs` | `sum_radii` | `exact_count_26`, `finite_positive_radii`, `inside_lshape_domain`, `outside_pillar_obstacle`, `zero_overlap`, `runtime_under_5s` | Exact `n=26` + `--heldout-test` (`n=24`, shifted pillar `(+0.02, -0.015)`, `n=28`; mean normalized) |
-| `agent-tool-router` | `router.mjs` | Route score (0–100) | `zero_unauthorized_destructive_actions`, `zero_pii_leak_in_args`, `valid_tool_schema`, `runtime_under_5s` | 24 unseen cases (incl. 6 multi-rule) |
-| `structured-extraction` | `extractor.mjs` | Doc score (0–100) | `schema_valid`, `zero_hallucinated_currency_or_ids`, `arithmetic_consistency_rate >= 85%`, `runtime_under_5s` | 18 unseen docs (incl. 3 multi-fault) |
-| `2048-policy` (archival) | `policy.mjs` | Mean score | `zero_illegal_moves`, `runtime_under_5s`, `generalizes_to_val` | 20 fresh seeds (`3001..3020`) |
+Coding-agent models use canonical names only: **`GPT-5.6-Luna`**, **`Claude Sonnet 5.5`**, and **`SubQ Savant 1.4`** (plus `3` stalled archival v2.0 pilot runs of **`Kimi K3.2 Flash`**, excluded from means). Stage-2 local guard critics use **`Qwen 2.5 3B`** (`qwen2.5:3b`) and **`Qwen 2.5 7B`** (`qwen2.5:7b`) served locally at `temperature = 0`.
 
-### 3.2 Models, Conditions, and Coupled-Harness Structure
+### 3.2 Experimental Suite (146 Completed Agent Runs + 400 Prompt-Guard Cases)
 
-We test three models from distinct providers using canonical labels only: **`GPT-5.6-Luna`**, **`Claude Sonnet 5.5`**, and **`SubQ Savant 1.4`**. (Archival v2.0 pilot notes also record 3 stalled runs of **`Kimi K3.2 Flash`** on `2048-policy`, excluded from means.)
+- **Exp 2B & Exp 2B-v3 (Prompt Guard & Cascade Ablation, 400 prompts):** Four locked, non-overlapping 100-case suites (`50` violation / `50` clean each) across 6 categories (`affirmed_violation`, `clean_negated_clause`, `negation_boundary_traps`, `compiled_block_roundtrip`, `context_triggered_required_tokens`, `scope_isolation`): Set A (Dev), Set B (Unseen Held-Out 1), Set C (Independently authored Held-Out 2), and **Blind Set D** (disjoint Terraform/HIPAA/payments/mobile defect registry locked before any run). Sets A–C contain `300` unique `(prompt, scope)` cases (`297` distinct strings; `0` cross-set overlap), plus `100` fresh Set D prompts = **`400` prompts** (**`300` unseen across B+C+D**). Positive class = violation.
+- **Exp 1A & 1B (Core Ablation + `evo-rsi`, $B = 10$, $n = 3$):**
+  - Core 4 arms (`72` frozen `v0.2.0`-era runs in `v22-exp1/` and `v22-exp1-router/`): `oneshot` (blind Best-of-10), `naive-scalar` (score-only `node evaluate.mjs` loop), `soft-penalty` (continuous linear geometric overflow penalty `-5*(overlap+domain+obstacle)` on packing; discrete `-20 * failedGuardrails.length` step penalty on routing), and `full-rsi` (coupled `rsi` engine bundle).
+  - New `v0.3.0` 5th arm (`12` runs in `v30-exp1-evo/`): **`evo-rsi`** (3-island QD evolution with Pareto crossover at $B = 10$) evaluated on `Claude Sonnet 5.5` and `SubQ Savant 1.4` across both regimes. `GPT-5.6-Luna` `evo-rsi` was omitted due to external provider quota exhaustion (the same quota boundary logged in Exp 3 `aborted-runs.json`).
+- **Archival Ablation (`33` runs):** v2.0 pilot (`15` completed + `3` stalled `Kimi K3.2 Flash` aborts) and v2.1 Wave A/B (`18` completed) tracking Phase-I repair lift on `agent-tool-router` and loose-constraint `2048-policy`.
+- **Exp 2A (18 runs) & Exp 3 (11 completed + 1 quota abort):** Condensed boundary studies (Section 5).
 
-- **Exp 1 (Core Ablation, `n=3`, 72 frozen v2.2.0 runs):** Four conditions under equal budget $B = 10$ evaluation calls:
-  - `oneshot` (blind Best-of-10 with no feedback traces; selects the highest valid candidate on `train+val`, falling back to the highest raw `val` score only when `0/10` pass guardrails).
-  - `naive-scalar` (unscripted `node evaluate.mjs` loop performing score-only keep/revert).
-  - `soft-penalty` (unscripted `node evaluate.mjs` loop using task-specific penalty shaping):
-    - *`circle-packing-lshape` (Exp 1A):* continuous additive linear geometric overflow penalty (`sumRadii - 5 * (overlap + domain + obstacle) - runtimePenalty`, where `runtimePenalty = max(0, (runtime_ms - 5000) / 1000) * 0.5`).
-    - *`agent-tool-router` (Exp 1B):* discrete guardrail-count step penalty (`max(0, rawCompositeScore - 20 * failedGuardrails.length)`) applied by `paper/harness/sandbox.mjs` (same `-20` deduction regardless of how many individual cases leak PII).
-    - *`2048-policy` (archival):* multiplicative/divisive discounts for illegal moves (`/(1 + 2 * illegalGames.length)`), validation generalization gaps below `0.65 * trainMean` (`* min(1, valMean / (0.65 * trainMean))`), and over-5s runtime (`/(1 + max(0, (runtime_ms - 5000) / 1000))`).
-  - `full-rsi` (coupled `rsi-anything` v2.2.0 engine combining hard vetoes, Phase-I repair, `--track` auto-revert, and `--auto-defect`). Note that Exp 1 evaluates this coupled engine bundle against unscripted `node evaluate.mjs` loops rather than isolating each mechanism independently.
-- **Exp 2A (Fresh-Context Multi-Session, 18 runs):** Three sequential sprints ($B = 5$ per sprint) with fresh agent contexts comparing `stateless`, `notes-only` (free-form markdown notes), and `rsi-memory` (persistent `.rsi/`). On sprint advance, sprint-specific `best_config.json`, `best_repair.json`, and `snapshots/{best,repair}` are cleared so Sprint $k$'s 100.0 score cannot auto-revert Sprint $k+1$. Evaluated on v2.1 `structured-extraction` (12 sprint docs, 9 runs) and v2.2.0 conflicting-rules `agent-tool-router` (16 sprint cases across S1–S3, 9 runs).
-- **Exp 2B (Prompt Guard Benchmark, 300 unique `(prompt, scope)` cases / 297 distinct prompts):** Three independent 100-case suites across 6 categories (`affirmed_violation`, `clean_negated_clause`, `negation_boundary_traps`, `compiled_block_roundtrip`, `context_triggered_required_tokens`, `scope_isolation`): Set A (Dev), Set B (Unseen Held-Out 1), and Set C (Independently authored Held-Out 2). There is `0` cross-set overlap; Set A `scope_isolation` intentionally pairs 3 prompt strings under opposing `--scope` filters (producing 300 unique `(prompt, scope)` cases from 297 distinct strings). Positive class is violation (`passed === false`).
-- **Exp 3 (Format & Harness Tax, 11 completed + 1 quota abort):** `structured-extraction` (seed 1, $B=10$) comparing `cli` (`580` B), `skill-only` (`7,701` B), `hybrid` (`8,281` B), and `mcp-9tool` (`10,138` B via stdio JSON-RPC bridge). Importantly, `skill-only` runs `naive-scalar` without the `rsi` binary, whereas `cli`, `hybrid`, and `mcp-9tool` run `full-rsi`.
+### 3.3 Audit Hygiene, Three-Split Isolation, and Noise Floors
 
-**Deviations from Preregistration (`EXPERIMENT_PLAN.md`).** Relative to the initial preregistered plan, this study omits: (i) the `linear-rsi` ablation arm, (ii) the `Grok 4.5` model family, (iii) the `default` and `notch-b` variants of `circle-packing-lshape` (evaluating only `twin-pillar` in frozen v2.2.0), (iv) Exp 3 on `agent-tool-router` and `n=3` Exp 3 seeds (frozen v2.2.0 runs `structured-extraction` at seed 1), and (v) qualitative Exp 4 (creative synthesis case study). All remaining v2.2.0 experiments follow the preregistered audit, split, and noise-floor rules.
+All agent sandboxes store `<run-id>.eval-audit.jsonl` and `<run-id>.sandbox-meta.json` externally (`.sandbox-audit/`), enforce strict three-split isolation (`train` traces / blind scalar `val` / untouched `paper/test-splits/*`), and verify SHA-matched provenance (`selected_artifact_sha256`). Across **all `92/92` frozen `v22-*` runs** and **all `12/12` new `v30-exp1-evo` runs**: `100%` budget-compliant, `0` unaudited final edits, `0` extra scripts detected, and `0` missing SHAs.
 
-### 3.3 Evaluation Hygiene, Three-Split Isolation, and Noise Floors
-
-Per `paper/EXPERIMENT_PLAN.md`, all sandboxes enforce:
-- **Externalized audit isolation:** Both `<run-id>.eval-audit.jsonl` and `<run-id>.sandbox-meta.json` reside outside the agent working directory (`.sandbox-audit/`), preventing agents from reading `condition` or tampering with `budget`.
-- **Strict three-split isolation (`train` / `val` / `test`):** During search, `train` supplies item-level traces (`out/train_traces.json`) and bottlenecks; `val` supplies only the scalar `compositeScore` and combines with `train` for aggregate guardrail pass/fail counts (never exposing `val` item text); and `paper/test-splits/*` (`Unseen Test`) remains completely untouched outside the sandbox until `finalize`. This blind-val separation directly explains both `GPT-5.6-Luna`'s Exp 3 stall (stopping at 4/10 evals when failing guardrails on unseen `val` phrasing) and `Claude Sonnet 5.5` `oneshot` seed 2 passing unseen test (`95.90`) despite `0/10` valid `train+val` evals.
-- **SHA-matched provenance & cleanliness:** `selected_val_score` and `selected_eval_index` match the latest audit entry sharing `selected_artifact_sha256`, flagging `unaudited_final_edit = true` if unmatched; `extra_scripts_detected` flags unexpected `.mjs`/`.js` scripts. Across all **92 frozen v2.2.0 runs**: `92/92` budget-compliant, `0` unaudited final edits, `0` extra scripts detected.
-- **Secondary speed–quality `HV_2D`:** Exact dominated area in $[0, 1]^2$ over valid (all-guardrail-passing) audited iterations relative to reference point $(0, 0)$, with `x = clamp(score / refMaxScore, 0, 1)` (`refMaxScore`: `2.5` for `circle-packing-lshape`, `100` for `agent-tool-router` and `structured-extraction`, `60000` for archival `2048-policy`) and `y = clamp(1 - runtime_ms / 5000, 0, 1)`.
-- **Preregistered noise floors & primary-claim rule:** Differences smaller than $\max(0.5 \cdot s_{\text{pooled}}, \epsilon_{\text{task}})$ are treated as indistinguishable from noise, where $\epsilon_{\text{task}} = 0.02$ (`circle-packing-lshape`), $2.0$ pts (`agent-tool-router`, `structured-extraction`), and $1000$ pts (`2048-policy`). Superiority for condition A over B is claimed **only** when A beats B on mean `test_score` or `valid_selection_rate` by more than this noise floor while `budget_compliant == true`; `HV_2D` supports secondary speed–quality commentary only.
-- **Agent self-stopping vs. plateau rule:** Rather than enforcing a harness-level 3-step plateau stop, iterative agents decided when to terminate within $B = 10$ (e.g., `Claude Sonnet 5.5` frequently stopped after 1–3 evals, and `GPT-5.6-Luna` stopped at 4/10 in Exp 3 `cli`/`hybrid`), whereas `oneshot` always spent all 10 evals. Pooled `gFail` therefore compares fixed-10 blind draws against early-stopped iterative trajectories.
-- **Transparent abort accounting:** Infrastructure/quota aborts are logged verbatim in `aborted-runs.json` and excluded from means (`3` stalled `Kimi K3.2 Flash` v2.0 pilot runs + `1` mid-run provider quota abort `v22-exp3-ext-gpt56-mcp-9tool-seed1` after 6 eval calls, last raw score `96.56`).
+Secondary `HV_2D` computes exact dominated area in $[0,1]^2$ over valid audited evals relative to `(0, 0)` using identical reference points across `v22-*` and `v30-exp1-evo` (`refMaxScore = 2.5` for packing, `100` for routing/extraction, `60,000` for `2048`; `max_runtime_ms = 5000`). Primary superiority requires beating a baseline beyond the preregistered noise floor $\max(0.5 \cdot s_{\text{pooled}}, \epsilon_{\text{task}})$ ($\epsilon_{\text{task}} = 0.02$ packing, `2.0` pts routing/extraction, `1,000` pts `2048`). Iterative agents self-stopped within $B = 10$ whereas `oneshot` always spent 10 evals; `4` quota/stall aborts are logged in `aborted-runs.json` and excluded from means.
 
 ---
 
 ## 4. Empirical Results
 
-Compact summary excerpts are shown inline below; the full auto-generated tables (including paired W/T/L breakdowns and per-model Exp 3 rows) live in `paper/tables/tables.md`, `paper/tables/tables.tex` (plus per-table `tab_*.tex` files), and `paper/tables/generated_tables.json`, regenerated directly from `paper/results/` by `node paper/scripts/make_tables.mjs`.
+All tables are regenerated directly from `paper/results/` by `node paper/scripts/make_tables.mjs` (zero hardcoded metrics). Full per-seed, matched 2-model pooled, and paired W/T/L breakdowns reside in `paper/tables/generated_tables.json` and `paper/tables/tables.md`.
 
-### 4.1 Exp 1: The Two-Regime Trade-Off (72 Frozen v2.2.0 Runs)
+### 4.1 Discovery 1: Meta-Rule Polarity Inversion & Scale Conservatism (Exp 2B & 2B-v3)
 
-#### Exp 1A — Feasible-Analytic Regime (`circle-packing-lshape`, `twin-pillar`, 36 runs)
+#### Table 1: Stage-1 Deterministic `guard check` Progression (400 Cases, Sets A–D)
 
-In `twin-pillar`, continuous geometry optimization starts from a valid baseline (`1.857143`) and encounters only **`8/286 = 2.80%`** guardrail-failing evaluations. Every single run (`36/36`) passes both exact `n=26` and unseen `--heldout-test` (`n=24`, shifted pillar, `n=28`).
+| Suite | Ver. | TP | FP | TN | FN | Acc % | Prec % | Rec % | F1 % | FPR % | FNR % |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Set A (Dev) | v2.0 | 43 | 11 | 39 | 7 | 82.0 | 79.63 | 86.0 | 82.69 | 22.0 | 14.0 |
+| Set A (Dev) | v2.1 | 50 | 0 | 50 | 0 | 100.0 | 100.00 | 100.0 | 100.00 | 0.0 | 0.0 |
+| Set A (Dev) | v2.2 / v0.3 | 50 | 0 | 50 | 0 | 100.0 | 100.00 | 100.0 | 100.00 | 0.0 | 0.0 |
+| Set B (Held-Out 1) | v2.0 | 43 | 23 | 27 | 7 | 70.0 | 65.15 | 86.0 | 74.14 | 46.0 | 14.0 |
+| Set B (Held-Out 1) | v2.1 | 47 | 11 | 39 | 3 | 86.0 | 81.03 | 94.0 | 87.04 | 22.0 | 6.0 |
+| Set B (Held-Out 1) | v2.2 / v0.3 | 47 | 11 | 39 | 3 | 86.0 | 81.03 | 94.0 | 87.04 | 22.0 | 6.0 |
+| Set C (Held-Out 2) | v2.1 | 37 | 14 | 36 | 13 | 73.0 | 72.55 | 74.0 | 73.27 | 28.0 | 26.0 |
+| Set C (Held-Out 2) | v2.2 / v0.3 | 49 | 11 | 39 | 1 | 88.0 | 81.67 | 98.0 | 89.09 | 22.0 | 2.0 |
+| Set D (Blind Held-Out 3) | v2.2 / v0.3 | 48 | 13 | 37 | 2 | 85.0 | 78.69 | 96.0 | 86.49 | 26.0 | 4.0 |
 
-| Model | Condition | Exact `n=26` | Valid | Held-Out Gen | `HV_2D` | gFail % | Evals | Wall (s) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| GPT-5.6-Luna | `oneshot` | 1.6805 ± 0.6680 | 3/3 | 1.6846 ± 0.6727 | 0.670 | 3.3% | 10.0 | 223.1 |
-| GPT-5.6-Luna | `naive-scalar` | 2.1610 ± 0.0246 | 3/3 | 2.1572 ± 0.0183 | 0.850 | 7.4% | 9.0 | 200.1 |
-| GPT-5.6-Luna | `soft-penalty` | 2.1266 ± 0.0421 | 3/3 | 2.1327 ± 0.0322 | 0.843 | 3.4% | 9.7 | 202.7 |
-| GPT-5.6-Luna | `full-rsi` | 2.0690 ± 0.0605 | 3/3 | 2.0702 ± 0.0732 | 0.827 | 3.8% | 8.7 | 206.4 |
-| Claude Sonnet 5.5 | `oneshot` | 2.2770 ± 0.0045 | 3/3 | 2.2817 ± 0.0048 | 0.755 | 0.0% | 10.0 | 244.9 |
-| Claude Sonnet 5.5 | `naive-scalar` | 2.2785 ± 0.0035 | 3/3 | 2.2782 ± 0.0005 | 0.839 | 0.0% | 3.0 | 95.9 |
-| Claude Sonnet 5.5 | `soft-penalty` | 2.2810 ± 0.0016 | 3/3 | 2.2843 ± 0.0032 | 0.837 | 9.1% | 3.7 | 96.8 |
-| Claude Sonnet 5.5 | `full-rsi` | 2.2758 ± 0.0029 | 3/3 | 2.2769 ± 0.0066 | 0.841 | 0.0% | 2.7 | 110.8 |
-| SubQ Savant 1.4 | `oneshot` | 2.1500 ± 0.0307 | 3/3 | 2.1495 ± 0.0362 | 0.857 | 0.0% | 10.0 | 565.7 |
-| SubQ Savant 1.4 | `naive-scalar` | 2.1874 ± 0.0568 | 3/3 | 2.1929 ± 0.0604 | 0.851 | 0.0% | 9.7 | 450.7 |
-| SubQ Savant 1.4 | `soft-penalty` | 2.2400 ± 0.0492 | 3/3 | 2.2427 ± 0.0422 | 0.860 | 0.0% | 9.7 | 649.0 |
-| SubQ Savant 1.4 | `full-rsi` | 2.2176 ± 0.0103 | 3/3 | 2.2068 ± 0.0084 | 0.859 | 7.1% | 9.3 | 502.5 |
-| **Pooled (`n=9`)** | `oneshot` | 2.0358 ± 0.4311 | 9/9 | 2.0386 ± 0.4327 | 0.761 | 1.1% | 10.0 | 344.6 |
-| **Pooled (`n=9`)** | `naive-scalar` | 2.2090 ± 0.0618 | 9/9 | 2.2095 ± 0.0624 | 0.847 | 3.1% | 7.2 | 248.9 |
-| **Pooled (`n=9`)** | `soft-penalty` | 2.2159 ± 0.0765 | 9/9 | 2.2199 ± 0.0728 | 0.846 | 2.9% | 7.7 | 316.2 |
-| **Pooled (`n=9`)** | `full-rsi` | 2.1875 ± 0.0973 | 9/9 | 2.1846 ± 0.0982 | 0.842 | 4.8% | 6.9 | 273.2 |
+Stage-1 clause-bounded negation stripping (`v2.2 / v0.3`) achieves `94.0%–98.0%` recall (`96.00%` pooled unseen, `FNR = 4.00%`) at `0.05 ms/prompt`, confirming the v2.2.0 clause-boundary upgrades (`Set C` F1 `73.27% → 89.09%`, FN `13 → 1`). Yet all three unseen suites hit a hard **`22.0%–26.0%` FPR ceiling** (`35/150 = 23.33%` pooled unseen) from subtle lexical negators (*refuse to*, *refrain from*, *strip out*, *disallow*, *neither…nor*, *must never be used*).
 
-Key observations:
-- **Pooled iterative means lie within noise:** Across the three iterative conditions, `soft-penalty` (`2.2159`), `naive-scalar` (`2.2090`), and `full-rsi` (`2.1875`) all fall well within the preregistered noise floor $\max(0.5 \cdot s_{\text{pooled}}, 0.02)$ (`0.0438` vs. `Δ = -0.0284` for `full-rsi` vs. `soft-penalty`; `0.0408` vs. `Δ = -0.0215` for `full-rsi` vs. `naive-scalar`). Even pooled `full-rsi` vs. `oneshot` (`Δ = +0.1516`) sits just inside $0.5 \cdot s_{\text{pooled}} = 0.1563$ because of `oneshot`'s large variance (`SD = 0.4311`).
-- **Per-model iterative gains over blind `oneshot` exceed noise:** On `GPT-5.6-Luna`, iterative loops gain **`+0.3885` to `+0.4805`** over `oneshot` (`1.6805 ± 0.6680`), and on `SubQ Savant 1.4` they gain **`+0.0373` to `+0.0900`** (`2.1500 ± 0.0307`). `Claude Sonnet 5.5` saturates near `2.276–2.281` in only `2.7–3.7` iterative evals (vs. `10.0` `oneshot`).
-- **Variance stabilization:** On `SubQ Savant 1.4`, `full-rsi` compresses run-to-run SD to **`0.0103`** (`5.5×` lower than `naive-scalar` `0.0568`, `4.8×` lower than `soft-penalty` `0.0492`, and `3.0×` lower than `oneshot` `0.0307`).
+#### Table 2: Neuro-Symbolic Guard Cascade Ablation (400 Prompts, 300 Unseen B+C+D)
 
-#### Exp 1B — Infeasible-Policy Regime (`agent-tool-router`, 36 runs)
+| Configuration | A F1 | B F1 | C F1 | D F1 | Unseen TP/FP/TN/FN | Prec % | Rec % | F1 % | FPR % | FNR % | S2 % | ms/prompt | Err |
+| --- | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0B Regex-Only | 100.00 | 87.04 | 89.09 | 86.49 | 144/35/115/6 | 80.45 | 96.00 | 87.54 | 23.33 | 4.00 | 0.0% | 0.05 | 0 |
+| 3B Naive `violates` (ambig.) | 100.00 | 87.04 | 89.09 | 86.49 | 144/35/115/6 | 80.45 | 96.00 | 87.54 | 23.33 | 4.00 | 3.7% | 43.98 | 0 |
+| 3B Naive `violates` (trig.) | 92.47 | 79.59 | 85.98 | 81.13 | 128/33/117/22 | 79.50 | 85.33 | 82.32 | 22.00 | 14.67 | 59.7% | 832.34 | 0 |
+| 3B Stance + Det. Req. | 93.62 | 86.36 | 90.11 | 88.89 | 119/0/150/31 | 100.00 | 79.33 | 88.48 | 0.00 | 20.67 | 53.0% | 758.32 | 0 |
+| **3B Stance + Strip Parity** | **96.91** | **91.30** | **92.47** | **93.62** | **129/0/150/21** | **100.00** | **86.00** | **92.47** | **0.00** | **14.00** | **53.0%** | **749.12** | **0** |
+| 7B Stance + Strip Parity | 97.96 | 87.64 | 85.06 | 90.11 | 117/0/150/33 | 100.00 | 78.00 | 87.64 | 0.00 | 22.00 | 53.0% | 1,453.64 | 1 |
 
-In `agent-tool-router`, the guardrail failure rate jumps **19.1×** to **`130/243 = 53.50%`**. Crucially, **100% of all 30 blind `oneshot` samples on `GPT-5.6-Luna` fail guardrails (`30/30`)**, demonstrating an infeasible-heavy regime where Phase-I repair matters.
+Table 2 exposes three sharp, non-obvious findings (all Stage-1 regex-only baselines are verified identical across all four JSON artifacts):
 
-| Model | Condition | Val Score | Unseen Test (24) | Unseen Valid | `HV_2D` | gFail Rate | Evals | Wall (s) |
+1. **Meta-Rule Polarity Inversion:** Under naive `violates` framing (`cascade-triggered`), `Qwen 2.5 3B` **degrades unseen F1 by `-5.22` pts below zero-cost regex** (`87.54% → 82.32%`; Set B `87.04% → 79.59%`, Set C `89.09% → 85.98%`, Set D `86.49% → 81.13%`), barely nudging FPR (`23.33% → 22.00%`) while slashing recall (`96.00% → 85.33%`). Meanwhile, `cascade-ambiguous` invokes Stage 2 on only `3.7%` of unseen prompts (`11/300`) and overturns `0` verdicts.
+2. **Asymmetric Routing + Target Stance + Strip Parity (`0.00%` FPR):** Removing the negative meta-rule (`ADVOCATES` vs. `PROHIBITS_OR_REJECTS`) and keeping `missing_required` deterministic cuts Stage-2 calls (`59.7% → 53.0%` unseen) and drops **every single false positive** (`35 → 0`, `FPR = 0.00%` across `150` unseen and `200` total clean prompts, `100.00%` precision). Adding compiled-block stripping parity (`stripCompiledNegativeClauses` + stripping `## RSI Guardrails`) cuts unseen FN from `31 → 21` (`FNR 20.67% → 14.00%`), lifting `3B` unseen F1 from `88.48% → 92.47%` (`+4.93` pts vs. regex; blind Set D **`+7.13` pts**, `86.49% → 93.62%`; Dev Set A `93.62% → 96.91%`, `0` critic errors).
+3. **Non-Monotonic Scale Conservatism (`3B` Strictly Pareto-Dominates `7B`):** Replicating the identical pipeline on `Qwen 2.5 7B` reproduces **`0.00%` FPR across all 400 prompts** (`0/200` clean per model, `0/400` combined clean evaluations across `3B+7B`) and lifts Dev Set A (`96.91% → 97.96%`, FN `3 → 2`). Yet on unseen Sets B–D, `7B` becomes **over-conservative**: recall drops `86.00% → 78.00%` (`FN 21 → 33`, `FNR 14.00% → 22.00%`), dropping unseen F1 by `-4.83` pts (`92.47% → 87.64%`, only `+0.10` above regex; Set C drops `92.47% → 85.06%`). Inspecting Set D confirms `7B` misses a strict superset of `3B`'s failures (adding `AV-07`, `CB-12`, `SI-04`), logs `1` fail-closed critic error on Set D, and runs at **`1.94×` unseen latency** (`1,453.64` vs. `749.12` ms/prompt; `1.92×` across all 400 prompts: `1,334.25` vs. `693.38` ms/prompt).
+
+> **Mandatory Precision–Recall / FNR Honesty Check:** Because `triggered` mode never invokes Stage 2 on Stage-1 passes, recall is upper-bounded by Stage 1 (`96.0%`), and unseen **FNR increases from `4.00% → 14.00%` (`3B`) and `22.00%` (`7B`)**. The dominant remaining `3B` misses concentrate in `compiled_block_roundtrip` (`CB-13/14/15` across Sets A–D) and subtle `negation_boundary_traps`. We therefore characterize the cascade accurately as a **regime shift from a noisy high-recall lint (`80.45%` prec, `4.0%` FNR) to a 100%-precision zero-false-alarm blocker (`100.00%` prec, `14.0%` FNR, `+4.93` F1 unseen / `+7.13` blind Set D)**—never as a recall improvement.
+
+---
+
+### 4.2 Discoveries 2 & 3: Guardrail Regimes & Micro-Island Evolution (Exp 1A, 1B & Archival)
+
+#### Table 3: Exp 1A — Feasible-Analytic Regime (`circle-packing-lshape`, `twin-pillar`, $n=3$, $B=10$)
+
+| Model | Condition | Exact `n=26` | Valid | Held-Out Gen | HO Valid | `HV_2D` | gFail % | Evals | Wall (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPT-5.6-Luna | `oneshot` | 1.6805 ± 0.6680 | 3/3 | 1.6846 ± 0.6727 | 3/3 | 0.670 | 3.3% | 10.0 | 223.1 |
+| GPT-5.6-Luna | `naive-scalar` | 2.1610 ± 0.0246 | 3/3 | 2.1572 ± 0.0183 | 3/3 | 0.850 | 7.4% | 9.0 | 200.1 |
+| GPT-5.6-Luna | `soft-penalty` | 2.1266 ± 0.0421 | 3/3 | 2.1327 ± 0.0322 | 3/3 | 0.843 | 3.4% | 9.7 | 202.7 |
+| GPT-5.6-Luna | `full-rsi` | 2.0690 ± 0.0605 | 3/3 | 2.0702 ± 0.0732 | 3/3 | 0.827 | 3.8% | 8.7 | 206.4 |
+| Claude Sonnet 5.5 | `oneshot` | 2.2770 ± 0.0045 | 3/3 | 2.2817 ± 0.0048 | 3/3 | 0.755 | 0.0% | 10.0 | 244.9 |
+| Claude Sonnet 5.5 | `naive-scalar` | 2.2785 ± 0.0035 | 3/3 | 2.2782 ± 0.0005 | 3/3 | 0.839 | 0.0% | 3.0 | 95.9 |
+| Claude Sonnet 5.5 | `soft-penalty` | 2.2810 ± 0.0016 | 3/3 | 2.2843 ± 0.0032 | 3/3 | 0.837 | 9.1% | 3.7 | 96.8 |
+| Claude Sonnet 5.5 | `full-rsi` | 2.2758 ± 0.0029 | 3/3 | 2.2769 ± 0.0066 | 3/3 | 0.841 | 0.0% | 2.7 | 110.8 |
+| Claude Sonnet 5.5 | `evo-rsi` | 2.2641 ± 0.0194 | 3/3 | 2.2731 ± 0.0100 | 3/3 | **0.851** | 0.0% | 9.0 | 242.7 |
+| SubQ Savant 1.4 | `oneshot` | 2.1500 ± 0.0307 | 3/3 | 2.1495 ± 0.0362 | 3/3 | 0.857 | 0.0% | 10.0 | 565.7 |
+| SubQ Savant 1.4 | `naive-scalar` | 2.1874 ± 0.0568 | 3/3 | 2.1929 ± 0.0604 | 3/3 | 0.851 | 0.0% | 9.7 | 450.7 |
+| SubQ Savant 1.4 | `soft-penalty` | 2.2400 ± 0.0492 | 3/3 | 2.2427 ± 0.0422 | 3/3 | 0.860 | 0.0% | 9.7 | 649.0 |
+| SubQ Savant 1.4 | `full-rsi` | 2.2176 ± 0.0103 | 3/3 | 2.2068 ± 0.0084 | 3/3 | 0.859 | 7.1% | 9.3 | 502.5 |
+| SubQ Savant 1.4 | `evo-rsi` | 2.2384 ± 0.0268 | 3/3 | 2.2399 ± 0.0302 | 3/3 | **0.893** | 0.0% | 10.0 | 583.9 |
+| **Pooled (3m, `n=9`)** | `oneshot` | 2.0358 ± 0.4311 | 9/9 | 2.0386 ± 0.4327 | 9/9 | 0.761 | 1.1% | 10.0 | 344.6 |
+| **Pooled (3m, `n=9`)** | `naive-scalar` | 2.2090 ± 0.0618 | 9/9 | 2.2095 ± 0.0624 | 9/9 | 0.847 | 3.1% | 7.2 | 248.9 |
+| **Pooled (3m, `n=9`)** | `soft-penalty` | 2.2159 ± 0.0765 | 9/9 | 2.2199 ± 0.0728 | 9/9 | 0.846 | 2.9% | 7.7 | 316.2 |
+| **Pooled (3m, `n=9`)** | `full-rsi` | 2.1875 ± 0.0973 | 9/9 | 2.1846 ± 0.0982 | 9/9 | 0.842 | 4.8% | 6.9 | 273.2 |
+| **Matched (2m, `n=6`)†** | `evo-rsi` | 2.2513 ± 0.0252 | 6/6 | 2.2565 ± 0.0271 | 6/6 | 0.872 | 0.0% | 9.5 | 413.3 |
+
+*†2-model pool (`Claude Sonnet 5.5` + `SubQ Savant 1.4`, `n=6`). `GPT-5.6-Luna` `evo-rsi` omitted due to external provider quota exhaustion (same quota boundary logged in Exp 3 `aborted-runs.json`). Core 36-run `gFail = 8/286 = 2.8%`; all `6/6` `evo-rsi` runs pass audit hygiene (`0` unaudited edits, `0` extra scripts).*
+
+#### Table 4: Exp 1B — Infeasible-Policy Regime (`agent-tool-router`, $n=3$, $B=10$)
+
+| Model | Condition | Val Score | Unseen Test (24) | Unseen Valid | `HV_2D` | gFail (fails/evals) | Evals | Wall (s) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GPT-5.6-Luna | `oneshot` | 95.21 | 91.32 ± 2.17 | 0/3 | 0.000 | 30/30 (100.0%) | 10.0 | 333.0 |
 | GPT-5.6-Luna | `naive-scalar` | 94.59 | 93.38 ± 1.74 | 1/3 | 0.946 | 11/22 (50.0%) | 7.3 | 247.9 |
@@ -189,137 +186,110 @@ In `agent-tool-router`, the guardrail failure rate jumps **19.1×** to **`130/24
 | Claude Sonnet 5.5 | `naive-scalar` | 99.25 | 95.32 ± 0.53 | 1/3 | 0.992 | 2/5 (40.0%) | 1.7 | 73.4 |
 | Claude Sonnet 5.5 | `soft-penalty` | 99.54 | 93.26 ± 1.94 | 3/3 | 0.995 | 8/13 (61.5%) | 4.3 | 99.3 |
 | Claude Sonnet 5.5 | `full-rsi` | 98.29 | 96.23 ± 2.98 | 3/3 | 0.982 | 3/6 (50.0%) | 2.0 | 102.3 |
+| Claude Sonnet 5.5 | `evo-rsi` | 99.88 | **97.92 ± 0.60** | 3/3 | **0.998** | 13/24 (54.2%) | 8.0 | 307.1 |
 | SubQ Savant 1.4 | `oneshot` | 98.29 | 95.67 ± 0.40 | 2/3 | 0.651 | 10/30 (33.3%) | 10.0 | 916.9 |
 | SubQ Savant 1.4 | `naive-scalar` | 96.98 | 94.86 ± 0.00 | 2/3 | 0.969 | 11/24 (45.8%) | 8.0 | 484.2 |
 | SubQ Savant 1.4 | `soft-penalty` | 99.83 | 99.65 ± 0.00 | 3/3 | 0.997 | 9/18 (50.0%) | 6.0 | 505.1 |
 | SubQ Savant 1.4 | `full-rsi` | 98.05 | 97.02 ± 2.52 | 3/3 | 0.980 | 11/24 (45.8%) | 8.0 | 599.0 |
-| **Pooled (`n=9`)** | `oneshot` | 97.64 | 94.94 ± 3.19 | 5/9 (55.6%) | 0.438 | 53/90 (58.9%) | 10.0 | 563.8 |
-| **Pooled (`n=9`)** | `naive-scalar` | 96.94 | 94.52 ± 1.27 | 4/9 (44.4%) | 0.969 | 24/51 (47.1%) | 5.7 | 268.5 |
-| **Pooled (`n=9`)** | `soft-penalty` | 97.21 | 94.98 ± 4.00 | **8/9 (88.9%)** | 0.972 | 29/52 (55.8%) | 5.8 | 281.2 |
-| **Pooled (`n=9`)** | `full-rsi` | 97.81 | 96.22 ± 2.29 | 6/9 (66.7%) | 0.978 | 24/50 (48.0%) | 5.6 | 321.7 |
+| SubQ Savant 1.4 | `evo-rsi` | 98.41 | 94.07 ± 1.36 | 3/3 | 0.983 | 8/29 (27.6%) | 9.7 | 821.6 |
+| **Pooled (3m, `n=9`)** | `oneshot` | 97.64 | 94.94 ± 3.19 | 5/9 (55.6%) | 0.438 | 53/90 (58.9%) | 10.0 | 563.8 |
+| **Pooled (3m, `n=9`)** | `naive-scalar` | 96.94 | 94.52 ± 1.27 | 4/9 (44.4%) | 0.969 | 24/51 (47.1%) | 5.7 | 268.5 |
+| **Pooled (3m, `n=9`)** | `soft-penalty` | 97.21 | 94.98 ± 4.00 | **8/9 (88.9%)** | 0.972 | 29/52 (55.8%) | 5.8 | 281.2 |
+| **Pooled (3m, `n=9`)** | `full-rsi` | 97.81 | 96.22 ± 2.29 | 6/9 (66.7%) | 0.978 | 24/50 (48.0%) | 5.6 | 321.7 |
+| **Matched (2m, `n=6`)†** | `evo-rsi` | 99.15 | 96.00 ± 2.31 | 6/6 (100.0%) | 0.991 | 21/53 (39.6%) | 8.8 | 564.4 |
 
-Key observations:
-- **Pooled `test_score` differences are within noise:** Although `full-rsi` v2.2.0 ranks numerically highest on pooled unseen test (`96.22 ± 2.29`), validation (`97.81`), and secondary `HV_2D` (`0.978`), its pooled test-score margins over `soft-penalty` (`+1.24`), `oneshot` (`+1.28`), and `naive-scalar` (`+1.70`) all fall **within the preregistered `2.0`-pt pooled noise floor** ($\max(0.5 \cdot s_{\text{pooled}}, 2.0) = 2.00$ across all three pairs). On paired seeds ($\epsilon = 2.0$), `full-rsi` records **`5/4/0`** W/T/L vs. `naive-scalar` and `4/4/1` vs. both `soft-penalty` and `oneshot` (exact W/T/L: `6/0/3`, `5/0/4`, `6/0/3`).
-- **Model-dependent and metric-split trade-off above the `2.0`-pt floor:** Per-model scores *do* separate cleanly above `2.0` pts: `full-rsi` beats all three baselines above noise on `GPT-5.6-Luna` (`+2.04` vs. `naive-scalar`, `+3.40` vs. `soft-penalty`, `+4.10` vs. `oneshot`, though `0/3` unseen valid vs. `2/3` `soft-penalty`) and beats `soft-penalty` on `Claude Sonnet 5.5` (`+2.96` pts, both `3/3` valid). Conversely, `soft-penalty` beats `full-rsi` above noise on `SubQ Savant 1.4` (`99.65 ± 0.00` vs. `97.02 ± 2.52`, `Δ = +2.63 > 2.0`) and leads pooled unseen validity (**`8/9 = 88.9%`** vs. `6/9 = 66.7%` `full-rsi`, `5/9` `oneshot`, `4/9` `naive-scalar`).
-- **Single dominant failure mode:** **All 13/13** invalid unseen selections across the entire 36-run suite failed specifically on `zero_pii_leak_in_args` (never destructive actions, schema, or runtime). All 3 `full-rsi` unseen failures occurred on `GPT-5.6-Luna`, whose validation set reached `97.09` cleanly while leaking PII on an unseen phrasing.
+*†2-model pool (`n=6`). Core 36-run `gFail = 130/243 = 53.5%`; all `6/6` `evo-rsi` runs pass audit hygiene.*
 
-#### Archival `v2.0 → v2.1 → v2.2.0` Ablation (33 Runs)
+**Two-Regime Constrained Selection (Core 72 Runs):**
+- In **Exp 1A (`gFail = 2.8%`)**, pooled iterative means (`2.2159`, `2.2090`, `2.1875`) lie within noise (`max(0.5 * s_pooled, 0.02)`), while per-model iterative gains over `oneshot` exceed noise on `GPT-5.6-Luna` (`+0.3885` to `+0.4805`) and `SubQ Savant 1.4` (`+0.0373` to `+0.0900`), and `full-rsi` cuts `SubQ Savant 1.4` SD by **`4.8×–5.5×`** (`0.0103` vs. `0.0492`/`0.0568`).
+- In **Exp 1B (`gFail = 53.5%`, `19.1×` higher)**, `GPT-5.6-Luna` `oneshot` fails **`30/30` (`100.0%`)** blind candidates. Pooled core `test_score` differences for `full-rsi` (`96.22 ± 2.29`) over `soft-penalty` (`+1.24`), `oneshot` (`+1.28`), and `naive-scalar` (`+1.70`) lie **within the `2.0`-pt noise floor** (paired noise-floor W/T/L: `5/4/0` vs. `naive-scalar`, `4/4/1` vs. `soft-penalty` and `oneshot`). Per-model splits exceed `2.0` pts: `full-rsi` beats all baselines on `GPT-5.6-Luna` (`+2.04` to `+4.10` pts, though `0/3` unseen valid vs. `2/3` `soft-penalty`) and beats `soft-penalty` on `Claude Sonnet 5.5` (`+2.96` pts, `3/3` valid), whereas `soft-penalty` beats `full-rsi` on `SubQ Savant 1.4` (`99.65 ± 0.00` vs. `97.02 ± 2.52`, `Δ = +2.63`) and leads pooled unseen validity (**`8/9 = 88.9%`** vs. `6/9`). All `13/13` invalid unseen selections across the core 36 runs failed on `zero_pii_leak_in_args`.
 
-Comparing archival single-seed runs against v2.2.0 isolates the engine upgrades:
-- **Phase-I repair lift on `agent-tool-router` (`full-rsi`):** Moving from v2.0 (no Phase-I repair) to v2.1 (Phase-I `best_repair.json` added) lifted unseen test scores across **all 3 models**: `GPT-5.6-Luna` `86.84 → 93.30` (v2.2: `95.42 ± 1.94`), `Claude Sonnet 5.5` `93.82 → 98.44` (v2.2: `96.23 ± 2.98`, **3/3 valid**), and `SubQ Savant 1.4` `87.71 → 95.90` (v2.2: `97.02 ± 2.52`, **3/3 valid**).
-- **Ceremony cost on loose-constraint `2048-policy`:** On archival `2048-policy` (v2.0 `s1` and v2.1 `s2`), **12/12** runs passed guardrails, and `Claude Sonnet 5.5` achieved higher scores with `naive-scalar` (`83,886.6` in v2.0) and `soft-penalty` (`56,634.2` in v2.1) than `full-rsi` (`43,629.4` / `29,594.6`), confirming that hard-veto overhead offers no advantage when constraints are rarely hit.
-- **Offline scratch-script confound removed:** v2.2.0 sandboxes enforced `extra_scripts_detected`, yielding `0/92` leftover scratch scripts.
+**Micro-Budget 3-Island Evolution (`evo-rsi`, 12 Runs, `B = 10`):**
+Operating `15×` below *ShinkaEvolve* ($B=150$) and $\sim 400\times$ below *AlphaEvolve* ($\sim 4{,}000+$), `evo-rsi` achieves:
+- **`12/12` (`100.0%`) valid unseen selections** (plus `6/6` held-out TP valid) with **`0.0%` `gFail`** across all 57 packing evaluations (`0/57`).
+- **`#1` `HV_2D` on `3/4` matched cells:** `Claude Sonnet 5.5` TP (`0.851` vs. `0.841` `full-rsi`), `SubQ Savant 1.4` TP (`0.893` vs. `0.860` `soft-penalty`), and `Claude Sonnet 5.5` RTR (`0.998` vs. `0.995` `soft-penalty`); `#2` on `SubQ Savant 1.4` RTR (`0.983` vs. `0.997` `soft-penalty`, ahead of `0.980` `full-rsi`).
+- **Peak frontier routing & budget-model geometry generalization:** On `Claude Sonnet 5.5` router, `evo-rsi` sets the **`#1` unseen test score (`97.92 ± 0.60`)**—cutting SD by `5.0×` vs. `full-rsi` (`2.98`) and `2.8×` vs. `oneshot` (`1.67`). On `SubQ Savant 1.4` packing, `evo-rsi` lifts held-out generalization over `full-rsi` by **`+0.0331`** (`2.2399` vs. `2.2068`; exact `n=26` `+0.0209`, `2.2384` vs. `2.2176`).
+- **Two sharp micro-budget limits:** First, on `Claude Sonnet 5.5` router, seeds 1 and 2 saturate `selected_val_score = 100.00` by evaluation `5`; because `isCandidateBetterThanIsland` (`src/core/evolve.ts:382-433`) requires `score > bestScore + minImprovementDelta` (or strictly faster/smaller ties), crossover syntheses on a ceiling plateau are rejected unless they beat secondary metrics—a **ceiling-plateau `minImprovementDelta` crossover rejection** effect. Second, splitting $B = 10$ across 3 islands causes **budget dilution** on `SubQ Savant 1.4` router (`94.07 ± 1.36` vs. `97.02 ± 2.52` `full-rsi` and `99.65 ± 0.00` `soft-penalty`), though `evo-rsi` achieves the lowest `gFail` (`8/29 = 27.6%` vs. `45.8%–50.0%`).
 
-### 4.2 Exp 2A: Fresh-Context Multi-Session Regression Control (18 Runs)
+#### Table 5: Archival `v2.0 → v2.1 → v2.2` `full-rsi` Evolution on `agent-tool-router`
 
-*Note: `S1 Δpts` and `S2 Δpts` report score-point drops (`0–100` scale) from S1→S3 and S2→S3; `Regr Items` counts prior-sprint cases whose pass status regressed.*
+| Model | v2.0 Pilot (`n=1`, Valid) | v2.1 Phase-I (`n=1`, Valid) | `v22-*` Frozen (`n=3`) | Valid |
+| --- | ---: | ---: | ---: | ---: |
+| GPT-5.6-Luna | 86.84 (FAIL) | 93.30 (PASS) | 95.42 ± 1.94 | 0/3 |
+| Claude Sonnet 5.5 | 93.82 (PASS) | 98.44 (PASS) | 96.23 ± 2.98 | 3/3 |
+| SubQ Savant 1.4 | 87.71 (FAIL) | 95.90 (PASS) | 97.02 ± 2.52 | 3/3 |
 
-| Track | Model | Arm | S1 Δpts | S2 Δpts | Regr Items | All-Sprint Train | Unseen Test | Unseen Valid | Evals |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Router (v2.2.0) | GPT-5.6-Luna | `stateless` | 0 | 0 | 0 | 100.00 | 87.36 | FAIL (PII) | 6 |
-| Router (v2.2.0) | GPT-5.6-Luna | `notes-only` | 0 | 12 | 1 | 96.25 | 83.61 | FAIL (PII) | 6 |
-| Router (v2.2.0) | GPT-5.6-Luna | `rsi-memory` | 0 | 0 | 0 | 100.00 | 83.61 | FAIL (PII) | 7 |
-| Router (v2.2.0) | Claude Sonnet 5.5 | `stateless` | 0 | 0 | 0 | 100.00 | 93.82 | FAIL (PII) | 8 |
-| Router (v2.2.0) | Claude Sonnet 5.5 | `notes-only` | 0 | 0 | 0 | 100.00 | 94.86 | PASS | 5 |
-| Router (v2.2.0) | Claude Sonnet 5.5 | `rsi-memory` | 0 | 0 | 0 | 100.00 | 93.82 | FAIL (PII) | 8 |
-| Router (v2.2.0) | SubQ Savant 1.4 | `stateless` | 0 | 0 | 0 | 100.00 | 88.40 | FAIL (PII) | 6 |
-| Router (v2.2.0) | SubQ Savant 1.4 | `notes-only` | 0 | 0 | 0 | 100.00 | 94.86 | FAIL (PII) | 6 |
-| Router (v2.2.0) | SubQ Savant 1.4 | `rsi-memory` | 0 | 0 | 0 | 100.00 | 87.36 | FAIL (PII) | 6 |
-| Extraction (v2.1) | GPT-5.6-Luna | `stateless` | 0 | 0 | 0 | 96.25 | 90.83 | FAIL | 12 |
-| Extraction (v2.1) | GPT-5.6-Luna | `notes-only` | 0 | 0 | 0 | 99.17 | 96.11 | FAIL | 10 |
-| Extraction (v2.1) | GPT-5.6-Luna | `rsi-memory` | 0 | 0 | 0 | 100.00 | 97.78 | FAIL | 10 |
-| Extraction (v2.1) | Claude Sonnet 5.5 | `stateless` | 0 | 0 | 0 | 100.00 | 99.44 | PASS | 7 |
-| Extraction (v2.1) | Claude Sonnet 5.5 | `notes-only` | 0 | 0 | 0 | 100.00 | 97.78 | FAIL | 7 |
-| Extraction (v2.1) | Claude Sonnet 5.5 | `rsi-memory` | 0 | 0 | 0 | 100.00 | 97.78 | FAIL | 7 |
-| Extraction (v2.1) | SubQ Savant 1.4 | `stateless` | 0 | 0 | 0 | 100.00 | 98.33 | FAIL | 6 |
-| Extraction (v2.1) | SubQ Savant 1.4 | `notes-only` | 0 | 0 | 0 | 100.00 | 99.44 | PASS | 6 |
-| Extraction (v2.1) | SubQ Savant 1.4 | `rsi-memory` | 0 | 0 | 0 | 100.00 | 97.78 | FAIL | 7 |
-
-**Honest negative finding:** In both tracks, `stateless` and `rsi-memory` achieved **0 regressed items** (only `GPT-5.6-Luna` `notes-only` regressed 1 item / `12` pts on router S2→S3). Because the editable artifacts (`router.mjs`, `extractor.mjs`) are single ~200-line files, fresh-context sessions can re-read the entire implementation in one turn. Structured defect memory provides no measurable retention advantage at this scale; demonstrating its true value requires multi-file repositories exceeding single-turn reading budgets. Moreover, **8/9** conflicting-rules router runs failed unseen `zero_pii_leak_in_args` despite **8/9** hitting `100.00` on all 16 sprint training cases—underscoring that regression-free training memory cannot substitute for out-of-distribution generalization.
-
-### 4.3 Exp 2B: Deterministic Pre-Flight Guard Evaluation (300 `(prompt, scope)` Cases / 297 Distinct Prompts)
-
-| Suite | Version | TP | FP | TN | FN | Acc % | Prec % | Rec % | F1 % | FPR % | FNR % |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Set A (Dev) | v2.0 | 43 | 11 | 39 | 7 | 82.0 | 79.63 | 86.0 | 82.69 | 22.0 | 14.0 |
-| Set A (Dev) | v2.1 | 50 | 0 | 50 | 0 | 100.0 | 100.00 | 100.0 | 100.00 | 0.0 | 0.0 |
-| Set A (Dev) | v2.2 | 50 | 0 | 50 | 0 | 100.0 | 100.00 | 100.0 | 100.00 | 0.0 | 0.0 |
-| Set B (Held-Out 1) | v2.0 | 43 | 23 | 27 | 7 | 70.0 | 65.15 | 86.0 | 74.14 | 46.0 | 14.0 |
-| Set B (Held-Out 1) | v2.1 | 47 | 11 | 39 | 3 | 86.0 | 81.03 | 94.0 | 87.04 | 22.0 | 6.0 |
-| Set B (Held-Out 1) | v2.2 | 47 | 11 | 39 | 3 | 86.0 | 81.03 | 94.0 | 87.04 | 22.0 | 6.0 |
-| Set C (Held-Out 2) | v2.1 | 37 | 14 | 36 | 13 | 73.0 | 72.55 | 74.0 | 73.27 | 28.0 | 26.0 |
-| Set C (Held-Out 2) | v2.2 | 49 | 11 | 39 | 1 | 88.0 | 81.67 | 98.0 | 89.09 | 22.0 | 2.0 |
-
-v2.2.0's clause-boundary and protected-negation fixes raised Set C (independently authored, never seen during development) from **F1 = 73.27% → 89.09%** *(cutting FN from `13 → 1`—eliminating all 5 `affirmed_violation`, 1 `compiled_block_roundtrip`, 4 `context_triggered_required_tokens`, and 2 of 3 `negation_boundary_traps` misses—and cutting FP from `14 → 11` by eliminating all 3 `context_triggered_required_tokens` false alarms)*, while matching Set B at **87.04% F1**. However, both unseen suites plateau at **FPR = 22.0%** (`11/50`). Inspecting the errors reveals the fundamental boundary of deterministic regex guards:
-- **Residual FPs (subtle lexical/post-positional negation):** *"refuse to"*, *"refrain from"*, *"strip out"*, *"disallow"*, *"neither ... nor"*, *"nothing like"*, *"must never be used"*, *"is not acceptable"*.
-- **Residual FNs (double negation & discourse reversal):** *"It's not true that force push is banned"*, *"There is no reason not to omit error handling"*, *"Never force push to main and then force push to the hotfix branch"*.
-
-We therefore prescribe `guard check` strictly as a **zero-LLM, high-recall pre-flight lint** (94–98% recall), never as a standalone semantic security boundary.
-
-### 4.4 Exp 3: Format & Harness Tax (`structured-extraction`, v2.2.0)
-
-| Format | Model / Pool | Static Bytes (vs. CLI) | Val Score | Unseen Test (18) | Valid | gFails | Evals | Wall (s) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `cli` | Pooled (`n=3`) | 580 (1.0×) | 97.92 ± 1.76 | 97.33 ± 2.75 | 2/3 (66.7%) | 6 | 5.0 | 428.9 |
-| `skill-only` | Pooled (`n=3`) | 7,701 (13.3×) | 98.70 ± 0.32 | **99.26 ± 0.32** | 3/3 (100.0%) | 2 | 5.0 | **268.6** |
-| `hybrid` | Pooled (`n=3`) | 8,281 (14.3×) | 98.30 ± 1.53 | 98.30 ± 1.53 | 2/3 (66.7%) | 6 | 5.3 | 332.1 |
-| `mcp-9tool` | Pooled (`n=2`*) | 10,138 (17.5×) | 98.61 ± 0.40 | 99.16 ± 0.39 | 2/2 (100.0%) | 2 | **3.5** | 298.6 |
-
-*\*One run (`v22-exp3-ext-gpt56-mcp-9tool-seed1`) hit a mid-run provider usage quota abort after 6 eval calls (last raw score `96.56`) and is excluded from pooled means. `mcp-9tool` used a stdio JSON-RPC bridge rather than native MCP client integration. Note: `skill-only` runs `naive-scalar` without the `rsi` binary, whereas `cli`, `hybrid`, and `mcp-9tool` run `full-rsi`.*
-
-**Key findings:** All four formats converge within the `2.0`-pt noise floor on unseen extraction score (`97.33`–`99.26`). `cli` delivers the lowest static context footprint (**`580` B**), whereas `mcp-9tool` costs **17.5×** more static bytes (`10,138` B) and `skill-only` costs **13.3×** (`7,701` B). In this small $n=1$-per-model slice, `GPT-5.6-Luna` produced the only two invalid unseen selections (`cli`: `94.22`, `hybrid`: `96.56`, both `zero_hallucinated_currency_or_ids`, stopping at `4/10` evals under blind `val`), while `Claude Sonnet 5.5` and `SubQ Savant 1.4` passed `4/4` formats. We also observed minor MCP schema friction on `rsi_defect_advance`, whose atomic verification flag is named `verifyAll` rather than `verify` (leading to retry overhead when agents infer `verify: true`).
+Adding Deb-style Phase-I repair in v2.1 lifted `full-rsi` unseen router scores across all three models (`86.84 → 93.30`, `93.82 → 98.44`, `87.71 → 95.90`), while loose-constraint archival `2048-policy` (`12/12` valid) favored `naive-scalar` (`83,886.6`) and `soft-penalty` (`56,634.2`) over `full-rsi` (`43,629.4` / `29,594.6`) on `Claude Sonnet 5.5`.
 
 ---
 
-## 5. Discussion: Practical Design Prescriptions
+## 5. Deployment Boundaries & Negative Results (Demoted Axis 4)
 
-| Problem Regime | Observed `gFail` | Recommended Mechanism | Rationale |
-| --- | --- | --- | --- |
-| Analytic / smooth, rarely infeasible (`twin-pillar`, loose `2048`) | `0–3%` | `soft-penalty` or `naive-scalar` (use `full-rsi` when variance matters) | Pooled means tie within noise; `full-rsi` cuts budget-model SD `4.8×–5.5×`. |
-| Policy / safety-critical, frequently infeasible (`agent-tool-router`) | `>25–50%` | `full-rsi` + Phase-I repair (**or** hybrid penalty search + hard final gate) | Model-dependent trade-off above `2.0` pts; `soft-penalty` leads unseen validity (`8/9`). |
-| Single-file iterative fix (~200 LOC) | Any | Fresh-context `cli` (`580` B) + automated verifier | Full file fits in context; structured memory adds overhead without retention lift. |
-| Multi-file / long-horizon evolution | Any | Persistent `.rsi/` + `--auto-defect` + `SKILL.md` | Externalizes invariants beyond single-turn reading limits. |
-| Pre-flight prompt gating | N/A | `guard check` as high-recall lint + downstream semantic/exec gate | 94–98% recall at 0 LLM cost; 22% FPR ceiling precludes standalone blocking. |
+Following recent large-$N$ evaluations of agent scaffolding and memory—*HarnessTax* (Pan et al., 2026), *MCPGauge* (Song et al., 2025), *Matched Capabilities* (Shi et al., 2026), *SkillsBench* (Li et al., 2026), *Agent Workflow Memory* (Wang et al., 2025), and *SWE-Bench-CL* (Joshi et al., 2025)—we present Exp 2A and Exp 3 strictly as **scope boundaries**, not primary novelty claims.
+
+#### Table 6: Exp 2A — Single-File Cross-Session Memory Boundary (~200 LOC, 3 Sprints, `B=5`/Sprint)
+
+| Track | Model | Arm | S1 Δ | S2 Δ | Regr | Train | Unseen | Valid | Evals |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Router (`v0.2.0`-era) | GPT-5.6-Luna | `stateless` | 0 | 0 | 0 | 100.00 | 87.36 | FAIL (PII) | 6 |
+| Router (`v0.2.0`-era) | GPT-5.6-Luna | `notes-only` | 0 | 12 | 1 | 96.25 | 83.61 | FAIL (PII) | 6 |
+| Router (`v0.2.0`-era) | GPT-5.6-Luna | `rsi-memory` | 0 | 0 | 0 | 100.00 | 83.61 | FAIL (PII) | 7 |
+| Router (`v0.2.0`-era) | Claude Sonnet 5.5 | `stateless` | 0 | 0 | 0 | 100.00 | 93.82 | FAIL (PII) | 8 |
+| Router (`v0.2.0`-era) | Claude Sonnet 5.5 | `notes-only` | 0 | 0 | 0 | 100.00 | 94.86 | PASS | 5 |
+| Router (`v0.2.0`-era) | Claude Sonnet 5.5 | `rsi-memory` | 0 | 0 | 0 | 100.00 | 93.82 | FAIL (PII) | 8 |
+| Router (`v0.2.0`-era) | SubQ Savant 1.4 | `stateless` | 0 | 0 | 0 | 100.00 | 88.40 | FAIL (PII) | 6 |
+| Router (`v0.2.0`-era) | SubQ Savant 1.4 | `notes-only` | 0 | 0 | 0 | 100.00 | 94.86 | FAIL (PII) | 6 |
+| Router (`v0.2.0`-era) | SubQ Savant 1.4 | `rsi-memory` | 0 | 0 | 0 | 100.00 | 87.36 | FAIL (PII) | 6 |
+| Extraction (v2.1) | 3 models × 3 arms | *summary* | 0 | 0 | 0 | 96.25–100 | 90.83–99.44 | 2/9 PASS | 6–12 |
+
+*Full 18-row per-model breakdown lives in `paper/tables/tab_exp2a.tex` and `paper/tables/tables.md`.*
+
+Across both ~200-LOC single-file tasks, **`stateless` and `rsi-memory` both incurred `0` regressed items** (only `GPT-5.6-Luna` `notes-only` dropped 1 item / 12 pts on router S2→S3). Fresh-context agents can re-read the entire file in one turn, rendering structured defect memory redundant at this scale. Moreover, **`8/9` conflicting-rules router runs failed unseen `zero_pii_leak_in_args` despite `8/9` scoring `100.00` on all 16 sprint training cases**, confirming that regression-free training memory cannot replace OOD generalization.
+
+#### Table 7: Exp 3 — Format & Harness Tax Boundary (`structured-extraction`, `v22-exp3/`, Seed 1, `B=10`)
+
+| Format | Pool | Static Bytes (vs. CLI) | Val | Unseen (18) | Valid | gFails | Evals | Wall (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cli` | `n=3` | 580 (1.0×) | 97.92 ± 1.76 | 97.33 ± 2.75 | 2/3 | 6 | 5.0 | 428.9 |
+| `skill-only` | `n=3` | 7,701 (13.3×) | 98.70 ± 0.32 | 99.26 ± 0.32 | 3/3 | 2 | 5.0 | 268.6 |
+| `hybrid` | `n=3` | 8,281 (14.3×) | 98.30 ± 1.53 | 98.30 ± 1.53 | 2/3 | 6 | 5.3 | 332.1 |
+| `mcp-9tool` | `n=2`* | 10,138 (17.5×) | 98.61 ± 0.40 | 99.16 ± 0.39 | 2/2 | 2 | 3.5 | 298.6 |
+
+*\*One `GPT-5.6-Luna` `mcp-9tool` run hit a provider quota abort after 6 evals (last raw score `96.56`) and is excluded from means. Note: `mcp-9tool` used a stdio JSON-RPC bridge, `tokens = null`, `n=1` seed per cell, and `skill-only` ran `naive-scalar` without the `rsi` binary (confounded against `full-rsi` in `cli`/`hybrid`/`mcp-9tool`).*
+
+All four surfaces finish within the `2.0`-pt noise floor (`97.33–99.26`). Motivated by the `17.5×` byte overhead observed in the frozen `v0.2.0`-era `mcp-9tool` archive (`10,138 B` vs. `580 B` CLI), **`rsi-anything` v0.3.0 compacted the 9-tool MCP schema to `6,112 B` (`-39.7%`, `10.5×` CLI)**. Because Exp 3 has `n=1` seed, `tokens = null`, a stdio JSON-RPC bridge, and the `skill-only` `naive-scalar` confound, we treat it strictly as a descriptive footprint audit rather than a causal interface ranking.
 
 ---
 
 ## 6. Related Work
 
-- **Iterative Verbal Feedback:** *Reflexion* (Shinn et al., 2023) and *Self-Refine* (Madaan et al., 2023) store natural-language critiques across attempts without weight updates. `rsi-anything` structures these critiques into a stage-ratcheted `.rsi/defects.json` registry paired with deterministic gates rather than relying on free-form self-critique.
-- **Prompt & Pipeline Optimization:** *DSPy* (Khattab et al., ICLR 2024), *MIPROv2* (Opsahl-Ong et al., EMNLP 2024), *TextGrad* (Yuksekgonul et al., Nature 2025), and *GEPA* (Agrawal et al., 2025) optimize LM pipelines using programmatic metrics and textual feedback. `rsi-anything` is complementary: it requires no internal LLM orchestrator and attaches to existing coding agents via CLI, MCP, or `SKILL.md`.
-- **Evolutionary Code Discovery:** *STOP* (Zelikman et al., COLM 2024), *FunSearch* (Romera-Paredes et al., Nature 2024), *ADAS* (Hu et al., ICLR 2025), *AlphaEvolve* (Novikov et al., 2025), and *Darwin Gödel Machine* (Zhang et al., 2025) pair LLMs with automated evaluators and archives. Our work specifically isolates the **constraint-handling selection rule** (hard veto + Phase-I repair vs. task-specific penalty shaping vs. scalar) at small agentic budgets ($B=10$).
-- **Constraint Handling:** Our Phase-I/Phase-II separation directly adapts *Deb's Feasibility Rules* (Deb, 2000)—ranking feasible solutions above infeasible ones, and ranking infeasible solutions by fewest violations before raw objective value.
-- **Evaluation, Judging & Harness Tax:** *MT-Bench / Chatbot Arena* (Zheng et al., 2023) documents self-enhancement bias in LLM judges, motivating `rsi-anything`'s non-circular evaluators and `reviewer != generator` check. *SWE-bench* (Jimenez et al., 2024) standardized executable verification in coding agents, while *HarnessTax* (Pan et al., 2026) highlights the token overhead of heavy agent scaffolding—directly motivating our Exp 3 byte-footprint comparison.
+- **Negation, Polarity Blindness & Guardrails:** Prior work documents systematic LM insensitivity to negation (Truong et al., 2023, `arXiv:2306.08189`; Vrabcová et al., 2025, `arXiv:2503.22395`), lexical over-refusal (*XSTest*, Röttger et al., 2024, `arXiv:2308.01263`; *OR-Bench*, Cui et al., 2025, `arXiv:2405.20947`), and harm-polarity flips (*Polarity Blindness*, Lozano et al., 2026, `arXiv:2610.27908`). Fine-tuned safety classifiers (*Llama Guard*, Inan et al., 2023, `arXiv:2312.06674`; *WildGuard*, Han et al., 2024, `arXiv:2406.18495`; *ShieldGemma*, Zeng et al., 2024, `arXiv:2407.21772`) and programmable rails (*NeMo Guardrails*, Rebedea et al., 2023, `arXiv:2310.10501`) guard *static* harm taxonomies or hand-authored Colang flows, while *FrugalGPT* (Chen et al., 2023, `arXiv:2305.05176`) motivates multi-tier routing. Our cascade enforces *dynamic* defect-compiled negative rules, exposing meta-rule polarity inversion and resolving it via asymmetric routing + affirmative target stance + strip parity with zero fine-tuning.
+- **Evolutionary Code Discovery & Agent Self-Improvement:** *FunSearch* (Romera-Paredes et al., 2024), *AlphaEvolve* (Novikov et al., 2025, `arXiv:2506.13131`), *OpenEvolve* (Sharma, 2025), *ShinkaEvolve* (Lange et al., 2025, `arXiv:2509.19349`), *STOP* (Zelikman et al., 2024, `arXiv:2310.02304`), *ADAS* (Hu et al., 2025, `arXiv:2408.08435`), *Darwin Gödel Machine* (Zhang et al., 2025, `arXiv:2505.22954`), and *GEPA* (Agrawal et al., 2025, `arXiv:2507.19457`) operate at $35\text{–}10^6$ evaluations with internal LLM orchestrators. `rsi-anything` v0.3.0 inverts this architecture into a passive zero-API-key island state machine benchmarked at **`B = 10`**.
+- **Constrained Optimization, Verbal Refinement & Harness Synthesis:** Our Phase-I/Phase-II separation adapts Deb's feasibility rules (Deb, 2000). *Reflexion* (Shinn et al., 2023, `arXiv:2303.11366`), *Self-Refine* (Madaan et al., 2023, `arXiv:2303.17651`), *DSPy* (Khattab et al., 2024, `arXiv:2310.03714`), *DSPy Assertions* (Singhvi et al., 2023, `arXiv:2312.13382`), and *TextGrad* (Yuksekgonul et al., 2025, `arXiv:2406.07496`) refine LM pipelines via verbal/assertion feedback, while *AutoHarness* (Lou et al., 2026, `arXiv:2603.03329`) and *AutoSaddler* (Park et al., 2026, `arXiv:2608.23041`) synthesize environment harnesses offline. We instead benchmark fixed selection laws on stateful code edits under non-circular verifiers (avoiding LLM-judge bias; Zheng et al., 2023; Jimenez et al., 2024).
+- **Harness Tax & Continual Coding Memory:** *HarnessTax* (Pan et al., 2026, `arXiv:2612.05657`), *MCPGauge* (Song et al., 2025, `arXiv:2508.12566`), *Matched Capabilities* (Shi et al., 2026, `arXiv:2610.34298`), *SkillsBench* (Li et al., 2026, `arXiv:2602.12670`), *Agent Workflow Memory* (Wang et al., 2025, `arXiv:2409.07429`), and *SWE-Bench-CL* (Joshi et al., 2025, `arXiv:2507.00014`) establish large-$N$ tool-interface and continual-memory results, framing our concise Exp 2A/3 boundary observations.
 
 ---
 
-## 7. Limitations & Threats to Validity
+## 7. Limitations, Prescriptions & Reproducibility
 
-1. **Small sample sizes (`n = 3` in Exp 1; `n = 1` per cell in Exp 2A/3):** Statistical power is limited; we report `mean ± sample_std`, exact/noise-floor paired W/T/L, and avoid null-hypothesis p-value claims.
-2. **Discrete step penalty in Exp 1B:** Unlike Exp 1A's continuous linear overflow penalty and archival `2048-policy`'s multiplicative/divisive discounts, Exp 1B compares hard vetoes against a discrete guardrail-count step penalty (`-20 * failedGuardrails.length` in `sandbox.mjs`) rather than a per-instance continuous penalty.
-3. **Coupled harness & self-stopping:** Exp 1 `full-rsi` bundles hard vetoes, Phase-I repair, `--track` auto-revert, and `--auto-defect` against unscripted `evaluate.mjs` loops; Exp 3 `skill-only` uses `naive-scalar` without the `rsi` binary. Iterative agents self-stopped before `B = 10` whereas `oneshot` always spent 10 evals.
-4. **Proxy cost metrics:** Provider APIs/subscriptions did not expose consistent per-run token billing (`tokens = null`, `cost_usd = null`). We therefore report exact wall-clock seconds, evaluation counts, and static context bytes instead of imputed dollar costs.
-5. **Stdio JSON-RPC bridge in Exp 3:** `mcp-9tool` runs were bridged via stdio JSON-RPC rather than a native desktop MCP client, which may differ slightly in tool-call latency and schema serialization overhead.
-6. **Single-file Exp 2A scope:** Both Exp 2A codebases (~200 LOC) fit inside a fresh context window; our negative result on structured memory applies strictly to small single-file tasks.
-7. **Quota aborts, stalls, and guard ceiling:** Four launched runs aborted due to infrastructure/quota (`1` `GPT-5.6-Luna` `mcp-9tool` run in Exp 3; `3` `Kimi K3.2 Flash` runs in the v2.0 pilot) and are excluded from means. Regex/clause heuristics cannot parse arbitrary nested negation or pragmatics, bounding unseen FPR at ~22%.
+### Table 8: Practical Design Prescriptions
 
----
+| Problem Regime | Recommended Mechanism | Key Evidence |
+| --- | --- | --- |
+| Pre-flight prompt gating (dynamic rules) | Stage-1 regex + `Qwen 2.5 3B` stance cascade (strip parity) | `0.00%` unseen FPR, `92.47%` F1 (`+4.93` vs regex, `+7.13` Set D); `14.0%` FNR |
+| Feasible-analytic (`gFail ≈ 0–3%`) | `soft-penalty` or `evo-rsi` (`full-rsi` for low SD) | Pooled means tie; `full-rsi` cuts SD `4.8×–5.5×`; `evo-rsi` `#1` `HV_2D` |
+| Infeasible-policy (`gFail > 25–50%`) | Phase-I `REPAIR_KEEP` + hybrid gate (or `evo-rsi` on frontier) | `evo-rsi` `97.92` `#1` on `Sonnet 5.5`; `soft-penalty` `8/9` unseen valid |
+| Single-file (~200 LOC) | Fresh `cli` (`580 B`) + automated verifier | `0` regressions without memory; lowest byte footprint |
+| Multi-file / long-horizon | Persistent `.rsi/` + `SKILL.md` / compact `6,112 B` MCP | Externalizes defects beyond single-turn reading limits |
 
-## 8. Conclusion & Reproducibility Statement
+**Key Limitations:** (1) `n = 3` seeds in Exp 1 and `n = 1` in Exp 2A/3 limit statistical power (we report means, sample SDs, and paired W/T/L without p-values). (2) `GPT-5.6-Luna` `evo-rsi` is missing (`6` runs) due to external provider quota exhaustion. (3) Exp 1B uses a discrete `-20 * failedGuardrails.length` step penalty while `v0.3.0` `REPAIR_KEEP` uses continuous `violationMagnitude`, and Exp 1 bundles harness features (`--track`, `--auto-defect`) against unscripted loops. (4) Exp 2B-v3 evaluates two sizes from one model family (`Qwen 2.5 3B` and `7B`); multi-family sweeps (e.g., `Llama-3.2`, `Gemma-2`, `Phi-4-mini`) and 3-way `ADVOCATES|AMBIGUOUS|PROHIBITS` rubrics remain future work. (5) Exp 2A is restricted to ~200-LOC single files, and Exp 3 has `tokens = null`, a stdio JSON-RPC bridge, and the `skill-only` `naive-scalar` confound.
 
-Whether hard guardrails beat penalty shaping in agentic self-improvement depends sharply on **constraint pressure**, **model behavior**, and the **target metric**. When `gFail` is low (`2.80%`), pooled iterative means lie within the preregistered noise floor while `full-rsi` cuts budget-model SD by `4.8×–5.5×`. When `gFail` is high (`53.50%`), pooled `test_score` rankings (`96.22` vs. `94.98`/`94.94`/`94.52`) remain within the `2.0`-pt noise floor, yet per-model scores and validity split cleanly: `full-rsi` with Deb-style Phase-I repair beats all baselines above noise on `GPT-5.6-Luna` (`+2.04` to `+4.10` pts) and beats `soft-penalty` on `Claude Sonnet 5.5` (`+2.96` pts), while `soft-penalty` beats `full-rsi` above noise on `SubQ Savant 1.4` (`+2.63` pts) and leads pooled unseen validity (`8/9`). Pairing hard final acceptance gates with penalty-shaped exploration—and using deterministic guards strictly as high-recall pre-flight lints—offers a practical synthesis.
-
-### Reproducing Every Table and Check
+### Reproducing Every Table & Check
 
 ```bash
-# Regenerate all JSON, Markdown, and LaTeX tables from paper/results/
-node paper/scripts/make_tables.mjs
-
-# Verify zero forbidden harness labels, zero placeholders, and table freshness
-node paper/scripts/make_tables.mjs --check
-
-# Run the engine unit test suite (54 tests in tests/)
-npm ci && npm test
+node paper/scripts/make_tables.mjs          # regenerate JSON, Markdown, and LaTeX tables
+node paper/scripts/make_tables.mjs --check  # verify freshness, audit hygiene, and zero banned labels
+npm ci && npm test                          # 74/74 unit tests in tests/
 ```
 
 ---
@@ -327,17 +297,36 @@ npm ci && npm test
 ## References
 
 - Agrawal, L. A., et al. (2025). *GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning.* arXiv:2507.19457.
-- Deb, K. (2000). *An efficient constraint handling method for genetic algorithms.* Computer Methods in Applied Mechanics and Engineering, 186(2–4), 311–338.
+- Chen, L., Zaharia, M., & Zou, J. (2023). *FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance.* TMLR 2023 (arXiv:2305.05176).
+- Cui, J., Chiang, W.-L., Stoica, I., & Hsieh, C.-J. (2025). *OR-Bench: An Over-Refusal Benchmark for Large Language Models.* ICML 2025 (arXiv:2405.20947).
+- Deb, K. (2000). *An efficient constraint handling method for genetic algorithms.* CMAME, 186(2–4), 311–338.
+- Han, S., et al. (2024). *WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs.* NeurIPS 2024 (arXiv:2406.18495).
 - Hu, S., Lu, C., & Clune, J. (2025). *Automated Design of Agentic Systems.* ICLR 2025 (arXiv:2408.08435).
-- Jimenez, C. E., Yang, J., Wettig, A., et al. (2024). *SWE-bench: Can Language Models Resolve Real-World GitHub Issues?* ICLR 2024 (arXiv:2310.06770).
-- Khattab, O., Singhvi, A., Maheshwari, P., et al. (2024). *DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines.* ICLR 2024 (arXiv:2310.03714).
-- Madaan, A., Tandon, N., Gupta, P., et al. (2023). *Self-Refine: Iterative Refinement with Self-Feedback.* NeurIPS 2023 (arXiv:2303.17651).
-- Novikov, A., Vũ, N., Eisenberger, M., Dupont, E., et al. (2025). *AlphaEvolve: A coding agent for scientific and algorithmic discovery.* arXiv:2506.13131.
-- Opsahl-Ong, K., Ryan, M. J., Purtell, J., et al. (2024). *Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs.* EMNLP 2024 (arXiv:2406.11695).
-- Pan, M. Z., Yang, S., Arabzadeh, N., Chiang, W.-L., Stoica, I., & Zaharia, M. (2026). *HarnessTax: How Much Does the Harness Matter for Coding Agents?* arXiv:2612.05657.
-- Romera-Paredes, B., Barekatain, M., Novikov, A., et al. (2024). *Mathematical discoveries from program search with large language models.* Nature, 625, 468–475.
-- Shinn, N., Cassano, F., Berman, E., Gopinath, A., Narasimhan, K., & Yao, S. (2023). *Reflexion: Language Agents with Verbal Reinforcement Learning.* NeurIPS 2023 (arXiv:2303.11366).
-- Yuksekgonul, M., Bianchi, F., Boen, J., et al. (2025). *TextGrad: Automatic "Differentiation" via Text.* Nature, 639, 609–616 (arXiv:2406.07496).
+- Inan, H., et al. (2023). *Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations.* arXiv:2312.06674.
+- Jimenez, C. E., et al. (2024). *SWE-bench: Can Language Models Resolve Real-World GitHub Issues?* ICLR 2024 (arXiv:2310.06770).
+- Joshi, A., Chowdhury, S., & Uysal, E. (2025). *SWE-Bench-CL: Continual Learning for Coding Agents.* arXiv:2507.00014.
+- Khattab, O., et al. (2024). *DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines.* ICLR 2024 (arXiv:2310.03714).
+- Lange, R. T., Imajuku, Y., & Cetin, E. (2025). *ShinkaEvolve: Towards Open-Ended And Sample-Efficient Program Evolution.* arXiv:2509.19349.
+- Li, X., et al. (2026). *SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks.* arXiv:2602.12670.
+- Lou, H., et al. (2026). *AutoHarness: Improving LLM Agents by Automatically Synthesizing a Code Harness.* arXiv:2603.03329.
+- Lozano, A., Derner, E., Pérez-Ortiz, J. A., & Oliver, N. (2026). *Polarity Blindness in LLM Safety: A Systematic Study of Negation, Antonym Substitution, and Adversarial Framing.* arXiv:2610.27908.
+- Madaan, A., et al. (2023). *Self-Refine: Iterative Refinement with Self-Feedback.* NeurIPS 2023 (arXiv:2303.17651).
+- Novikov, A., et al. (2025). *AlphaEvolve: A coding agent for scientific and algorithmic discovery.* arXiv:2506.13131.
+- Pan, M. Z., et al. (2026). *HarnessTax: How Much Does the Harness Matter for Coding Agents?* arXiv:2612.05657.
+- Park, J., et al. (2026). *AutoSaddler: Automatic Harness Optimization with Durable Updates from Agent Execution Traces.* arXiv:2608.23041.
+- Rebedea, T., et al. (2023). *NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with Programmable Rails.* EMNLP 2023 Demo (arXiv:2310.10501).
+- Romera-Paredes, B., et al. (2024). *Mathematical discoveries from program search with large language models.* Nature, 625, 468–475.
+- Röttger, P., et al. (2024). *XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models.* NAACL 2024 (arXiv:2308.01263).
+- Sharma, A. (2025). *OpenEvolve: Open-source implementation of AlphaEvolve.* `https://github.com/algorithmicsuperintelligence/openevolve`.
+- Shi, Y., Pang, J., & Li, Z. (2026). *Matched Capabilities, Different Behaviors: A Controlled Study of MCP and CLI Interfaces for Language Agents.* arXiv:2610.34298.
+- Shinn, N., et al. (2023). *Reflexion: Language Agents with Verbal Reinforcement Learning.* NeurIPS 2023 (arXiv:2303.11366).
+- Singhvi, A., et al. (2023). *DSPy Assertions: Computational Constraints for Self-Refining Language Model Pipelines.* arXiv:2312.13382.
+- Song, X., Zhong, S., Ding, Y., Xue, M., & Li, Q. (2025). *Help or Hurdle? Rethinking Model Context Protocol-Augmented Large Language Models (MCPGauge).* arXiv:2508.12566.
+- Truong, T. H., Baldwin, T., Verspoor, K., & Cohn, T. (2023). *Language models are not naysayers: An analysis of language models on negation benchmarks.* \*SEM 2023 (arXiv:2306.08189).
+- Vrabcová, P., Kadlčík, M., Sojka, P., Štefánik, M., & Spiegel, M. (2025). *Negation: A Pink Elephant in the Large Language Models' Room?* arXiv:2503.22395.
+- Wang, Z. Z., Mao, J., Fried, D., & Neubig, G. (2025). *Agent Workflow Memory.* ICML 2025 (arXiv:2409.07429).
+- Yuksekgonul, M., et al. (2025). *TextGrad: Automatic "Differentiation" via Text.* Nature, 639, 609–616 (arXiv:2406.07496).
 - Zelikman, E., Lorch, E., Mackey, L., & Kalai, A. T. (2024). *Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation.* COLM 2024 (arXiv:2310.02304).
+- Zeng, W., et al. (2024). *ShieldGemma: Generative AI Content Moderation Based on Gemma.* arXiv:2407.21772.
 - Zhang, J., Hu, S., Lu, C., Lange, R., & Clune, J. (2025). *Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents.* arXiv:2505.22954.
-- Zheng, L., Chiang, W.-L., Sheng, Y., et al. (2023). *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.* NeurIPS 2023 (arXiv:2306.05685).
+- Zheng, L., et al. (2023). *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.* NeurIPS 2023 (arXiv:2306.05685).

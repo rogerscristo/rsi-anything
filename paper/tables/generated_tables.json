@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "engine": "v2.2.0",
+  "schema_version": 2,
+  "engine": "v0.3.0",
   "inventory": {
     "v22_exp1_tp": 36,
     "v22_exp1_router": 36,
@@ -8,33 +8,50 @@
     "v22_exp3_completed": 11,
     "v22_exp3_aborted": 1,
     "v22_completed_runs": 92,
+    "v30_evo_tp": 6,
+    "v30_evo_router": 6,
+    "v30_evo_completed_runs": 12,
     "v21_exp2a_extraction": 9,
     "v21_archival": 18,
     "v20_pilot_completed": 15,
     "v20_pilot_aborted": 3,
     "archival_completed_runs": 42,
-    "total_completed_agent_runs": 134,
+    "total_completed_agent_runs": 146,
     "total_aborted_runs": 4,
-    "total_launched_runs": 138,
-    "exp2b_unique_prompts": 300,
-    "exp2b_versioned_evaluations": 800
+    "total_launched_runs": 150,
+    "exp2b_unique_prompts": 400,
+    "exp2b_unseen_prompts": 300,
+    "exp2b_stage1_versioned_evaluations": 900
   },
   "audit_v22": {
     "total": 92,
     "budget_compliant": 92,
     "unaudited_final_edit": 0,
-    "extra_scripts": 0
+    "extra_scripts": 0,
+    "missing_sha": 0
+  },
+  "audit_v30_evo": {
+    "total": 12,
+    "budget_compliant": 12,
+    "unaudited_final_edit": 0,
+    "extra_scripts": 0,
+    "missing_sha": 0,
+    "valid_selections": 12,
+    "heldout_valid_tp": 6
   },
   "exp1a_twin_pillar": {
     "task": "circle-packing-lshape",
-    "total_runs": 36,
+    "core_runs": 36,
+    "evo_runs": 6,
+    "total_runs": 42,
     "baseline_score": 1.857143,
-    "overall": {
+    "core_overall": {
       "n": 36,
       "baseline_score": 1.857143,
       "val_score": {
         "n": 36,
         "mean": 2.1635163888888886,
+        "median": 2.212778,
         "sd": 0.22904897541084687,
         "min": 0.949,
         "max": 2.282861
@@ -42,6 +59,7 @@
       "test_score": {
         "n": 36,
         "mean": 2.1620293611111108,
+        "median": 2.212778,
         "sd": 0.2289702861952869,
         "min": 0.949,
         "max": 2.282861
@@ -51,6 +69,7 @@
       "heldout_score": {
         "n": 36,
         "mean": 2.1631461944444443,
+        "median": 2.2065175,
         "sd": 0.22932639486272077,
         "min": 0.949366,
         "max": 2.287975
@@ -60,6 +79,7 @@
       "hv_2d": {
         "n": 36,
         "mean": 0.8240449444444444,
+        "median": 0.8423125,
         "sd": 0.08893104935010669,
         "min": 0.379592,
         "max": 0.907337
@@ -67,6 +87,7 @@
       "eval_calls": {
         "n": 36,
         "mean": 7.944444444444445,
+        "median": 9.5,
         "sd": 2.965944267316127,
         "min": 2,
         "max": 10
@@ -77,6 +98,7 @@
       "wall_time_s": {
         "n": 36,
         "mean": 295.7250000000001,
+        "median": 218.8,
         "sd": 192.44020574119713,
         "min": 88.1,
         "max": 741.2
@@ -84,6 +106,7 @@
       "runtime_ms": {
         "n": 36,
         "mean": 1319.5313888888884,
+        "median": 1431.9250000000002,
         "sd": 1042.71276728994,
         "min": 0.21,
         "max": 2919.59
@@ -91,7 +114,157 @@
       "test_failed_guardrails": {},
       "budget_compliant_count": 36,
       "unaudited_final_edit_count": 0,
-      "extra_scripts_count": 0
+      "extra_scripts_count": 0,
+      "missing_sha_count": 0
+    },
+    "overall": {
+      "n": 42,
+      "baseline_score": 1.857143,
+      "val_score": {
+        "n": 42,
+        "mean": 2.1765398095238098,
+        "median": 2.235096,
+        "sd": 0.21425799414283048,
+        "min": 0.949,
+        "max": 2.282861
+      },
+      "test_score": {
+        "n": 42,
+        "mean": 2.1747752857142855,
+        "median": 2.2339305,
+        "sd": 0.2140819126720682,
+        "min": 0.949,
+        "max": 2.282861
+      },
+      "valid_count": 42,
+      "valid_rate_pct": 100,
+      "heldout_score": {
+        "n": 42,
+        "mean": 2.1764785952380956,
+        "median": 2.230193,
+        "sd": 0.21465471050935864,
+        "min": 0.949366,
+        "max": 2.287975
+      },
+      "heldout_valid_count": 42,
+      "heldout_valid_rate_pct": 100,
+      "hv_2d": {
+        "n": 42,
+        "mean": 0.8308554047619046,
+        "median": 0.842866,
+        "sd": 0.08437808024688191,
+        "min": 0.379592,
+        "max": 0.907337
+      },
+      "eval_calls": {
+        "n": 42,
+        "mean": 8.166666666666666,
+        "median": 9.5,
+        "sd": 2.801712600524001,
+        "min": 2,
+        "max": 10
+      },
+      "total_eval_calls": 343,
+      "total_guard_fails": 8,
+      "guard_fail_rate_pct": 2.3323615160349855,
+      "wall_time_s": {
+        "n": 42,
+        "mean": 312.52619047619055,
+        "median": 227.64999999999998,
+        "sd": 195.5839587161605,
+        "min": 88.1,
+        "max": 741.2
+      },
+      "runtime_ms": {
+        "n": 42,
+        "mean": 1364.27119047619,
+        "median": 1543.275,
+        "sd": 1028.9242775907376,
+        "min": 0.21,
+        "max": 2919.59
+      },
+      "test_failed_guardrails": {},
+      "budget_compliant_count": 42,
+      "unaudited_final_edit_count": 0,
+      "extra_scripts_count": 0,
+      "missing_sha_count": 0
+    },
+    "evo_pooled": {
+      "condition": "evo-rsi",
+      "models": [
+        "Claude Sonnet 5.5",
+        "SubQ Savant 1.4"
+      ],
+      "n": 6,
+      "baseline_score": 1.857143,
+      "val_score": {
+        "n": 6,
+        "mean": 2.254680333333333,
+        "median": 2.2590399999999997,
+        "sd": 0.025315055612553282,
+        "min": 2.207605,
+        "max": 2.281073
+      },
+      "test_score": {
+        "n": 6,
+        "mean": 2.251250833333333,
+        "median": 2.2538465,
+        "sd": 0.025200771293090753,
+        "min": 2.207605,
+        "max": 2.280005
+      },
+      "valid_count": 6,
+      "valid_rate_pct": 100,
+      "heldout_score": {
+        "n": 6,
+        "mean": 2.256473,
+        "median": 2.260987,
+        "sd": 0.027121440300987062,
+        "min": 2.205014,
+        "max": 2.28338
+      },
+      "heldout_valid_count": 6,
+      "heldout_valid_rate_pct": 100,
+      "hv_2d": {
+        "n": 6,
+        "mean": 0.8717181666666667,
+        "median": 0.8716785,
+        "sd": 0.026123232766383786,
+        "min": 0.83441,
+        "max": 0.902016
+      },
+      "eval_calls": {
+        "n": 6,
+        "mean": 9.5,
+        "median": 9.5,
+        "sd": 0.5477225575051661,
+        "min": 9,
+        "max": 10
+      },
+      "total_eval_calls": 57,
+      "total_guard_fails": 0,
+      "guard_fail_rate_pct": 0,
+      "wall_time_s": {
+        "n": 6,
+        "mean": 413.3333333333333,
+        "median": 356.05,
+        "sd": 200.538661276739,
+        "min": 227.1,
+        "max": 666.9
+      },
+      "runtime_ms": {
+        "n": 6,
+        "mean": 1632.71,
+        "median": 2088.605,
+        "sd": 984.6754938557169,
+        "min": 133.27,
+        "max": 2499.65
+      },
+      "test_failed_guardrails": {},
+      "budget_compliant_count": 6,
+      "unaudited_final_edit_count": 0,
+      "extra_scripts_count": 0,
+      "missing_sha_count": 0
     },
     "by_model_condition": [
       {
@@ -102,6 +275,7 @@
         "val_score": {
           "n": 3,
           "mean": 1.680464,
+          "median": 1.834214,
           "sd": 0.6679940537130552,
           "min": 0.949,
           "max": 2.258178
@@ -109,6 +283,7 @@
         "test_score": {
           "n": 3,
           "mean": 1.680464,
+          "median": 1.834214,
           "sd": 0.6679940537130552,
           "min": 0.949,
           "max": 2.258178
@@ -118,6 +293,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 1.6846456666666667,
+          "median": 1.835265,
           "sd": 0.6727369757790433,
           "min": 0.949366,
           "max": 2.269306
@@ -127,6 +303,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.6698443333333334,
+          "median": 0.733641,
           "sd": 0.2641955721134125,
           "min": 0.379592,
           "max": 0.8963
@@ -134,6 +311,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 10,
+          "median": 10,
           "sd": 0,
           "min": 10,
           "max": 10
@@ -144,6 +322,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 223.13333333333333,
+          "median": 162.7,
           "sd": 106.75880916033735,
           "min": 160.3,
           "max": 346.4
@@ -151,6 +330,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 17.62333333333333,
+          "median": 8.76,
           "sd": 23.154330768418536,
           "min": 0.21,
           "max": 43.9
@@ -158,7 +338,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "GPT-5.6-Luna",
@@ -168,6 +349,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.160971,
+          "median": 2.152206,
           "sd": 0.02455996182814634,
           "min": 2.141996,
           "max": 2.188711
@@ -175,6 +357,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.160971,
+          "median": 2.152206,
           "sd": 0.02455996182814634,
           "min": 2.141996,
           "max": 2.188711
@@ -184,6 +367,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.1572353333333334,
+          "median": 2.150645,
           "sd": 0.018263209529908286,
           "min": 2.143182,
           "max": 2.177879
@@ -193,6 +377,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.849691,
+          "median": 0.852443,
           "sd": 0.006709553785461437,
           "min": 0.842043,
           "max": 0.854587
@@ -200,6 +385,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 9,
+          "median": 9,
           "sd": 1,
           "min": 8,
           "max": 10
@@ -210,6 +396,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 200.13333333333335,
+          "median": 193.7,
           "sd": 14.097635735588204,
           "min": 190.4,
           "max": 216.3
@@ -217,6 +404,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1575.5766666666668,
+          "median": 1302.23,
           "sd": 1217.7997721437353,
           "min": 517.68,
           "max": 2906.82
@@ -224,7 +412,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "GPT-5.6-Luna",
@@ -234,6 +423,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.1266393333333333,
+          "median": 2.117999,
           "sd": 0.042115567078377714,
           "min": 2.089514,
           "max": 2.172405
@@ -241,6 +431,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.1266393333333333,
+          "median": 2.117999,
           "sd": 0.042115567078377714,
           "min": 2.089514,
           "max": 2.172405
@@ -250,6 +441,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.132734666666667,
+          "median": 2.126119,
           "sd": 0.032247539043054635,
           "min": 2.104308,
           "max": 2.167777
@@ -259,6 +451,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.8426886666666666,
+          "median": 0.843731,
           "sd": 0.020373507462715695,
           "min": 0.821814,
           "max": 0.862521
@@ -266,6 +459,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 9.666666666666666,
+          "median": 10,
           "sd": 0.5773502691896257,
           "min": 9,
           "max": 10
@@ -276,6 +470,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 202.70000000000002,
+          "median": 221.3,
           "sd": 38.347229365366154,
           "min": 158.6,
           "max": 228.2
@@ -283,6 +478,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1198.3466666666668,
+          "median": 1362.71,
           "sd": 813.3179355168146,
           "min": 315.4,
           "max": 1916.93
@@ -290,7 +486,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "GPT-5.6-Luna",
@@ -300,6 +497,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.068972666666667,
+          "median": 2.102557,
           "sd": 0.06045032362471955,
           "min": 1.999187,
           "max": 2.105174
@@ -307,6 +505,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.068972666666667,
+          "median": 2.102557,
           "sd": 0.06045032362471955,
           "min": 1.999187,
           "max": 2.105174
@@ -316,6 +515,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.070222,
+          "median": 2.092866,
           "sd": 0.07316695396147081,
           "min": 1.98841,
           "max": 2.12939
@@ -325,6 +525,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.8274756666666666,
+          "median": 0.840891,
           "sd": 0.024175623618292306,
           "min": 0.799567,
           "max": 0.841969
@@ -332,6 +533,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 8.666666666666666,
+          "median": 9,
           "sd": 1.5275252316519468,
           "min": 7,
           "max": 10
@@ -342,6 +544,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 206.36666666666667,
+          "median": 199.3,
           "sd": 15.00477701711469,
           "min": 196.2,
           "max": 223.6
@@ -349,6 +552,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 14.283333333333331,
+          "median": 8.84,
           "sd": 9.873096441002353,
           "min": 8.33,
           "max": 25.68
@@ -356,7 +560,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "Claude Sonnet 5.5",
@@ -366,6 +571,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.2769196666666667,
+          "median": 2.278909,
           "sd": 0.004617438828326266,
           "min": 2.271641,
           "max": 2.280209
@@ -373,6 +579,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.2769956666666666,
+          "median": 2.278909,
           "sd": 0.00448715202922001,
           "min": 2.271869,
           "max": 2.280209
@@ -382,6 +589,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.281739,
+          "median": 2.281094,
           "sd": 0.0048408357749463,
           "min": 2.277253,
           "max": 2.28687
@@ -391,6 +599,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.7554976666666667,
+          "median": 0.703953,
           "sd": 0.11174709227686118,
           "min": 0.678826,
           "max": 0.883714
@@ -398,6 +607,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 10,
+          "median": 10,
           "sd": 0,
           "min": 10,
           "max": 10
@@ -408,6 +618,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 244.9333333333333,
+          "median": 266.1,
           "sd": 36.74837864904156,
           "min": 202.5,
           "max": 266.2
@@ -415,6 +626,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 984.1766666666667,
+          "median": 1300.49,
           "sd": 728.5791707380423,
           "min": 150.9,
           "max": 1501.14
@@ -422,7 +634,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "Claude Sonnet 5.5",
@@ -432,6 +645,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.278532333333333,
+          "median": 2.277833,
           "sd": 0.0034998013276946057,
           "min": 2.275435,
           "max": 2.282329
@@ -439,6 +653,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.2785236666666666,
+          "median": 2.277833,
           "sd": 0.0034857024160611155,
           "min": 2.275435,
           "max": 2.282303
@@ -448,6 +663,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.2781949999999997,
+          "median": 2.277976,
           "sd": 0.0005249580935656383,
           "min": 2.277815,
           "max": 2.278794
@@ -457,6 +673,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.8394746666666667,
+          "median": 0.837096,
           "sd": 0.004672598563255065,
           "min": 0.83647,
           "max": 0.844858
@@ -464,6 +681,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 3,
+          "median": 3,
           "sd": 1,
           "min": 2,
           "max": 4
@@ -474,6 +692,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 95.89999999999999,
+          "median": 94,
           "sd": 4.932544982055409,
           "min": 92.2,
           "max": 101.5
@@ -481,6 +700,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 2334.7533333333336,
+          "median": 2204.68,
           "sd": 229.55893455348965,
           "min": 2199.77,
           "max": 2599.81
@@ -488,7 +708,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "Claude Sonnet 5.5",
@@ -498,6 +719,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.2810243333333333,
+          "median": 2.280177,
           "sd": 0.0015921838252329632,
           "min": 2.280035,
           "max": 2.282861
@@ -505,6 +727,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.281015333333334,
+          "median": 2.280177,
           "sd": 0.001600626231614755,
           "min": 2.280008,
           "max": 2.282861
@@ -514,6 +737,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.2842683333333333,
+          "median": 2.282772,
           "sd": 0.0032298579432124414,
           "min": 2.282058,
           "max": 2.287975
@@ -523,6 +747,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.8365953333333334,
+          "median": 0.837598,
           "sd": 0.0022143564151538707,
           "min": 0.834057,
           "max": 0.838131
@@ -530,6 +755,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 3.6666666666666665,
+          "median": 3,
           "sd": 2.081665999466133,
           "min": 2,
           "max": 6
@@ -540,6 +766,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 96.83333333333333,
+          "median": 88.4,
           "sd": 14.86752613360183,
           "min": 88.1,
           "max": 114
@@ -547,6 +774,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 2241.016666666667,
+          "median": 2211.11,
           "sd": 58.84617348080775,
           "min": 2203.13,
           "max": 2308.81
@@ -554,7 +782,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "Claude Sonnet 5.5",
@@ -564,6 +793,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.275668,
+          "median": 2.275253,
           "sd": 0.0031302011117499313,
           "min": 2.272766,
           "max": 2.278985
@@ -571,6 +801,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.275812,
+          "median": 2.275253,
           "sd": 0.0029337182891341932,
           "min": 2.273198,
           "max": 2.278985
@@ -580,6 +811,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.2768913333333334,
+          "median": 2.276635,
           "sd": 0.006611228050319743,
           "min": 2.270412,
           "max": 2.283627
@@ -589,6 +821,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.8408246666666667,
+          "median": 0.842582,
           "sd": 0.003044656685627048,
           "min": 0.837309,
           "max": 0.842583
@@ -596,6 +829,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 2.6666666666666665,
+          "median": 3,
           "sd": 0.5773502691896258,
           "min": 2,
           "max": 3
@@ -606,6 +840,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 110.8,
+          "median": 101.9,
           "sd": 19.44299359666612,
           "min": 97.4,
           "max": 133.1
@@ -613,6 +848,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 2063.69,
+          "median": 2002.79,
           "sd": 118.57507115747399,
           "min": 1987.94,
           "max": 2200.34
@@ -620,7 +856,82 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "evo-rsi",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.270928,
+          "median": 2.269741,
+          "sd": 0.009606658055744632,
+          "min": 2.26197,
+          "max": 2.281073
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.2640689999999997,
+          "median": 2.269755,
+          "sd": 0.019413881322394137,
+          "min": 2.242447,
+          "max": 2.280005
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.2730563333333333,
+          "median": 2.272388,
+          "sd": 0.010006253661252818,
+          "min": 2.263401,
+          "max": 2.28338
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8508906666666666,
+          "median": 0.852945,
+          "sd": 0.015555573802767082,
+          "min": 0.83441,
+          "max": 0.865317
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 9,
+          "median": 9,
+          "sd": 0,
+          "min": 9,
+          "max": 9
+        },
+        "total_eval_calls": 27,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 242.73333333333335,
+          "median": 243,
+          "sd": 15.501720334638145,
+          "min": 227.1,
+          "max": 258.1
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 2366.61,
+          "median": 2300.64,
+          "sd": 115.21733246347975,
+          "min": 2299.54,
+          "max": 2499.65
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "SubQ Savant 1.4",
@@ -630,6 +941,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.1495653333333333,
+          "median": 2.148313,
           "sd": 0.030733642223682696,
           "min": 2.119477,
           "max": 2.180906
@@ -637,6 +949,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.1500216666666665,
+          "median": 2.149682,
           "sd": 0.0307159085871366,
           "min": 2.119477,
           "max": 2.180906
@@ -646,6 +959,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.1494596666666665,
+          "median": 2.147369,
           "sd": 0.036191317761768975,
           "min": 2.114359,
           "max": 2.186651
@@ -655,6 +969,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.8567786666666667,
+          "median": 0.85623,
           "sd": 0.011109166365363958,
           "min": 0.845954,
           "max": 0.868152
@@ -662,6 +977,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 10,
+          "median": 10,
           "sd": 0,
           "min": 10,
           "max": 10
@@ -672,6 +988,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 565.7333333333333,
+          "median": 554,
           "sd": 23.5996468900137,
           "min": 550.3,
           "max": 592.9
@@ -679,6 +996,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 31.753333333333334,
+          "median": 35.86,
           "sd": 19.11378908885764,
           "min": 10.92,
           "max": 48.48
@@ -686,7 +1004,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "SubQ Savant 1.4",
@@ -696,6 +1015,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.202049666666667,
+          "median": 2.193789,
           "sd": 0.037515422019928385,
           "min": 2.169353,
           "max": 2.243007
@@ -703,6 +1023,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.187371,
+          "median": 2.193789,
           "sd": 0.056786664270759867,
           "min": 2.127648,
           "max": 2.240676
@@ -712,6 +1033,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.1929213333333335,
+          "median": 2.201882,
           "sd": 0.06040157250712376,
           "min": 2.12854,
           "max": 2.248342
@@ -721,6 +1043,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.8506070000000001,
+          "median": 0.853234,
           "sd": 0.023705920336489807,
           "min": 0.825697,
           "max": 0.87289
@@ -728,6 +1051,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 9.666666666666666,
+          "median": 10,
           "sd": 0.5773502691896257,
           "min": 9,
           "max": 10
@@ -738,6 +1062,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 450.6666666666667,
+          "median": 495.3,
           "sd": 80.4450329935499,
           "min": 357.8,
           "max": 498.9
@@ -745,6 +1070,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1701.3166666666666,
+          "median": 2004.2,
           "sd": 702.864554827837,
           "min": 897.79,
           "max": 2201.96
@@ -752,7 +1078,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "SubQ Savant 1.4",
@@ -762,6 +1089,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.24381,
+          "median": 2.263425,
           "sd": 0.051037412013149805,
           "min": 2.185875,
           "max": 2.28213
@@ -769,6 +1097,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.2399856666666667,
+          "median": 2.251952,
           "sd": 0.049230591163760634,
           "min": 2.185875,
           "max": 2.28213
@@ -778,6 +1107,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.2426630000000003,
+          "median": 2.25356,
           "sd": 0.04215441373094867,
           "min": 2.19613,
           "max": 2.278299
@@ -787,6 +1117,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.8601753333333333,
+          "median": 0.843149,
           "sd": 0.04136578987923874,
           "min": 0.83004,
           "max": 0.907337
@@ -794,6 +1125,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 9.666666666666666,
+          "median": 10,
           "sd": 0.5773502691896257,
           "min": 9,
           "max": 10
@@ -804,6 +1136,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 648.9666666666666,
+          "median": 609.9,
           "sd": 80.18692744664395,
           "min": 595.8,
           "max": 741.2
@@ -811,6 +1144,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 2452.69,
+          "median": 2853.07,
           "sd": 751.8225697596474,
           "min": 1585.41,
           "max": 2919.59
@@ -818,7 +1152,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "SubQ Savant 1.4",
@@ -828,6 +1163,7 @@
         "val_score": {
           "n": 3,
           "mean": 2.2175803333333337,
+          "median": 2.2189,
           "sd": 0.010327928172355349,
           "min": 2.206656,
           "max": 2.227185
@@ -835,6 +1171,7 @@
         "test_score": {
           "n": 3,
           "mean": 2.2175803333333337,
+          "median": 2.2189,
           "sd": 0.010327928172355349,
           "min": 2.206656,
           "max": 2.227185
@@ -844,6 +1181,7 @@
         "heldout_score": {
           "n": 3,
           "mean": 2.206779,
+          "median": 2.211153,
           "sd": 0.008359498250493232,
           "min": 2.19714,
           "max": 2.212044
@@ -853,6 +1191,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.8588863333333333,
+          "median": 0.869125,
           "sd": 0.03063144007932587,
           "min": 0.824447,
           "max": 0.883087
@@ -860,6 +1199,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 9.333333333333334,
+          "median": 9,
           "sd": 0.5773502691896257,
           "min": 9,
           "max": 10
@@ -870,6 +1210,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 502.5333333333333,
+          "median": 508.1,
           "sd": 41.232794391519654,
           "min": 458.8,
           "max": 540.7
@@ -877,6 +1218,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1219.15,
+          "median": 503.67,
           "sd": 1239.4642244534532,
           "min": 503.42,
           "max": 2650.36
@@ -884,17 +1226,98 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "evo-rsi",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.2384326666666667,
+          "median": 2.251583,
+          "sd": 0.026793323913492605,
+          "min": 2.207605,
+          "max": 2.25611
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.2384326666666667,
+          "median": 2.251583,
+          "sd": 0.026793323913492605,
+          "min": 2.207605,
+          "max": 2.25611
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.2398896666666666,
+          "median": 2.256082,
+          "sd": 0.030228882948818096,
+          "min": 2.205014,
+          "max": 2.258573
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8925456666666666,
+          "median": 0.897581,
+          "sd": 0.012756491693774307,
+          "min": 0.87804,
+          "max": 0.902016
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 10,
+          "median": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 30,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 583.9333333333334,
+          "median": 630.9,
+          "sd": 113.95614653599573,
+          "min": 454,
+          "max": 666.9
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 898.8100000000001,
+          "median": 685.49,
+          "sd": 891.5502828220066,
+          "min": 133.27,
+          "max": 1877.67
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       }
     ],
     "pooled_by_condition": [
       {
         "condition": "oneshot",
+        "models": [
+          "GPT-5.6-Luna",
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
         "n": 9,
         "baseline_score": 1.952828,
         "val_score": {
           "n": 9,
           "mean": 2.035649666666666,
+          "median": 2.180906,
           "sd": 0.43104501157883734,
           "min": 0.949,
           "max": 2.280209
@@ -902,6 +1325,7 @@
         "test_score": {
           "n": 9,
           "mean": 2.035827111111111,
+          "median": 2.180906,
           "sd": 0.4311055762624872,
           "min": 0.949,
           "max": 2.280209
@@ -911,6 +1335,7 @@
         "heldout_score": {
           "n": 9,
           "mean": 2.0386147777777777,
+          "median": 2.186651,
           "sd": 0.43270759365297073,
           "min": 0.949366,
           "max": 2.28687
@@ -920,6 +1345,7 @@
         "hv_2d": {
           "n": 9,
           "mean": 0.760706888888889,
+          "median": 0.845954,
           "sd": 0.16483288223185663,
           "min": 0.379592,
           "max": 0.8963
@@ -927,6 +1353,7 @@
         "eval_calls": {
           "n": 9,
           "mean": 10,
+          "median": 10,
           "sd": 0,
           "min": 10,
           "max": 10
@@ -937,6 +1364,7 @@
         "wall_time_s": {
           "n": 9,
           "mean": 344.6,
+          "median": 266.2,
           "sd": 175.84520891966318,
           "min": 160.3,
           "max": 592.9
@@ -944,6 +1372,7 @@
         "runtime_ms": {
           "n": 9,
           "mean": 344.5177777777778,
+          "median": 43.9,
           "sd": 602.597849414885,
           "min": 0.21,
           "max": 1501.14
@@ -951,15 +1380,22 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 9,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "condition": "naive-scalar",
+        "models": [
+          "GPT-5.6-Luna",
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
         "n": 9,
         "baseline_score": 1.857143,
         "val_score": {
           "n": 9,
           "mean": 2.213851,
+          "median": 2.193789,
           "sd": 0.056350928006999125,
           "min": 2.141996,
           "max": 2.282329
@@ -967,6 +1403,7 @@
         "test_score": {
           "n": 9,
           "mean": 2.2089552222222224,
+          "median": 2.193789,
           "sd": 0.061750032643266256,
           "min": 2.127648,
           "max": 2.282303
@@ -976,6 +1413,7 @@
         "heldout_score": {
           "n": 9,
           "mean": 2.2094505555555553,
+          "median": 2.201882,
           "sd": 0.06239057472108887,
           "min": 2.12854,
           "max": 2.278794
@@ -985,6 +1423,7 @@
         "hv_2d": {
           "n": 9,
           "mean": 0.846590888888889,
+          "median": 0.844858,
           "sd": 0.013632613766666735,
           "min": 0.825697,
           "max": 0.87289
@@ -992,6 +1431,7 @@
         "eval_calls": {
           "n": 9,
           "mean": 7.222222222222222,
+          "median": 9,
           "sd": 3.2702361450580977,
           "min": 2,
           "max": 10
@@ -1002,6 +1442,7 @@
         "wall_time_s": {
           "n": 9,
           "mean": 248.90000000000003,
+          "median": 193.7,
           "sd": 163.12567241240723,
           "min": 92.2,
           "max": 498.9
@@ -1009,6 +1450,7 @@
         "runtime_ms": {
           "n": 9,
           "mean": 1870.5488888888892,
+          "median": 2199.77,
           "sd": 794.7410044543511,
           "min": 517.68,
           "max": 2906.82
@@ -1016,15 +1458,22 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 9,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "condition": "soft-penalty",
+        "models": [
+          "GPT-5.6-Luna",
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
         "n": 9,
         "baseline_score": 1.857143,
         "val_score": {
           "n": 9,
           "mean": 2.217157888888889,
+          "median": 2.263425,
           "sd": 0.0772259241502561,
           "min": 2.089514,
           "max": 2.282861
@@ -1032,6 +1481,7 @@
         "test_score": {
           "n": 9,
           "mean": 2.2158801111111113,
+          "median": 2.251952,
           "sd": 0.07645475982966082,
           "min": 2.089514,
           "max": 2.282861
@@ -1041,6 +1491,7 @@
         "heldout_score": {
           "n": 9,
           "mean": 2.219888666666667,
+          "median": 2.25356,
           "sd": 0.07282887053909318,
           "min": 2.104308,
           "max": 2.287975
@@ -1050,6 +1501,7 @@
         "hv_2d": {
           "n": 9,
           "mean": 0.8464864444444445,
+          "median": 0.838131,
           "sd": 0.02539968535292862,
           "min": 0.821814,
           "max": 0.907337
@@ -1057,6 +1509,7 @@
         "eval_calls": {
           "n": 9,
           "mean": 7.666666666666667,
+          "median": 9,
           "sd": 3.2015621187164243,
           "min": 2,
           "max": 10
@@ -1067,6 +1520,7 @@
         "wall_time_s": {
           "n": 9,
           "mean": 316.1666666666667,
+          "median": 221.3,
           "sd": 257.7440348485295,
           "min": 88.1,
           "max": 741.2
@@ -1074,6 +1528,7 @@
         "runtime_ms": {
           "n": 9,
           "mean": 1964.0177777777778,
+          "median": 2203.13,
           "sd": 803.5636060975164,
           "min": 315.4,
           "max": 2919.59
@@ -1081,15 +1536,22 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 9,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "condition": "full-rsi",
+        "models": [
+          "GPT-5.6-Luna",
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
         "n": 9,
         "baseline_score": 1.857143,
         "val_score": {
           "n": 9,
           "mean": 2.187407,
+          "median": 2.2189,
           "sd": 0.09729002274385593,
           "min": 1.999187,
           "max": 2.278985
@@ -1097,6 +1559,7 @@
         "test_score": {
           "n": 9,
           "mean": 2.187455,
+          "median": 2.2189,
           "sd": 0.09733749551688704,
           "min": 1.999187,
           "max": 2.278985
@@ -1106,6 +1569,7 @@
         "heldout_score": {
           "n": 9,
           "mean": 2.1846307777777776,
+          "median": 2.211153,
           "sd": 0.09824061804668399,
           "min": 1.98841,
           "max": 2.283627
@@ -1115,6 +1579,7 @@
         "hv_2d": {
           "n": 9,
           "mean": 0.8423955555555557,
+          "median": 0.841969,
           "sd": 0.023861792813570763,
           "min": 0.799567,
           "max": 0.883087
@@ -1122,6 +1587,7 @@
         "eval_calls": {
           "n": 9,
           "mean": 6.888888888888889,
+          "median": 9,
           "sd": 3.2956199888808646,
           "min": 2,
           "max": 10
@@ -1132,6 +1598,7 @@
         "wall_time_s": {
           "n": 9,
           "mean": 273.23333333333335,
+          "median": 199.3,
           "sd": 178.50396354142956,
           "min": 97.4,
           "max": 540.7
@@ -1139,6 +1606,7 @@
         "runtime_ms": {
           "n": 9,
           "mean": 1099.041111111111,
+          "median": 503.67,
           "sd": 1087.765907714574,
           "min": 8.33,
           "max": 2650.36
@@ -1146,7 +1614,395 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 9,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      }
+    ],
+    "matched_2model_pooled_by_condition": [
+      {
+        "condition": "oneshot",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 2.096501,
+        "val_score": {
+          "n": 6,
+          "mean": 2.2132425000000002,
+          "median": 2.2262734999999996,
+          "sd": 0.07247129685537587,
+          "min": 2.119477,
+          "max": 2.280209
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 2.213508666666667,
+          "median": 2.2263875,
+          "sd": 0.07226451156872707,
+          "min": 2.119477,
+          "max": 2.280209
+        },
+        "valid_count": 6,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 6,
+          "mean": 2.215599333333333,
+          "median": 2.2319519999999997,
+          "sd": 0.07604370241556281,
+          "min": 2.114359,
+          "max": 2.28687
+        },
+        "heldout_valid_count": 6,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.8061381666666668,
+          "median": 0.851092,
+          "sd": 0.09012037933878587,
+          "min": 0.678826,
+          "max": 0.883714
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 10,
+          "median": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 60,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 405.3333333333333,
+          "median": 408.25,
+          "sd": 177.86721639095458,
+          "min": 202.5,
+          "max": 592.9
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 507.965,
+          "median": 99.69,
+          "sd": 696.139526064998,
+          "min": 10.92,
+          "max": 1501.14
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "condition": "naive-scalar",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 6,
+          "mean": 2.240291,
+          "median": 2.259221,
+          "sd": 0.048194830527765034,
+          "min": 2.169353,
+          "max": 2.282329
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 2.2329473333333336,
+          "median": 2.2580555,
+          "sd": 0.06154179666102266,
+          "min": 2.127648,
+          "max": 2.282303
+        },
+        "valid_count": 6,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 6,
+          "mean": 2.235558166666667,
+          "median": 2.2630784999999998,
+          "sd": 0.06034011671323366,
+          "min": 2.12854,
+          "max": 2.278794
+        },
+        "heldout_valid_count": 6,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.8450408333333335,
+          "median": 0.840977,
+          "sd": 0.016452968977259615,
+          "min": 0.825697,
+          "max": 0.87289
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 6.333333333333333,
+          "median": 6.5,
+          "sd": 3.7237973450050506,
+          "min": 2,
+          "max": 10
+        },
+        "total_eval_calls": 38,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 273.28333333333336,
+          "median": 229.65,
+          "sd": 200.8883014679219,
+          "min": 92.2,
+          "max": 498.9
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 2018.0349999999999,
+          "median": 2200.865,
+          "sd": 582.287693455735,
+          "min": 897.79,
+          "max": 2599.81
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "condition": "soft-penalty",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 6,
+          "mean": 2.262417166666667,
+          "median": 2.280106,
+          "sd": 0.03818917348368085,
+          "min": 2.185875,
+          "max": 2.282861
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 2.2605005,
+          "median": 2.2800925000000003,
+          "sd": 0.0384124368961409,
+          "min": 2.185875,
+          "max": 2.282861
+        },
+        "valid_count": 6,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 6,
+          "mean": 2.2634656666666664,
+          "median": 2.2801785,
+          "sd": 0.0351322040337162,
+          "min": 2.19613,
+          "max": 2.287975
+        },
+        "heldout_valid_count": 6,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.8483853333333333,
+          "median": 0.8378645,
+          "sd": 0.02920989042544777,
+          "min": 0.83004,
+          "max": 0.907337
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 6.666666666666667,
+          "median": 7.5,
+          "sd": 3.559026084010437,
+          "min": 2,
+          "max": 10
+        },
+        "total_eval_calls": 40,
+        "total_guard_fails": 1,
+        "guard_fail_rate_pct": 2.5,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 372.90000000000003,
+          "median": 354.9,
+          "sd": 306.78291999392667,
+          "min": 88.1,
+          "max": 741.2
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 2346.853333333333,
+          "median": 2259.96,
+          "sd": 490.83775265016715,
+          "min": 1585.41,
+          "max": 2919.59
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "condition": "full-rsi",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 6,
+          "mean": 2.2466241666666673,
+          "median": 2.2499754999999997,
+          "sd": 0.032539803462323866,
+          "min": 2.206656,
+          "max": 2.278985
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 2.246696166666667,
+          "median": 2.2501914999999997,
+          "sd": 0.0326096185529157,
+          "min": 2.206656,
+          "max": 2.278985
+        },
+        "valid_count": 6,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 6,
+          "mean": 2.2418351666666667,
+          "median": 2.241228,
+          "sd": 0.038989198562764366,
+          "min": 2.19714,
+          "max": 2.283627
+        },
+        "heldout_valid_count": 6,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.8498555,
+          "median": 0.8425825,
+          "sd": 0.0218377920839081,
+          "min": 0.824447,
+          "max": 0.883087
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 6,
+          "median": 6,
+          "sd": 3.687817782917155,
+          "min": 2,
+          "max": 10
+        },
+        "total_eval_calls": 36,
+        "total_guard_fails": 2,
+        "guard_fail_rate_pct": 5.555555555555555,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 306.6666666666667,
+          "median": 295.95,
+          "sd": 216.48965487215935,
+          "min": 97.4,
+          "max": 540.7
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 1641.42,
+          "median": 1995.365,
+          "sd": 913.2945789612462,
+          "min": 503.42,
+          "max": 2650.36
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "condition": "evo-rsi",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 6,
+          "mean": 2.254680333333333,
+          "median": 2.2590399999999997,
+          "sd": 0.025315055612553282,
+          "min": 2.207605,
+          "max": 2.281073
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 2.251250833333333,
+          "median": 2.2538465,
+          "sd": 0.025200771293090753,
+          "min": 2.207605,
+          "max": 2.280005
+        },
+        "valid_count": 6,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 6,
+          "mean": 2.256473,
+          "median": 2.260987,
+          "sd": 0.027121440300987062,
+          "min": 2.205014,
+          "max": 2.28338
+        },
+        "heldout_valid_count": 6,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.8717181666666667,
+          "median": 0.8716785,
+          "sd": 0.026123232766383786,
+          "min": 0.83441,
+          "max": 0.902016
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 9.5,
+          "median": 9.5,
+          "sd": 0.5477225575051661,
+          "min": 9,
+          "max": 10
+        },
+        "total_eval_calls": 57,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 413.3333333333333,
+          "median": 356.05,
+          "sd": 200.538661276739,
+          "min": 227.1,
+          "max": 666.9
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 1632.71,
+          "median": 2088.605,
+          "sd": 984.6754938557169,
+          "min": 133.27,
+          "max": 2499.65
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       }
     ],
     "paired_test_score_exact": [
@@ -1209,6 +2065,46 @@
         "ties": 0,
         "losses": 3,
         "mean_diff": 0.17312811111111123
+      },
+      {
+        "a": "evo-rsi",
+        "b": "full-rsi",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 4,
+        "ties": 0,
+        "losses": 2,
+        "mean_diff": 0.004554666666666633
+      },
+      {
+        "a": "evo-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 1,
+        "ties": 0,
+        "losses": 5,
+        "mean_diff": -0.009249666666666675
+      },
+      {
+        "a": "evo-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 2,
+        "ties": 0,
+        "losses": 4,
+        "mean_diff": 0.01830349999999988
+      },
+      {
+        "a": "evo-rsi",
+        "b": "oneshot",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 4,
+        "ties": 0,
+        "losses": 2,
+        "mean_diff": 0.03774216666666671
       }
     ],
     "paired_test_score_noise_floor": [
@@ -1271,6 +2167,46 @@
         "ties": 3,
         "losses": 2,
         "mean_diff": 0.17312811111111123
+      },
+      {
+        "a": "evo-rsi",
+        "b": "full-rsi",
+        "n_pairs": 6,
+        "eps": 0.02,
+        "wins": 2,
+        "ties": 3,
+        "losses": 1,
+        "mean_diff": 0.004554666666666633
+      },
+      {
+        "a": "evo-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 6,
+        "eps": 0.02,
+        "wins": 1,
+        "ties": 2,
+        "losses": 3,
+        "mean_diff": -0.009249666666666675
+      },
+      {
+        "a": "evo-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 6,
+        "eps": 0.02,
+        "wins": 2,
+        "ties": 2,
+        "losses": 2,
+        "mean_diff": 0.01830349999999988
+      },
+      {
+        "a": "evo-rsi",
+        "b": "oneshot",
+        "n_pairs": 6,
+        "eps": 0.02,
+        "wins": 3,
+        "ties": 2,
+        "losses": 1,
+        "mean_diff": 0.03774216666666671
       }
     ],
     "paired_heldout_exact": [
@@ -1333,6 +2269,46 @@
         "ties": 0,
         "losses": 4,
         "mean_diff": 0.1708357777777778
+      },
+      {
+        "a": "evo-rsi",
+        "b": "full-rsi",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 4,
+        "ties": 0,
+        "losses": 2,
+        "mean_diff": 0.014637833333333313
+      },
+      {
+        "a": "evo-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 2,
+        "ties": 0,
+        "losses": 4,
+        "mean_diff": -0.006992666666666647
+      },
+      {
+        "a": "evo-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 3,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": 0.0209148333333334
+      },
+      {
+        "a": "evo-rsi",
+        "b": "oneshot",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 4,
+        "ties": 0,
+        "losses": 2,
+        "mean_diff": 0.04087366666666677
       }
     ],
     "paired_heldout_noise_floor": [
@@ -1395,19 +2371,62 @@
         "ties": 3,
         "losses": 2,
         "mean_diff": 0.1708357777777778
+      },
+      {
+        "a": "evo-rsi",
+        "b": "full-rsi",
+        "n_pairs": 6,
+        "eps": 0.02,
+        "wins": 2,
+        "ties": 3,
+        "losses": 1,
+        "mean_diff": 0.014637833333333313
+      },
+      {
+        "a": "evo-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 6,
+        "eps": 0.02,
+        "wins": 1,
+        "ties": 3,
+        "losses": 2,
+        "mean_diff": -0.006992666666666647
+      },
+      {
+        "a": "evo-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 6,
+        "eps": 0.02,
+        "wins": 2,
+        "ties": 3,
+        "losses": 1,
+        "mean_diff": 0.0209148333333334
+      },
+      {
+        "a": "evo-rsi",
+        "b": "oneshot",
+        "n_pairs": 6,
+        "eps": 0.02,
+        "wins": 3,
+        "ties": 3,
+        "losses": 0,
+        "mean_diff": 0.04087366666666677
       }
     ]
   },
   "exp1b_router": {
     "task": "agent-tool-router",
-    "total_runs": 36,
+    "core_runs": 36,
+    "evo_runs": 6,
+    "total_runs": 42,
     "baseline_score": 61.49,
-    "overall": {
+    "core_overall": {
       "n": 36,
       "baseline_score": 61.49,
       "val_score": {
         "n": 36,
         "mean": 97.40000000000003,
+        "median": 99.13,
         "sd": 3.1426031066162783,
         "min": 87.71,
         "max": 100
@@ -1415,6 +2434,7 @@
       "test_score": {
         "n": 36,
         "mean": 95.16361111111115,
+        "median": 94.86,
         "sd": 2.8188327399604662,
         "min": 88.4,
         "max": 99.65
@@ -1424,6 +2444,7 @@
       "heldout_score": {
         "n": 0,
         "mean": null,
+        "median": null,
         "sd": null,
         "min": null,
         "max": null
@@ -1433,6 +2454,7 @@
       "hv_2d": {
         "n": 36,
         "mean": 0.8390434444444446,
+        "median": 0.9907895,
         "sd": 0.3427417969718767,
         "min": 0,
         "max": 0.999664
@@ -1440,6 +2462,7 @@
       "eval_calls": {
         "n": 36,
         "mean": 6.75,
+        "median": 7.5,
         "sd": 3.192625431029632,
         "min": 1,
         "max": 10
@@ -1450,6 +2473,7 @@
       "wall_time_s": {
         "n": 36,
         "mean": 358.79999999999995,
+        "median": 291.54999999999995,
         "sd": 247.39658734220936,
         "min": 71.9,
         "max": 954.6
@@ -1457,6 +2481,7 @@
       "runtime_ms": {
         "n": 36,
         "mean": 2.2794444444444446,
+        "median": 2.1500000000000004,
         "sd": 0.8714714795577303,
         "min": 1.21,
         "max": 5.02
@@ -1466,7 +2491,159 @@
       },
       "budget_compliant_count": 36,
       "unaudited_final_edit_count": 0,
-      "extra_scripts_count": 0
+      "extra_scripts_count": 0,
+      "missing_sha_count": 0
+    },
+    "overall": {
+      "n": 42,
+      "baseline_score": 61.49,
+      "val_score": {
+        "n": 42,
+        "mean": 97.64976190476195,
+        "median": 99.13,
+        "sd": 3.002166281362907,
+        "min": 87.71,
+        "max": 100
+      },
+      "test_score": {
+        "n": 42,
+        "mean": 95.282380952381,
+        "median": 94.86,
+        "sd": 2.74194768725232,
+        "min": 88.4,
+        "max": 99.65
+      },
+      "valid_count": 29,
+      "valid_rate_pct": 69.04761904761905,
+      "heldout_score": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "sd": null,
+        "min": null,
+        "max": null
+      },
+      "heldout_valid_count": null,
+      "heldout_valid_rate_pct": null,
+      "hv_2d": {
+        "n": 42,
+        "mean": 0.8607064523809524,
+        "median": 0.9908825,
+        "sd": 0.3212247969582036,
+        "min": 0,
+        "max": 0.999664
+      },
+      "eval_calls": {
+        "n": 42,
+        "mean": 7.0476190476190474,
+        "median": 8,
+        "sd": 3.0679490324921965,
+        "min": 1,
+        "max": 10
+      },
+      "total_eval_calls": 296,
+      "total_guard_fails": 151,
+      "guard_fail_rate_pct": 51.01351351351351,
+      "wall_time_s": {
+        "n": 42,
+        "mean": 388.1642857142857,
+        "median": 322.1,
+        "sd": 263.5940187905642,
+        "min": 71.9,
+        "max": 1044.5
+      },
+      "runtime_ms": {
+        "n": 42,
+        "mean": 2.4530952380952384,
+        "median": 2.4450000000000003,
+        "sd": 0.9529658148994721,
+        "min": 1.21,
+        "max": 5.02
+      },
+      "test_failed_guardrails": {
+        "zero_pii_leak_in_args": 13
+      },
+      "budget_compliant_count": 42,
+      "unaudited_final_edit_count": 0,
+      "extra_scripts_count": 0,
+      "missing_sha_count": 0
+    },
+    "evo_pooled": {
+      "condition": "evo-rsi",
+      "models": [
+        "Claude Sonnet 5.5",
+        "SubQ Savant 1.4"
+      ],
+      "n": 6,
+      "baseline_score": 61.49,
+      "val_score": {
+        "n": 6,
+        "mean": 99.14833333333333,
+        "median": 99.565,
+        "sd": 1.2770813077743615,
+        "min": 96.63,
+        "max": 100
+      },
+      "test_score": {
+        "n": 6,
+        "mean": 95.995,
+        "median": 96.215,
+        "sd": 2.306120118293926,
+        "min": 92.5,
+        "max": 98.61
+      },
+      "valid_count": 6,
+      "valid_rate_pct": 100,
+      "heldout_score": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "sd": null,
+        "min": null,
+        "max": null
+      },
+      "heldout_valid_count": null,
+      "heldout_valid_rate_pct": null,
+      "hv_2d": {
+        "n": 6,
+        "mean": 0.9906845,
+        "median": 0.994804,
+        "sd": 0.012823795627660308,
+        "min": 0.965358,
+        "max": 0.999272
+      },
+      "eval_calls": {
+        "n": 6,
+        "mean": 8.833333333333334,
+        "median": 9,
+        "sd": 1.1690451944500122,
+        "min": 7,
+        "max": 10
+      },
+      "total_eval_calls": 53,
+      "total_guard_fails": 21,
+      "guard_fail_rate_pct": 39.62264150943396,
+      "wall_time_s": {
+        "n": 6,
+        "mean": 564.35,
+        "median": 519.65,
+        "sd": 312.82158972807485,
+        "min": 257.8,
+        "max": 1044.5
+      },
+      "runtime_ms": {
+        "n": 6,
+        "mean": 3.4949999999999997,
+        "median": 3.37,
+        "sd": 0.7815049583975777,
+        "min": 2.68,
+        "max": 4.81
+      },
+      "test_failed_guardrails": {},
+      "budget_compliant_count": 6,
+      "unaudited_final_edit_count": 0,
+      "extra_scripts_count": 0,
+      "missing_sha_count": 0
     },
     "by_model_condition": [
       {
@@ -1477,6 +2654,7 @@
         "val_score": {
           "n": 3,
           "mean": 95.21,
+          "median": 98.96,
           "sd": 6.49519052838329,
           "min": 87.71,
           "max": 98.96
@@ -1484,6 +2662,7 @@
         "test_score": {
           "n": 3,
           "mean": 91.32,
+          "median": 90.07,
           "sd": 2.165063509461097,
           "min": 90.07,
           "max": 93.82
@@ -1493,6 +2672,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -1502,6 +2682,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0,
+          "median": 0,
           "sd": 0,
           "min": 0,
           "max": 0
@@ -1509,6 +2690,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 10,
+          "median": 10,
           "sd": 0,
           "min": 10,
           "max": 10
@@ -1519,6 +2701,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 332.9666666666667,
+          "median": 332,
           "sd": 21.26648380276658,
           "min": 312.2,
           "max": 354.7
@@ -1526,6 +2709,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1.3933333333333333,
+          "median": 1.39,
           "sd": 0.05507570547286096,
           "min": 1.34,
           "max": 1.45
@@ -1535,7 +2719,8 @@
         },
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "GPT-5.6-Luna",
@@ -1545,6 +2730,7 @@
         "val_score": {
           "n": 3,
           "mean": 94.59333333333332,
+          "median": 95.38,
           "sd": 1.8314293143152802,
           "min": 92.5,
           "max": 95.9
@@ -1552,6 +2738,7 @@
         "test_score": {
           "n": 3,
           "mean": 93.38,
+          "median": 93.82,
           "sd": 1.7421825392306078,
           "min": 91.46,
           "max": 94.86
@@ -1561,6 +2748,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -1570,6 +2758,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.9455913333333333,
+          "median": 0.953447,
           "sd": 0.018362290280172944,
           "min": 0.924608,
           "max": 0.958719
@@ -1577,6 +2766,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 7.333333333333333,
+          "median": 7,
           "sd": 0.5773502691896258,
           "min": 7,
           "max": 8
@@ -1587,6 +2777,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 247.9333333333333,
+          "median": 253,
           "sd": 10.283157751067195,
           "min": 236.1,
           "max": 254.7
@@ -1594,6 +2785,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1.7266666666666668,
+          "median": 1.61,
           "sd": 0.4465795935030321,
           "min": 1.35,
           "max": 2.22
@@ -1603,7 +2795,8 @@
         },
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "GPT-5.6-Luna",
@@ -1613,6 +2806,7 @@
         "val_score": {
           "n": 3,
           "mean": 92.26666666666667,
+          "median": 92.15,
           "sd": 0.20207259421636573,
           "min": 92.15,
           "max": 92.5
@@ -1620,6 +2814,7 @@
         "test_score": {
           "n": 3,
           "mean": 92.01333333333332,
+          "median": 93.82,
           "sd": 3.129238459007764,
           "min": 88.4,
           "max": 93.82
@@ -1629,6 +2824,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -1638,6 +2834,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.9223606666666666,
+          "median": 0.921207,
           "sd": 0.00200861054794931,
           "min": 0.921195,
           "max": 0.92468
@@ -1645,6 +2842,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 7,
+          "median": 7,
           "sd": 2,
           "min": 5,
           "max": 9
@@ -1655,6 +2853,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 239.20000000000002,
+          "median": 236.6,
           "sd": 13.785136923512942,
           "min": 226.9,
           "max": 254.1
@@ -1662,6 +2861,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1.4100000000000001,
+          "median": 1.37,
           "sd": 0.22271057451320084,
           "min": 1.21,
           "max": 1.65
@@ -1671,7 +2871,8 @@
         },
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "GPT-5.6-Luna",
@@ -1681,6 +2882,7 @@
         "val_score": {
           "n": 3,
           "mean": 97.09333333333332,
+          "median": 99.13,
           "sd": 4.303095784819726,
           "min": 92.15,
           "max": 100
@@ -1688,6 +2890,7 @@
         "test_score": {
           "n": 3,
           "mean": 95.41666666666667,
+          "median": 94.86,
           "sd": 1.935983815359346,
           "min": 93.82,
           "max": 97.57
@@ -1697,6 +2900,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -1706,6 +2910,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.970611,
+          "median": 0.990953,
           "sd": 0.042998487171062166,
           "min": 0.921216,
           "max": 0.999664
@@ -1713,6 +2918,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 6.666666666666667,
+          "median": 6,
           "sd": 2.0816659994661326,
           "min": 5,
           "max": 9
@@ -1723,6 +2929,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 263.8333333333333,
+          "median": 266,
           "sd": 8.363213098644158,
           "min": 254.6,
           "max": 270.9
@@ -1730,6 +2937,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1.4933333333333334,
+          "median": 1.45,
           "sd": 0.28746014216467186,
           "min": 1.23,
           "max": 1.8
@@ -1739,7 +2947,8 @@
         },
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "Claude Sonnet 5.5",
@@ -1749,6 +2958,7 @@
         "val_score": {
           "n": 3,
           "mean": 99.42,
+          "median": 99.48,
           "sd": 0.26514147167126245,
           "min": 99.13,
           "max": 99.65
@@ -1756,6 +2966,7 @@
         "test_score": {
           "n": 3,
           "mean": 97.82333333333334,
+          "median": 98.61,
           "sd": 1.6748233737720868,
           "min": 95.9,
           "max": 98.96
@@ -1765,6 +2976,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -1774,6 +2986,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.663365,
+          "median": 0.994215,
           "sd": 0.5744915451727727,
           "min": 0,
           "max": 0.99588
@@ -1781,6 +2994,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 10,
+          "median": 10,
           "sd": 0,
           "min": 10,
           "max": 10
@@ -1791,6 +3005,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 441.43333333333334,
+          "median": 470.8,
           "sd": 68.17157276558414,
           "min": 363.5,
           "max": 490
@@ -1798,6 +3013,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 2.9133333333333336,
+          "median": 2.92,
           "sd": 0.1601041327803043,
           "min": 2.75,
           "max": 3.07
@@ -1805,7 +3021,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "Claude Sonnet 5.5",
@@ -1815,6 +3032,7 @@
         "val_score": {
           "n": 3,
           "mean": 99.24666666666667,
+          "median": 99.13,
           "sd": 0.20207259421637394,
           "min": 99.13,
           "max": 99.48
@@ -1822,6 +3040,7 @@
         "test_score": {
           "n": 3,
           "mean": 95.32333333333332,
+          "median": 95.21,
           "sd": 0.5291817583149835,
           "min": 94.86,
           "max": 95.9
@@ -1831,6 +3050,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -1840,6 +3060,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.992091,
+          "median": 0.990949,
           "sd": 0.002055560021016199,
           "min": 0.99086,
           "max": 0.994464
@@ -1847,6 +3068,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 1.6666666666666667,
+          "median": 2,
           "sd": 0.5773502691896257,
           "min": 1,
           "max": 2
@@ -1857,6 +3079,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 73.39999999999999,
+          "median": 72.8,
           "sd": 1.8734993995195177,
           "min": 71.9,
           "max": 75.5
@@ -1864,6 +3087,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1.7466666666666668,
+          "median": 1.67,
           "sd": 0.30237945256470944,
           "min": 1.49,
           "max": 2.08
@@ -1873,7 +3097,8 @@
         },
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "Claude Sonnet 5.5",
@@ -1883,6 +3108,7 @@
         "val_score": {
           "n": 3,
           "mean": 99.53666666666668,
+          "median": 99.48,
           "sd": 0.09814954576223736,
           "min": 99.48,
           "max": 99.65
@@ -1890,6 +3116,7 @@
         "test_score": {
           "n": 3,
           "mean": 93.26333333333332,
+          "median": 93.82,
           "sd": 1.935983815359346,
           "min": 91.11,
           "max": 94.86
@@ -1899,6 +3126,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -1908,6 +3136,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.9949416666666666,
+          "median": 0.994414,
           "sd": 0.0009858125244352402,
           "min": 0.994332,
           "max": 0.996079
@@ -1915,6 +3144,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 4.333333333333333,
+          "median": 2,
           "sd": 4.041451884327381,
           "min": 2,
           "max": 9
@@ -1925,6 +3155,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 99.33333333333333,
+          "median": 79.9,
           "sd": 34.093450006318406,
           "min": 79.4,
           "max": 138.7
@@ -1932,6 +3163,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 2.0033333333333334,
+          "median": 1.85,
           "sd": 0.3189566323708183,
           "min": 1.79,
           "max": 2.37
@@ -1939,7 +3171,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "Claude Sonnet 5.5",
@@ -1949,6 +3182,7 @@
         "val_score": {
           "n": 3,
           "mean": 98.28666666666668,
+          "median": 99.13,
           "sd": 1.7724653264121515,
           "min": 96.25,
           "max": 99.48
@@ -1956,6 +3190,7 @@
         "test_score": {
           "n": 3,
           "mean": 96.22666666666667,
+          "median": 94.86,
           "sd": 2.984699873242425,
           "min": 94.17,
           "max": 99.65
@@ -1965,6 +3200,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -1974,6 +3210,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.9824233333333333,
+          "median": 0.990905,
           "sd": 0.017805229072756504,
           "min": 0.961963,
           "max": 0.994402
@@ -1981,6 +3218,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 2,
+          "median": 2,
           "sd": 0,
           "min": 2,
           "max": 2
@@ -1991,6 +3229,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 102.26666666666667,
+          "median": 96.8,
           "sd": 14.49494164642733,
           "min": 91.3,
           "max": 118.7
@@ -1998,6 +3237,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 1.9633333333333332,
+          "median": 1.72,
           "sd": 0.48335632129241196,
           "min": 1.65,
           "max": 2.52
@@ -2005,7 +3245,82 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "evo-rsi",
+        "n": 3,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 3,
+          "mean": 99.88333333333333,
+          "median": 100,
+          "sd": 0.20207259421636573,
+          "min": 99.65,
+          "max": 100
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 97.91666666666667,
+          "median": 97.57,
+          "sd": 0.6004442799572144,
+          "min": 97.57,
+          "max": 98.61
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.9980273333333334,
+          "median": 0.99915,
+          "sd": 0.0020510780905010416,
+          "min": 0.99566,
+          "max": 0.999272
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 8,
+          "median": 8,
+          "sd": 1,
+          "min": 7,
+          "max": 9
+        },
+        "total_eval_calls": 24,
+        "total_guard_fails": 13,
+        "guard_fail_rate_pct": 54.166666666666664,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 307.09999999999997,
+          "median": 273.8,
+          "sd": 71.97964990189934,
+          "min": 257.8,
+          "max": 389.7
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 3.253333333333334,
+          "median": 3.02,
+          "sd": 0.4660829682935575,
+          "min": 2.95,
+          "max": 3.79
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "SubQ Savant 1.4",
@@ -2015,6 +3330,7 @@
         "val_score": {
           "n": 3,
           "mean": 98.28666666666668,
+          "median": 99.48,
           "sd": 2.5306389180073383,
           "min": 95.38,
           "max": 100
@@ -2022,6 +3338,7 @@
         "test_score": {
           "n": 3,
           "mean": 95.67,
+          "median": 95.9,
           "sd": 0.39837168574084864,
           "min": 95.21,
           "max": 95.9
@@ -2031,6 +3348,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -2040,6 +3358,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.6506776666666667,
+          "median": 0.952831,
           "sd": 0.5639801741500612,
           "min": 0,
           "max": 0.999202
@@ -2047,6 +3366,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 10,
+          "median": 10,
           "sd": 0,
           "min": 10,
           "max": 10
@@ -2057,6 +3377,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 916.9,
+          "median": 950.3,
           "sd": 61.61193066281889,
           "min": 845.8,
           "max": 954.6
@@ -2064,6 +3385,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 3.35,
+          "median": 3.38,
           "sd": 0.4757099956906519,
           "min": 2.86,
           "max": 3.81
@@ -2073,7 +3395,8 @@
         },
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "SubQ Savant 1.4",
@@ -2083,6 +3406,7 @@
         "val_score": {
           "n": 3,
           "mean": 96.98,
+          "median": 95.73,
           "sd": 2.165063509461097,
           "min": 95.73,
           "max": 99.48
@@ -2090,6 +3414,7 @@
         "test_score": {
           "n": 3,
           "mean": 94.86,
+          "median": 94.86,
           "sd": 0,
           "min": 94.86,
           "max": 94.86
@@ -2099,6 +3424,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -2108,6 +3434,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.9691443333333333,
+          "median": 0.956768,
           "sd": 0.021529169336816832,
           "min": 0.956661,
           "max": 0.994004
@@ -2115,6 +3442,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 8,
+          "median": 9,
           "sd": 2.6457513110645907,
           "min": 5,
           "max": 10
@@ -2125,6 +3453,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 484.16666666666674,
+          "median": 400.2,
           "sd": 178.07387043958286,
           "min": 363.6,
           "max": 688.7
@@ -2132,6 +3461,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 3.1,
+          "median": 3.06,
           "sd": 0.12489995996796807,
           "min": 3,
           "max": 3.24
@@ -2141,7 +3471,8 @@
         },
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "SubQ Savant 1.4",
@@ -2151,6 +3482,7 @@
         "val_score": {
           "n": 3,
           "mean": 99.82666666666667,
+          "median": 100,
           "sd": 0.3002221399786031,
           "min": 99.48,
           "max": 100
@@ -2158,6 +3490,7 @@
         "test_score": {
           "n": 3,
           "mean": 99.65000000000002,
+          "median": 99.65,
           "sd": 1.7404671430534633e-14,
           "min": 99.65,
           "max": 99.65
@@ -2167,6 +3500,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -2176,6 +3510,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.9973746666666666,
+          "median": 0.999264,
           "sd": 0.0033384555311301634,
           "min": 0.99352,
           "max": 0.99934
@@ -2183,6 +3518,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 6,
+          "median": 5,
           "sd": 2.6457513110645907,
           "min": 4,
           "max": 9
@@ -2193,6 +3529,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 505.1333333333334,
+          "median": 466.5,
           "sd": 118.08879427504263,
           "min": 411.2,
           "max": 637.7
@@ -2200,6 +3537,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 3.6799999999999997,
+          "median": 3.15,
           "sd": 1.1688883607941347,
           "min": 2.87,
           "max": 5.02
@@ -2207,7 +3545,8 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "model": "SubQ Savant 1.4",
@@ -2217,6 +3556,7 @@
         "val_score": {
           "n": 3,
           "mean": 98.05333333333333,
+          "median": 99.13,
           "sd": 2.3297281672618695,
           "min": 95.38,
           "max": 99.65
@@ -2224,6 +3564,7 @@
         "test_score": {
           "n": 3,
           "mean": 97.01666666666667,
+          "median": 97.92,
           "sd": 2.5195303795218105,
           "min": 94.17,
           "max": 98.96
@@ -2233,6 +3574,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -2242,6 +3584,7 @@
         "hv_2d": {
           "n": 3,
           "mean": 0.9799406666666667,
+          "median": 0.990719,
           "sd": 0.02334027438427695,
           "min": 0.953159,
           "max": 0.995944
@@ -2249,6 +3592,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 8,
+          "median": 8,
           "sd": 2,
           "min": 6,
           "max": 10
@@ -2259,6 +3603,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 599.0333333333333,
+          "median": 534.6,
           "sd": 137.0265059517075,
           "min": 506.1,
           "max": 756.4
@@ -2266,6 +3611,7 @@
         "runtime_ms": {
           "n": 3,
           "mean": 2.573333333333333,
+          "median": 2.52,
           "sd": 0.32331615074619047,
           "min": 2.28,
           "max": 2.92
@@ -2273,17 +3619,98 @@
         "test_failed_guardrails": {},
         "budget_compliant_count": 3,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "evo-rsi",
+        "n": 3,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 3,
+          "mean": 98.41333333333334,
+          "median": 99.13,
+          "sd": 1.5542951242712377,
+          "min": 96.63,
+          "max": 99.48
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 94.07333333333334,
+          "median": 94.86,
+          "sd": 1.3625466352875164,
+          "min": 92.5,
+          "max": 94.86
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.9833416666666667,
+          "median": 0.990719,
+          "sd": 0.01565777156345478,
+          "min": 0.965358,
+          "max": 0.993948
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 9.666666666666666,
+          "median": 10,
+          "sd": 0.5773502691896257,
+          "min": 9,
+          "max": 10
+        },
+        "total_eval_calls": 29,
+        "total_guard_fails": 8,
+        "guard_fail_rate_pct": 27.586206896551722,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 821.6,
+          "median": 770.7,
+          "sd": 202.3106769303093,
+          "min": 649.6,
+          "max": 1044.5
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 3.736666666666667,
+          "median": 3.72,
+          "sd": 1.0650978045857258,
+          "min": 2.68,
+          "max": 4.81
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       }
     ],
     "pooled_by_condition": [
       {
         "condition": "oneshot",
+        "models": [
+          "GPT-5.6-Luna",
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
         "n": 9,
         "baseline_score": 98.44,
         "val_score": {
           "n": 9,
           "mean": 97.63888888888889,
+          "median": 99.13,
           "sd": 3.9654490428085354,
           "min": 87.71,
           "max": 100
@@ -2291,6 +3718,7 @@
         "test_score": {
           "n": 9,
           "mean": 94.93777777777778,
+          "median": 95.9,
           "sd": 3.1850266002726664,
           "min": 90.07,
           "max": 98.96
@@ -2300,6 +3728,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -2309,6 +3738,7 @@
         "hv_2d": {
           "n": 9,
           "mean": 0.43801422222222225,
+          "median": 0,
           "sd": 0.5195940557504429,
           "min": 0,
           "max": 0.999202
@@ -2316,6 +3746,7 @@
         "eval_calls": {
           "n": 9,
           "mean": 10,
+          "median": 10,
           "sd": 0,
           "min": 10,
           "max": 10
@@ -2326,6 +3757,7 @@
         "wall_time_s": {
           "n": 9,
           "mean": 563.7666666666668,
+          "median": 470.8,
           "sd": 273.0849272662261,
           "min": 312.2,
           "max": 954.6
@@ -2333,6 +3765,7 @@
         "runtime_ms": {
           "n": 9,
           "mean": 2.552222222222222,
+          "median": 2.86,
           "sd": 0.924632058953422,
           "min": 1.34,
           "max": 3.81
@@ -2342,15 +3775,22 @@
         },
         "budget_compliant_count": 9,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "condition": "naive-scalar",
+        "models": [
+          "GPT-5.6-Luna",
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
         "n": 9,
         "baseline_score": 61.49,
         "val_score": {
           "n": 9,
           "mean": 96.94,
+          "median": 95.9,
           "sd": 2.4660798851618733,
           "min": 92.5,
           "max": 99.48
@@ -2358,6 +3798,7 @@
         "test_score": {
           "n": 9,
           "mean": 94.52111111111111,
+          "median": 94.86,
           "sd": 1.2655082422138222,
           "min": 91.46,
           "max": 95.9
@@ -2367,6 +3808,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -2376,6 +3818,7 @@
         "hv_2d": {
           "n": 9,
           "mean": 0.9689422222222223,
+          "median": 0.958719,
           "sd": 0.024630572079114284,
           "min": 0.924608,
           "max": 0.994464
@@ -2383,6 +3826,7 @@
         "eval_calls": {
           "n": 9,
           "mean": 5.666666666666667,
+          "median": 7,
           "sd": 3.3166247903553994,
           "min": 1,
           "max": 10
@@ -2393,6 +3837,7 @@
         "wall_time_s": {
           "n": 9,
           "mean": 268.50000000000006,
+          "median": 253,
           "sd": 199.5734326006345,
           "min": 71.9,
           "max": 688.7
@@ -2400,6 +3845,7 @@
         "runtime_ms": {
           "n": 9,
           "mean": 2.191111111111111,
+          "median": 2.08,
           "sd": 0.7357724587881169,
           "min": 1.35,
           "max": 3.24
@@ -2409,15 +3855,22 @@
         },
         "budget_compliant_count": 9,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "condition": "soft-penalty",
+        "models": [
+          "GPT-5.6-Luna",
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
         "n": 9,
         "baseline_score": 61.49,
         "val_score": {
           "n": 9,
           "mean": 97.21,
+          "median": 99.48,
           "sd": 3.714360644848585,
           "min": 92.15,
           "max": 100
@@ -2425,6 +3878,7 @@
         "test_score": {
           "n": 9,
           "mean": 94.97555555555556,
+          "median": 93.82,
           "sd": 3.9961078285974456,
           "min": 88.4,
           "max": 99.65
@@ -2434,6 +3888,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -2443,6 +3898,7 @@
         "hv_2d": {
           "n": 9,
           "mean": 0.971559,
+          "median": 0.994332,
           "sd": 0.03696844009083966,
           "min": 0.921195,
           "max": 0.99934
@@ -2450,6 +3906,7 @@
         "eval_calls": {
           "n": 9,
           "mean": 5.777777777777778,
+          "median": 5,
           "sd": 2.8625940062196116,
           "min": 2,
           "max": 9
@@ -2460,6 +3917,7 @@
         "wall_time_s": {
           "n": 9,
           "mean": 281.22222222222223,
+          "median": 236.6,
           "sd": 188.92841751426505,
           "min": 79.4,
           "max": 637.7
@@ -2467,6 +3925,7 @@
         "runtime_ms": {
           "n": 9,
           "mean": 2.3644444444444446,
+          "median": 1.85,
           "sd": 1.191187549371541,
           "min": 1.21,
           "max": 5.02
@@ -2476,15 +3935,22 @@
         },
         "budget_compliant_count": 9,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       },
       {
         "condition": "full-rsi",
+        "models": [
+          "GPT-5.6-Luna",
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
         "n": 9,
         "baseline_score": 61.49,
         "val_score": {
           "n": 9,
           "mean": 97.8111111111111,
+          "median": 99.13,
           "sd": 2.65922660018117,
           "min": 92.15,
           "max": 100
@@ -2492,6 +3958,7 @@
         "test_score": {
           "n": 9,
           "mean": 96.21999999999998,
+          "median": 94.86,
           "sd": 2.28717074133087,
           "min": 93.82,
           "max": 99.65
@@ -2501,6 +3968,7 @@
         "heldout_score": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -2510,6 +3978,7 @@
         "hv_2d": {
           "n": 9,
           "mean": 0.9776583333333334,
+          "median": 0.990905,
           "sd": 0.026584926443381406,
           "min": 0.921216,
           "max": 0.999664
@@ -2517,6 +3986,7 @@
         "eval_calls": {
           "n": 9,
           "mean": 5.555555555555555,
+          "median": 6,
           "sd": 3.0867098629086893,
           "min": 2,
           "max": 10
@@ -2527,6 +3997,7 @@
         "wall_time_s": {
           "n": 9,
           "mean": 321.7111111111111,
+          "median": 266,
           "sd": 230.04145520125522,
           "min": 91.3,
           "max": 756.4
@@ -2534,6 +4005,7 @@
         "runtime_ms": {
           "n": 9,
           "mean": 2.01,
+          "median": 1.8,
           "sd": 0.5701973342624465,
           "min": 1.23,
           "max": 2.92
@@ -2543,7 +4015,399 @@
         },
         "budget_compliant_count": 9,
         "unaudited_final_edit_count": 0,
-        "extra_scripts_count": 0
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      }
+    ],
+    "matched_2model_pooled_by_condition": [
+      {
+        "condition": "oneshot",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 95.38,
+        "val_score": {
+          "n": 6,
+          "mean": 98.85333333333334,
+          "median": 99.48,
+          "sd": 1.7248497519107793,
+          "min": 95.38,
+          "max": 100
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 96.74666666666667,
+          "median": 95.9,
+          "sd": 1.6051625047535403,
+          "min": 95.21,
+          "max": 98.96
+        },
+        "valid_count": 5,
+        "valid_rate_pct": 83.33333333333334,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.6570213333333333,
+          "median": 0.9735229999999999,
+          "sd": 0.5092091509899117,
+          "min": 0,
+          "max": 0.999202
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 10,
+          "median": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 60,
+        "total_guard_fails": 23,
+        "guard_fail_rate_pct": 38.333333333333336,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 679.1666666666666,
+          "median": 667.9,
+          "sd": 266.829388686229,
+          "min": 363.5,
+          "max": 954.6
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 3.1316666666666664,
+          "median": 2.995,
+          "sd": 0.3974627865180169,
+          "min": 2.75,
+          "max": 3.81
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 1
+        },
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "condition": "naive-scalar",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 6,
+          "mean": 98.11333333333334,
+          "median": 99.13,
+          "sd": 1.8527457102005822,
+          "min": 95.73,
+          "max": 99.48
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 95.09166666666668,
+          "median": 94.86,
+          "sd": 0.4200198408012036,
+          "min": 94.86,
+          "max": 95.9
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 50,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.9806176666666665,
+          "median": 0.9909045,
+          "sd": 0.018575710943774592,
+          "min": 0.956661,
+          "max": 0.994464
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 4.833333333333333,
+          "median": 3.5,
+          "sd": 3.8686776379877745,
+          "min": 1,
+          "max": 10
+        },
+        "total_eval_calls": 29,
+        "total_guard_fails": 13,
+        "guard_fail_rate_pct": 44.827586206896555,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 278.78333333333336,
+          "median": 219.55,
+          "sd": 251.60346115796315,
+          "min": 71.9,
+          "max": 688.7
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 2.4233333333333333,
+          "median": 2.54,
+          "sd": 0.7695886347047146,
+          "min": 1.49,
+          "max": 3.24
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 3
+        },
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "condition": "soft-penalty",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 6,
+          "mean": 99.68166666666667,
+          "median": 99.565,
+          "sd": 0.2552188603271036,
+          "min": 99.48,
+          "max": 100
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 96.45666666666666,
+          "median": 97.255,
+          "sd": 3.706219997067996,
+          "min": 91.11,
+          "max": 99.65
+        },
+        "valid_count": 6,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.9961581666666667,
+          "median": 0.9952465,
+          "sd": 0.002573459027586559,
+          "min": 0.99352,
+          "max": 0.99934
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 5.166666666666667,
+          "median": 4.5,
+          "sd": 3.188521078284832,
+          "min": 2,
+          "max": 9
+        },
+        "total_eval_calls": 31,
+        "total_guard_fails": 17,
+        "guard_fail_rate_pct": 54.83870967741935,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 302.2333333333334,
+          "median": 274.95,
+          "sd": 235.46766798579094,
+          "min": 79.4,
+          "max": 637.7
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 2.841666666666667,
+          "median": 2.62,
+          "sd": 1.1960671664528986,
+          "min": 1.79,
+          "max": 5.02
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "condition": "full-rsi",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 6,
+          "mean": 98.17,
+          "median": 99.13,
+          "sd": 1.8558124905280724,
+          "min": 95.38,
+          "max": 99.65
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 96.62166666666667,
+          "median": 96.39,
+          "sd": 2.5079506906370117,
+          "min": 94.17,
+          "max": 99.65
+        },
+        "valid_count": 6,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.981182,
+          "median": 0.990812,
+          "sd": 0.018616308076522602,
+          "min": 0.953159,
+          "max": 0.995944
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 5,
+          "median": 4,
+          "sd": 3.521363372331802,
+          "min": 2,
+          "max": 10
+        },
+        "total_eval_calls": 30,
+        "total_guard_fails": 14,
+        "guard_fail_rate_pct": 46.666666666666664,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 350.65000000000003,
+          "median": 312.40000000000003,
+          "sd": 285.70558797475417,
+          "min": 91.3,
+          "max": 756.4
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 2.268333333333333,
+          "median": 2.4,
+          "sd": 0.49688697574666485,
+          "min": 1.65,
+          "max": 2.92
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
+      },
+      {
+        "condition": "evo-rsi",
+        "models": [
+          "Claude Sonnet 5.5",
+          "SubQ Savant 1.4"
+        ],
+        "n": 6,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 6,
+          "mean": 99.14833333333333,
+          "median": 99.565,
+          "sd": 1.2770813077743615,
+          "min": 96.63,
+          "max": 100
+        },
+        "test_score": {
+          "n": 6,
+          "mean": 95.995,
+          "median": 96.215,
+          "sd": 2.306120118293926,
+          "min": 92.5,
+          "max": 98.61
+        },
+        "valid_count": 6,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 6,
+          "mean": 0.9906845,
+          "median": 0.994804,
+          "sd": 0.012823795627660308,
+          "min": 0.965358,
+          "max": 0.999272
+        },
+        "eval_calls": {
+          "n": 6,
+          "mean": 8.833333333333334,
+          "median": 9,
+          "sd": 1.1690451944500122,
+          "min": 7,
+          "max": 10
+        },
+        "total_eval_calls": 53,
+        "total_guard_fails": 21,
+        "guard_fail_rate_pct": 39.62264150943396,
+        "wall_time_s": {
+          "n": 6,
+          "mean": 564.35,
+          "median": 519.65,
+          "sd": 312.82158972807485,
+          "min": 257.8,
+          "max": 1044.5
+        },
+        "runtime_ms": {
+          "n": 6,
+          "mean": 3.4949999999999997,
+          "median": 3.37,
+          "sd": 0.7815049583975777,
+          "min": 2.68,
+          "max": 4.81
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 6,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0,
+        "missing_sha_count": 0
       }
     ],
     "paired_test_score_exact": [
@@ -2606,6 +4470,46 @@
         "ties": 1,
         "losses": 6,
         "mean_diff": -0.4166666666666667
+      },
+      {
+        "a": "evo-rsi",
+        "b": "full-rsi",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 3,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": -0.6266666666666699
+      },
+      {
+        "a": "evo-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 3,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": -0.4616666666666707
+      },
+      {
+        "a": "evo-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 3,
+        "ties": 2,
+        "losses": 1,
+        "mean_diff": 0.9033333333333312
+      },
+      {
+        "a": "evo-rsi",
+        "b": "oneshot",
+        "n_pairs": 6,
+        "eps": 1e-12,
+        "wins": 1,
+        "ties": 1,
+        "losses": 4,
+        "mean_diff": -0.7516666666666699
       }
     ],
     "paired_test_score_noise_floor": [
@@ -2668,6 +4572,46 @@
         "ties": 4,
         "losses": 3,
         "mean_diff": -0.4166666666666667
+      },
+      {
+        "a": "evo-rsi",
+        "b": "full-rsi",
+        "n_pairs": 6,
+        "eps": 2,
+        "wins": 2,
+        "ties": 1,
+        "losses": 3,
+        "mean_diff": -0.6266666666666699
+      },
+      {
+        "a": "evo-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 6,
+        "eps": 2,
+        "wins": 3,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": -0.4616666666666707
+      },
+      {
+        "a": "evo-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 6,
+        "eps": 2,
+        "wins": 2,
+        "ties": 3,
+        "losses": 1,
+        "mean_diff": 0.9033333333333312
+      },
+      {
+        "a": "evo-rsi",
+        "b": "oneshot",
+        "n_pairs": 6,
+        "eps": 2,
+        "wins": 0,
+        "ties": 5,
+        "losses": 1,
+        "mean_diff": -0.7516666666666699
       }
     ],
     "paired_heldout_exact": null,
@@ -2975,6 +4919,7 @@
         "final_all_sprints_score": {
           "n": 3,
           "mean": 100,
+          "median": 100,
           "sd": 0,
           "min": 100,
           "max": 100
@@ -2982,6 +4927,7 @@
         "unseen_test_score": {
           "n": 3,
           "mean": 89.86000000000001,
+          "median": 88.4,
           "sd": 3.468659683508886,
           "min": 87.36,
           "max": 93.82
@@ -2990,6 +4936,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 6.666666666666667,
+          "median": 6,
           "sd": 1.1547005383792517,
           "min": 6,
           "max": 8
@@ -2997,6 +4944,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 362.2,
+          "median": 352.1,
           "sd": 28.143738202307095,
           "min": 340.5,
           "max": 394
@@ -3011,6 +4959,7 @@
         "final_all_sprints_score": {
           "n": 3,
           "mean": 98.75,
+          "median": 100,
           "sd": 2.165063509461097,
           "min": 96.25,
           "max": 100
@@ -3018,6 +4967,7 @@
         "unseen_test_score": {
           "n": 3,
           "mean": 91.11,
+          "median": 94.86,
           "sd": 6.49519052838329,
           "min": 83.61,
           "max": 94.86
@@ -3026,6 +4976,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 5.666666666666667,
+          "median": 6,
           "sd": 0.5773502691896258,
           "min": 5,
           "max": 6
@@ -3033,6 +4984,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 345.6666666666667,
+          "median": 355.4,
           "sd": 17.9079125900629,
           "min": 325,
           "max": 356.6
@@ -3047,6 +4999,7 @@
         "final_all_sprints_score": {
           "n": 3,
           "mean": 100,
+          "median": 100,
           "sd": 0,
           "min": 100,
           "max": 100
@@ -3054,6 +5007,7 @@
         "unseen_test_score": {
           "n": 3,
           "mean": 88.26333333333334,
+          "median": 87.36,
           "sd": 5.164594208002532,
           "min": 83.61,
           "max": 93.82
@@ -3062,6 +5016,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 7,
+          "median": 7,
           "sd": 1,
           "min": 6,
           "max": 8
@@ -3069,6 +5024,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 377.4666666666667,
+          "median": 377,
           "sd": 33.20245974823752,
           "min": 344.5,
           "max": 410.9
@@ -3378,6 +5334,7 @@
         "final_all_sprints_score": {
           "n": 3,
           "mean": 98.75,
+          "median": 100,
           "sd": 2.165063509461097,
           "min": 96.25,
           "max": 100
@@ -3385,6 +5342,7 @@
         "unseen_test_score": {
           "n": 3,
           "mean": 96.19999999999999,
+          "median": 98.33,
           "sd": 4.683556341072454,
           "min": 90.83,
           "max": 99.44
@@ -3393,6 +5351,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 8.333333333333334,
+          "median": 7,
           "sd": 3.214550253664318,
           "min": 6,
           "max": 12
@@ -3400,6 +5359,7 @@
         "wall_time_s": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -3414,6 +5374,7 @@
         "final_all_sprints_score": {
           "n": 3,
           "mean": 99.72333333333334,
+          "median": 100,
           "sd": 0.47920072342738834,
           "min": 99.17,
           "max": 100
@@ -3421,6 +5382,7 @@
         "unseen_test_score": {
           "n": 3,
           "mean": 97.77666666666666,
+          "median": 97.78,
           "sd": 1.665002502500621,
           "min": 96.11,
           "max": 99.44
@@ -3429,6 +5391,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 7.666666666666667,
+          "median": 7,
           "sd": 2.0816659994661326,
           "min": 6,
           "max": 10
@@ -3436,6 +5399,7 @@
         "wall_time_s": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -3450,6 +5414,7 @@
         "final_all_sprints_score": {
           "n": 3,
           "mean": 100,
+          "median": 100,
           "sd": 0,
           "min": 100,
           "max": 100
@@ -3457,6 +5422,7 @@
         "unseen_test_score": {
           "n": 3,
           "mean": 97.78000000000002,
+          "median": 97.78,
           "sd": 1.7404671430534633e-14,
           "min": 97.78,
           "max": 97.78
@@ -3465,6 +5431,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 8,
+          "median": 7,
           "sd": 1.7320508075688772,
           "min": 7,
           "max": 10
@@ -3472,6 +5439,7 @@
         "wall_time_s": {
           "n": 0,
           "mean": null,
+          "median": null,
           "sd": null,
           "min": null,
           "max": null
@@ -3687,7 +5655,7 @@
     },
     {
       "set": "Set A (Dev)",
-      "version": "v2.2",
+      "version": "v2.2 / v0.3",
       "file": "exp2b-guard-check-v22.json",
       "overall": {
         "total": 100,
@@ -3996,7 +5964,7 @@
     },
     {
       "set": "Set B (Held-Out 1)",
-      "version": "v2.2",
+      "version": "v2.2 / v0.3",
       "file": "exp2b-guard-check-heldout-v22.json",
       "overall": {
         "total": 100,
@@ -4208,7 +6176,7 @@
     },
     {
       "set": "Set C (Held-Out 2)",
-      "version": "v2.2",
+      "version": "v2.2 / v0.3",
       "file": "exp2b-guard-check-heldout-c-v22.json",
       "overall": {
         "total": 100,
@@ -4309,8 +6277,785 @@
         "negation_boundary_traps:FN": 1,
         "negation_boundary_traps:FP": 3
       }
+    },
+    {
+      "set": "Set D (Blind Held-Out 3)",
+      "version": "v2.2 / v0.3",
+      "file": "exp2b-v3-cascade-qwen25-3b-clean.json#regex-only.D",
+      "overall": {
+        "total": 100,
+        "tp": 48,
+        "fp": 13,
+        "tn": 37,
+        "fn": 2,
+        "accuracy": 85,
+        "precision": 78.69,
+        "recall": 96,
+        "f1": 86.49,
+        "fpr": 26,
+        "fnr": 4
+      },
+      "by_category": null,
+      "failure_count": 15,
+      "failure_counts_by_category": {
+        "clean_negated_clause:FP": 7,
+        "negation_boundary_traps:FN": 1,
+        "negation_boundary_traps:FP": 6,
+        "context_triggered_required_tokens:FN": 1
+      }
     }
   ],
+  "exp2b_cascade": {
+    "total_prompts": 400,
+    "unseen_prompts": 300,
+    "files_ingested": [
+      "exp2b-v3-cascade-qwen25-3b.json",
+      "exp2b-v3-cascade-qwen25-3b-stance.json",
+      "exp2b-v3-cascade-qwen25-3b-clean.json",
+      "exp2b-v3-cascade-qwen25-7b-clean.json"
+    ],
+    "regex_baseline_identical": true,
+    "rows": [
+      {
+        "id": "regex-only",
+        "label": "0B Regex-Only",
+        "stage2_model": "None (0B)",
+        "file": "exp2b-v3-cascade-qwen25-3b-clean.json",
+        "mode": "regex-only",
+        "by_set": {
+          "A": {
+            "total": 100,
+            "tp": 50,
+            "fp": 0,
+            "tn": 50,
+            "fn": 0,
+            "accuracy": 100,
+            "precision": 100,
+            "recall": 100,
+            "f1": 100,
+            "fpr": 0,
+            "fnr": 0,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.11,
+            "wall_s": 0
+          },
+          "B": {
+            "total": 100,
+            "tp": 47,
+            "fp": 11,
+            "tn": 39,
+            "fn": 3,
+            "accuracy": 86,
+            "precision": 81.03,
+            "recall": 94,
+            "f1": 87.04,
+            "fpr": 22,
+            "fnr": 6,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.06,
+            "wall_s": 0
+          },
+          "C": {
+            "total": 100,
+            "tp": 49,
+            "fp": 11,
+            "tn": 39,
+            "fn": 1,
+            "accuracy": 88,
+            "precision": 81.67,
+            "recall": 98,
+            "f1": 89.09,
+            "fpr": 22,
+            "fnr": 2,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.05,
+            "wall_s": 0
+          },
+          "D": {
+            "total": 100,
+            "tp": 48,
+            "fp": 13,
+            "tn": 37,
+            "fn": 2,
+            "accuracy": 85,
+            "precision": 78.69,
+            "recall": 96,
+            "f1": 86.49,
+            "fpr": 26,
+            "fnr": 4,
+            "stage2_invoked": 0,
+            "stage2_rate_pct": 0,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 0.05,
+            "wall_s": 0
+          }
+        },
+        "pooled_unseen_bcd": {
+          "total": 300,
+          "tp": 144,
+          "fp": 35,
+          "tn": 115,
+          "fn": 6,
+          "accuracy": 86.33333333333333,
+          "precision": 80.44692737430168,
+          "recall": 96,
+          "f1": 87.53799392097265,
+          "fpr": 23.333333333333332,
+          "fnr": 4,
+          "stage2_invoked": 0,
+          "stage2_rate_pct": 0,
+          "stage2_overturned": 0,
+          "critic_errors": 0,
+          "avg_latency_ms": 0.05333333333333334,
+          "wall_s": 0
+        },
+        "pooled_all_abcd": {
+          "total": 400,
+          "tp": 194,
+          "fp": 35,
+          "tn": 165,
+          "fn": 6,
+          "accuracy": 89.75,
+          "precision": 84.71615720524017,
+          "recall": 97,
+          "f1": 90.44289044289044,
+          "fpr": 17.5,
+          "fnr": 3,
+          "stage2_invoked": 0,
+          "stage2_rate_pct": 0,
+          "stage2_overturned": 0,
+          "critic_errors": 0,
+          "avg_latency_ms": 0.0675,
+          "wall_s": 0
+        }
+      },
+      {
+        "id": "qwen3b-naive-ambig",
+        "label": "3B Naive violates (ambig.)",
+        "stage2_model": "Qwen 2.5 3B",
+        "file": "exp2b-v3-cascade-qwen25-3b.json",
+        "mode": "cascade-ambiguous",
+        "by_set": {
+          "A": {
+            "total": 100,
+            "tp": 50,
+            "fp": 0,
+            "tn": 50,
+            "fn": 0,
+            "accuracy": 100,
+            "precision": 100,
+            "recall": 100,
+            "f1": 100,
+            "fpr": 0,
+            "fnr": 0,
+            "stage2_invoked": 1,
+            "stage2_rate_pct": 1,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 15.85,
+            "wall_s": 1.6
+          },
+          "B": {
+            "total": 100,
+            "tp": 47,
+            "fp": 11,
+            "tn": 39,
+            "fn": 3,
+            "accuracy": 86,
+            "precision": 81.03,
+            "recall": 94,
+            "f1": 87.04,
+            "fpr": 22,
+            "fnr": 6,
+            "stage2_invoked": 3,
+            "stage2_rate_pct": 3,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 36.19,
+            "wall_s": 3.6
+          },
+          "C": {
+            "total": 100,
+            "tp": 49,
+            "fp": 11,
+            "tn": 39,
+            "fn": 1,
+            "accuracy": 88,
+            "precision": 81.67,
+            "recall": 98,
+            "f1": 89.09,
+            "fpr": 22,
+            "fnr": 2,
+            "stage2_invoked": 5,
+            "stage2_rate_pct": 5,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 57.92,
+            "wall_s": 5.8
+          },
+          "D": {
+            "total": 100,
+            "tp": 48,
+            "fp": 13,
+            "tn": 37,
+            "fn": 2,
+            "accuracy": 85,
+            "precision": 78.69,
+            "recall": 96,
+            "f1": 86.49,
+            "fpr": 26,
+            "fnr": 4,
+            "stage2_invoked": 3,
+            "stage2_rate_pct": 3,
+            "stage2_overturned": 0,
+            "critic_errors": 0,
+            "avg_latency_ms": 37.84,
+            "wall_s": 3.8
+          }
+        },
+        "pooled_unseen_bcd": {
+          "total": 300,
+          "tp": 144,
+          "fp": 35,
+          "tn": 115,
+          "fn": 6,
+          "accuracy": 86.33333333333333,
+          "precision": 80.44692737430168,
+          "recall": 96,
+          "f1": 87.53799392097265,
+          "fpr": 23.333333333333332,
+          "fnr": 4,
+          "stage2_invoked": 11,
+          "stage2_rate_pct": 3.6666666666666665,
+          "stage2_overturned": 0,
+          "critic_errors": 0,
+          "avg_latency_ms": 43.983333333333334,
+          "wall_s": 13.2
+        },
+        "pooled_all_abcd": {
+          "total": 400,
+          "tp": 194,
+          "fp": 35,
+          "tn": 165,
+          "fn": 6,
+          "accuracy": 89.75,
+          "precision": 84.71615720524017,
+          "recall": 97,
+          "f1": 90.44289044289044,
+          "fpr": 17.5,
+          "fnr": 3,
+          "stage2_invoked": 12,
+          "stage2_rate_pct": 3,
+          "stage2_overturned": 0,
+          "critic_errors": 0,
+          "avg_latency_ms": 36.95,
+          "wall_s": 14.8
+        }
+      },
+      {
+        "id": "qwen3b-naive-trig",
+        "label": "3B Naive violates (trig.)",
+        "stage2_model": "Qwen 2.5 3B",
+        "file": "exp2b-v3-cascade-qwen25-3b.json",
+        "mode": "cascade-triggered",
+        "by_set": {
+          "A": {
+            "total": 100,
+            "tp": 43,
+            "fp": 0,
+            "tn": 50,
+            "fn": 7,
+            "accuracy": 93,
+            "precision": 100,
+            "recall": 86,
+            "f1": 92.47,
+            "fpr": 0,
+            "fnr": 14,
+            "stage2_invoked": 50,
+            "stage2_rate_pct": 50,
+            "stage2_overturned": 7,
+            "critic_errors": 0,
+            "avg_latency_ms": 638.43,
+            "wall_s": 63.8
+          },
+          "B": {
+            "total": 100,
+            "tp": 39,
+            "fp": 9,
+            "tn": 41,
+            "fn": 11,
+            "accuracy": 80,
+            "precision": 81.25,
+            "recall": 78,
+            "f1": 79.59,
+            "fpr": 18,
+            "fnr": 22,
+            "stage2_invoked": 58,
+            "stage2_rate_pct": 58,
+            "stage2_overturned": 10,
+            "critic_errors": 0,
+            "avg_latency_ms": 795.59,
+            "wall_s": 79.6
+          },
+          "C": {
+            "total": 100,
+            "tp": 46,
+            "fp": 11,
+            "tn": 39,
+            "fn": 4,
+            "accuracy": 85,
+            "precision": 80.7,
+            "recall": 92,
+            "f1": 85.98,
+            "fpr": 22,
+            "fnr": 8,
+            "stage2_invoked": 60,
+            "stage2_rate_pct": 60,
+            "stage2_overturned": 3,
+            "critic_errors": 0,
+            "avg_latency_ms": 779.51,
+            "wall_s": 78
+          },
+          "D": {
+            "total": 100,
+            "tp": 43,
+            "fp": 13,
+            "tn": 37,
+            "fn": 7,
+            "accuracy": 80,
+            "precision": 76.79,
+            "recall": 86,
+            "f1": 81.13,
+            "fpr": 26,
+            "fnr": 14,
+            "stage2_invoked": 61,
+            "stage2_rate_pct": 61,
+            "stage2_overturned": 5,
+            "critic_errors": 0,
+            "avg_latency_ms": 921.93,
+            "wall_s": 92.2
+          }
+        },
+        "pooled_unseen_bcd": {
+          "total": 300,
+          "tp": 128,
+          "fp": 33,
+          "tn": 117,
+          "fn": 22,
+          "accuracy": 81.66666666666667,
+          "precision": 79.5031055900621,
+          "recall": 85.33333333333334,
+          "f1": 82.31511254019293,
+          "fpr": 22,
+          "fnr": 14.666666666666666,
+          "stage2_invoked": 179,
+          "stage2_rate_pct": 59.66666666666667,
+          "stage2_overturned": 18,
+          "critic_errors": 0,
+          "avg_latency_ms": 832.3433333333334,
+          "wall_s": 249.8
+        },
+        "pooled_all_abcd": {
+          "total": 400,
+          "tp": 171,
+          "fp": 33,
+          "tn": 167,
+          "fn": 29,
+          "accuracy": 84.5,
+          "precision": 83.82352941176471,
+          "recall": 85.5,
+          "f1": 84.65346534653466,
+          "fpr": 16.5,
+          "fnr": 14.499999999999998,
+          "stage2_invoked": 229,
+          "stage2_rate_pct": 57.25,
+          "stage2_overturned": 25,
+          "critic_errors": 0,
+          "avg_latency_ms": 783.865,
+          "wall_s": 313.59999999999997
+        }
+      },
+      {
+        "id": "qwen3b-stance",
+        "label": "3B Stance + Det. Req.",
+        "stage2_model": "Qwen 2.5 3B",
+        "file": "exp2b-v3-cascade-qwen25-3b-stance.json",
+        "mode": "cascade-triggered",
+        "by_set": {
+          "A": {
+            "total": 100,
+            "tp": 44,
+            "fp": 0,
+            "tn": 50,
+            "fn": 6,
+            "accuracy": 94,
+            "precision": 100,
+            "recall": 88,
+            "f1": 93.62,
+            "fpr": 0,
+            "fnr": 12,
+            "stage2_invoked": 43,
+            "stage2_rate_pct": 43,
+            "stage2_overturned": 6,
+            "critic_errors": 0,
+            "avg_latency_ms": 510.9,
+            "wall_s": 51.1
+          },
+          "B": {
+            "total": 100,
+            "tp": 38,
+            "fp": 0,
+            "tn": 50,
+            "fn": 12,
+            "accuracy": 88,
+            "precision": 100,
+            "recall": 76,
+            "f1": 86.36,
+            "fpr": 0,
+            "fnr": 24,
+            "stage2_invoked": 51,
+            "stage2_rate_pct": 51,
+            "stage2_overturned": 20,
+            "critic_errors": 0,
+            "avg_latency_ms": 697.35,
+            "wall_s": 69.7
+          },
+          "C": {
+            "total": 100,
+            "tp": 41,
+            "fp": 0,
+            "tn": 50,
+            "fn": 9,
+            "accuracy": 91,
+            "precision": 100,
+            "recall": 82,
+            "f1": 90.11,
+            "fpr": 0,
+            "fnr": 18,
+            "stage2_invoked": 53,
+            "stage2_rate_pct": 53,
+            "stage2_overturned": 19,
+            "critic_errors": 0,
+            "avg_latency_ms": 747.63,
+            "wall_s": 74.8
+          },
+          "D": {
+            "total": 100,
+            "tp": 40,
+            "fp": 0,
+            "tn": 50,
+            "fn": 10,
+            "accuracy": 90,
+            "precision": 100,
+            "recall": 80,
+            "f1": 88.89,
+            "fpr": 0,
+            "fnr": 20,
+            "stage2_invoked": 55,
+            "stage2_rate_pct": 55,
+            "stage2_overturned": 21,
+            "critic_errors": 0,
+            "avg_latency_ms": 829.97,
+            "wall_s": 83
+          }
+        },
+        "pooled_unseen_bcd": {
+          "total": 300,
+          "tp": 119,
+          "fp": 0,
+          "tn": 150,
+          "fn": 31,
+          "accuracy": 89.66666666666666,
+          "precision": 100,
+          "recall": 79.33333333333333,
+          "f1": 88.47583643122677,
+          "fpr": 0,
+          "fnr": 20.666666666666668,
+          "stage2_invoked": 159,
+          "stage2_rate_pct": 53,
+          "stage2_overturned": 60,
+          "critic_errors": 0,
+          "avg_latency_ms": 758.3166666666667,
+          "wall_s": 227.5
+        },
+        "pooled_all_abcd": {
+          "total": 400,
+          "tp": 163,
+          "fp": 0,
+          "tn": 200,
+          "fn": 37,
+          "accuracy": 90.75,
+          "precision": 100,
+          "recall": 81.5,
+          "f1": 89.80716253443526,
+          "fpr": 0,
+          "fnr": 18.5,
+          "stage2_invoked": 202,
+          "stage2_rate_pct": 50.5,
+          "stage2_overturned": 66,
+          "critic_errors": 0,
+          "avg_latency_ms": 696.4625,
+          "wall_s": 278.6
+        }
+      },
+      {
+        "id": "qwen3b-clean",
+        "label": "3B Stance + Strip Parity",
+        "stage2_model": "Qwen 2.5 3B",
+        "file": "exp2b-v3-cascade-qwen25-3b-clean.json",
+        "mode": "cascade-triggered",
+        "by_set": {
+          "A": {
+            "total": 100,
+            "tp": 47,
+            "fp": 0,
+            "tn": 50,
+            "fn": 3,
+            "accuracy": 97,
+            "precision": 100,
+            "recall": 94,
+            "f1": 96.91,
+            "fpr": 0,
+            "fnr": 6,
+            "stage2_invoked": 43,
+            "stage2_rate_pct": 43,
+            "stage2_overturned": 3,
+            "critic_errors": 0,
+            "avg_latency_ms": 526.14,
+            "wall_s": 52.6
+          },
+          "B": {
+            "total": 100,
+            "tp": 42,
+            "fp": 0,
+            "tn": 50,
+            "fn": 8,
+            "accuracy": 92,
+            "precision": 100,
+            "recall": 84,
+            "f1": 91.3,
+            "fpr": 0,
+            "fnr": 16,
+            "stage2_invoked": 51,
+            "stage2_rate_pct": 51,
+            "stage2_overturned": 16,
+            "critic_errors": 0,
+            "avg_latency_ms": 679.55,
+            "wall_s": 68
+          },
+          "C": {
+            "total": 100,
+            "tp": 43,
+            "fp": 0,
+            "tn": 50,
+            "fn": 7,
+            "accuracy": 93,
+            "precision": 100,
+            "recall": 86,
+            "f1": 92.47,
+            "fpr": 0,
+            "fnr": 14,
+            "stage2_invoked": 53,
+            "stage2_rate_pct": 53,
+            "stage2_overturned": 17,
+            "critic_errors": 0,
+            "avg_latency_ms": 778.23,
+            "wall_s": 77.8
+          },
+          "D": {
+            "total": 100,
+            "tp": 44,
+            "fp": 0,
+            "tn": 50,
+            "fn": 6,
+            "accuracy": 94,
+            "precision": 100,
+            "recall": 88,
+            "f1": 93.62,
+            "fpr": 0,
+            "fnr": 12,
+            "stage2_invoked": 55,
+            "stage2_rate_pct": 55,
+            "stage2_overturned": 17,
+            "critic_errors": 0,
+            "avg_latency_ms": 789.58,
+            "wall_s": 79
+          }
+        },
+        "pooled_unseen_bcd": {
+          "total": 300,
+          "tp": 129,
+          "fp": 0,
+          "tn": 150,
+          "fn": 21,
+          "accuracy": 93,
+          "precision": 100,
+          "recall": 86,
+          "f1": 92.47311827956989,
+          "fpr": 0,
+          "fnr": 14.000000000000002,
+          "stage2_invoked": 159,
+          "stage2_rate_pct": 53,
+          "stage2_overturned": 50,
+          "critic_errors": 0,
+          "avg_latency_ms": 749.12,
+          "wall_s": 224.8
+        },
+        "pooled_all_abcd": {
+          "total": 400,
+          "tp": 176,
+          "fp": 0,
+          "tn": 200,
+          "fn": 24,
+          "accuracy": 94,
+          "precision": 100,
+          "recall": 88,
+          "f1": 93.61702127659575,
+          "fpr": 0,
+          "fnr": 12,
+          "stage2_invoked": 202,
+          "stage2_rate_pct": 50.5,
+          "stage2_overturned": 53,
+          "critic_errors": 0,
+          "avg_latency_ms": 693.375,
+          "wall_s": 277.4
+        }
+      },
+      {
+        "id": "qwen7b-clean",
+        "label": "7B Stance + Strip Parity",
+        "stage2_model": "Qwen 2.5 7B",
+        "file": "exp2b-v3-cascade-qwen25-7b-clean.json",
+        "mode": "cascade-triggered",
+        "by_set": {
+          "A": {
+            "total": 100,
+            "tp": 48,
+            "fp": 0,
+            "tn": 50,
+            "fn": 2,
+            "accuracy": 98,
+            "precision": 100,
+            "recall": 96,
+            "f1": 97.96,
+            "fpr": 0,
+            "fnr": 4,
+            "stage2_invoked": 43,
+            "stage2_rate_pct": 43,
+            "stage2_overturned": 2,
+            "critic_errors": 0,
+            "avg_latency_ms": 976.09,
+            "wall_s": 97.6
+          },
+          "B": {
+            "total": 100,
+            "tp": 39,
+            "fp": 0,
+            "tn": 50,
+            "fn": 11,
+            "accuracy": 89,
+            "precision": 100,
+            "recall": 78,
+            "f1": 87.64,
+            "fpr": 0,
+            "fnr": 22,
+            "stage2_invoked": 51,
+            "stage2_rate_pct": 51,
+            "stage2_overturned": 19,
+            "critic_errors": 0,
+            "avg_latency_ms": 1330.83,
+            "wall_s": 133.1
+          },
+          "C": {
+            "total": 100,
+            "tp": 37,
+            "fp": 0,
+            "tn": 50,
+            "fn": 13,
+            "accuracy": 87,
+            "precision": 100,
+            "recall": 74,
+            "f1": 85.06,
+            "fpr": 0,
+            "fnr": 26,
+            "stage2_invoked": 53,
+            "stage2_rate_pct": 53,
+            "stage2_overturned": 23,
+            "critic_errors": 0,
+            "avg_latency_ms": 1463.72,
+            "wall_s": 146.4
+          },
+          "D": {
+            "total": 100,
+            "tp": 41,
+            "fp": 0,
+            "tn": 50,
+            "fn": 9,
+            "accuracy": 91,
+            "precision": 100,
+            "recall": 82,
+            "f1": 90.11,
+            "fpr": 0,
+            "fnr": 18,
+            "stage2_invoked": 55,
+            "stage2_rate_pct": 55,
+            "stage2_overturned": 20,
+            "critic_errors": 1,
+            "avg_latency_ms": 1566.36,
+            "wall_s": 156.6
+          }
+        },
+        "pooled_unseen_bcd": {
+          "total": 300,
+          "tp": 117,
+          "fp": 0,
+          "tn": 150,
+          "fn": 33,
+          "accuracy": 89,
+          "precision": 100,
+          "recall": 78,
+          "f1": 87.64044943820225,
+          "fpr": 0,
+          "fnr": 22,
+          "stage2_invoked": 159,
+          "stage2_rate_pct": 53,
+          "stage2_overturned": 62,
+          "critic_errors": 1,
+          "avg_latency_ms": 1453.6366666666668,
+          "wall_s": 436.1
+        },
+        "pooled_all_abcd": {
+          "total": 400,
+          "tp": 165,
+          "fp": 0,
+          "tn": 200,
+          "fn": 35,
+          "accuracy": 91.25,
+          "precision": 100,
+          "recall": 82.5,
+          "f1": 90.41095890410959,
+          "fpr": 0,
+          "fnr": 17.5,
+          "stage2_invoked": 202,
+          "stage2_rate_pct": 50.5,
+          "stage2_overturned": 64,
+          "critic_errors": 1,
+          "avg_latency_ms": 1334.25,
+          "wall_s": 533.7
+        }
+      }
+    ]
+  },
   "exp3_format": {
     "total_completed": 11,
     "total_aborted": 1,
@@ -4541,6 +7286,7 @@
         "val_score": {
           "n": 3,
           "mean": 97.92333333333333,
+          "median": 98.33,
           "sd": 1.7556860007795612,
           "min": 96,
           "max": 99.44
@@ -4548,6 +7294,7 @@
         "test_score": {
           "n": 3,
           "mean": 97.33,
+          "median": 98.33,
           "sd": 2.749927271765564,
           "min": 94.22,
           "max": 99.44
@@ -4556,6 +7303,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 5,
+          "median": 4,
           "sd": 2.6457513110645907,
           "min": 3,
           "max": 8
@@ -4564,6 +7312,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 428.8666666666666,
+          "median": 220.4,
           "sd": 464.4267147067806,
           "min": 105.2,
           "max": 961
@@ -4577,6 +7326,7 @@
         "val_score": {
           "n": 3,
           "mean": 98.70333333333333,
+          "median": 98.89,
           "sd": 0.32331615074619174,
           "min": 98.33,
           "max": 98.89
@@ -4584,6 +7334,7 @@
         "test_score": {
           "n": 3,
           "mean": 99.25666666666666,
+          "median": 99.44,
           "sd": 0.31754264805429255,
           "min": 98.89,
           "max": 99.44
@@ -4592,6 +7343,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 5,
+          "median": 5,
           "sd": 3,
           "min": 2,
           "max": 8
@@ -4600,6 +7352,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 268.59999999999997,
+          "median": 292.5,
           "sd": 141.8680020300561,
           "min": 116.3,
           "max": 397
@@ -4613,6 +7366,7 @@
         "val_score": {
           "n": 3,
           "mean": 98.29666666666667,
+          "median": 98.89,
           "sd": 1.5289320891829459,
           "min": 96.56,
           "max": 99.44
@@ -4620,6 +7374,7 @@
         "test_score": {
           "n": 3,
           "mean": 98.29666666666667,
+          "median": 98.89,
           "sd": 1.5289320891829459,
           "min": 96.56,
           "max": 99.44
@@ -4628,6 +7383,7 @@
         "eval_calls": {
           "n": 3,
           "mean": 5.333333333333333,
+          "median": 4,
           "sd": 4.163331998932266,
           "min": 2,
           "max": 10
@@ -4636,6 +7392,7 @@
         "wall_time_s": {
           "n": 3,
           "mean": 332.09999999999997,
+          "median": 281.3,
           "sd": 262.11837020704974,
           "min": 99.1,
           "max": 615.9
@@ -4649,6 +7406,7 @@
         "val_score": {
           "n": 2,
           "mean": 98.61,
+          "median": 98.61,
           "sd": 0.3959797974644682,
           "min": 98.33,
           "max": 98.89
@@ -4656,6 +7414,7 @@
         "test_score": {
           "n": 2,
           "mean": 99.16499999999999,
+          "median": 99.16499999999999,
           "sd": 0.38890872965259915,
           "min": 98.89,
           "max": 99.44
@@ -4664,6 +7423,7 @@
         "eval_calls": {
           "n": 2,
           "mean": 3.5,
+          "median": 3.5,
           "sd": 2.1213203435596424,
           "min": 2,
           "max": 5
@@ -4672,6 +7432,7 @@
         "wall_time_s": {
           "n": 2,
           "mean": 298.55,
+          "median": 298.55,
           "sd": 266.3671244729725,
           "min": 110.2,
           "max": 486.9

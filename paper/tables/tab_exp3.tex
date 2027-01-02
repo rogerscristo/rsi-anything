@@ -4,7 +4,7 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Exp 3: Format and harness-tax ablation on \texttt{structured-extraction} (v2.2.0, seed 1, $B=10$). Static bytes measure harness/protocol text injected at session start. Note: \texttt{skill-only} runs \texttt{naive-scalar} without the \texttt{rsi} binary, whereas \texttt{cli}, \texttt{hybrid}, and \texttt{mcp-9tool} run \texttt{full-rsi}. One run (\texttt{GPT-5.6-Luna}, \texttt{mcp-9tool}) hit a mid-run provider quota abort after 6 eval calls (last raw score 96.56) and is excluded from pooled means. \texttt{mcp-9tool} used a stdio JSON-RPC bridge.}
+\caption{Exp~3: Format and harness-tax boundary on \texttt{structured-extraction} (\texttt{v22-exp3/}, seed~1, $B=10$; \texttt{tokens = null}). Static bytes measure session-start protocol/schema text; in \texttt{rsi-anything} v0.3.0, the 9-tool MCP schema was compacted from 10{,}138\,B to 6{,}112\,B ($-39.7\%$). Note: \texttt{skill-only} runs \texttt{naive-scalar} without the \texttt{rsi} binary, whereas \texttt{cli}, \texttt{hybrid}, and \texttt{mcp-9tool} run \texttt{full-rsi}. One run (\texttt{GPT-5.6-Luna}, \texttt{mcp-9tool}) hit a provider quota abort after 6 evals (last raw score 96.56) and is excluded from pooled means. \texttt{mcp-9tool} used a stdio JSON-RPC bridge.}
 \label{tab:exp3}
 \setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{llccccccc}
