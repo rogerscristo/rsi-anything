@@ -24,6 +24,7 @@ export function getWorkspacePaths(rootDir?: string): WorkspacePaths {
     rsiDir,
     configPath: path.join(rsiDir, "config.json"),
     bestConfigPath: path.join(rsiDir, "best_config.json"),
+    bestRepairPath: path.join(rsiDir, "best_repair.json"),
     defectsPath: path.join(rsiDir, "defects.json"),
     ledgerPath: path.join(rsiDir, "ledger.jsonl"),
     reviewsPath: path.join(rsiDir, "reviews.json"),

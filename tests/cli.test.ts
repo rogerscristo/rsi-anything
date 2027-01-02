@@ -237,4 +237,103 @@ console.log(JSON.stringify({ compositeScore: score, axes: { crispness: score }, 
     expect(cliGlobal.status).toBe(0);
     expect(JSON.parse(JSON.parse(cliGlobal.stdout).snippet).mcpServers["rsi-anything"].command).toBe("rsi");
   });
+
+  it("supports defect verify (with bare --non-circular), checkout, and compact rsi run State line", () => {
+    const policyPath = path.join(tmpDir, "policy.mjs");
+    fs.writeFileSync(policyPath, "export const v = 'init';\n", "utf8");
+
+    const init = runCli([
+      "init",
+      "--dir",
+      tmpDir,
+      "--template",
+      "evals",
+      "--track",
+      "policy.mjs",
+      "--json",
+    ]);
+    expect(init.status).toBe(0);
+
+    const add = runCli([
+      "defect",
+      "add",
+      "--dir",
+      tmpDir,
+      "--title",
+      "CLI verify test",
+      "--json",
+    ]);
+    expect(add.status).toBe(0);
+    const added = JSON.parse(add.stdout);
+
+    const verify = runCli([
+      "defect",
+      "verify",
+      added.id,
+      "--dir",
+      tmpDir,
+      "--gate",
+      "gate_x",
+      "--sweep-scope",
+      "policy.mjs",
+      "--non-circular",
+      "--evidence",
+      "all green",
+      "--note",
+      "verified in cli test",
+      "--json",
+    ]);
+    expect(verify.status).toBe(0);
+    const verified = JSON.parse(verify.stdout);
+    expect(verified.stage).toBe("verified");
+    expect(verified.alreadyVerified).toBe(false);
+    expect(verified.gateName).toBe("gate_x");
+    expect(verified.sweepScope).toBe("policy.mjs");
+    expect(verified.nonCircular).toBe(true);
+    expect(verified.verificationEvidence).toBe("all green");
+    expect(verified.history.map((h: { stage: string }) => h.stage)).toEqual([
+      "open",
+      "swept",
+      "guarded",
+      "gated",
+      "verified",
+    ]);
+
+    const verifyAgain = runCli(["defect", "verify", added.id, "--dir", tmpDir, "--json"]);
+    expect(verifyAgain.status).toBe(0);
+    expect(JSON.parse(verifyAgain.stdout).alreadyVerified).toBe(true);
+
+    const evalScript = path.join(tmpDir, "eval.mjs");
+    fs.writeFileSync(
+      evalScript,
+      `import fs from "node:fs";
+const src = fs.readFileSync("policy.mjs", "utf8");
+if (src.includes("init")) {
+  console.log(JSON.stringify({ compositeScore: 10, metrics: { runtime_ms: 100 }, guardrails: [{ name: "g1", passed: false }], bottlenecks: [] }));
+} else if (src.includes("good")) {
+  console.log(JSON.stringify({ compositeScore: 25, metrics: { runtime_ms: 80 }, guardrails: [{ name: "g1", passed: true }], bottlenecks: [] }));
+} else {
+  console.log(JSON.stringify({ compositeScore: 15, metrics: { runtime_ms: 90 }, guardrails: [{ name: "g1", passed: true }], bottlenecks: [] }));
+}`,
+      "utf8",
+    );
+
+    const r1 = runCli(["run", "--dir", tmpDir, "--baseline", "--exec", `node "${evalScript}"`]);
+    expect(r1.status).toBe(0);
+    expect(r1.stdout).toMatch(/State: best=none\(repair:1_failed\) \| open_defects=0 \| pareto_front=0/);
+
+    fs.writeFileSync(policyPath, "export const v = 'good';\n", "utf8");
+    const r2 = runCli(["run", "--dir", tmpDir, "--exec", `node "${evalScript}"`]);
+    expect(r2.status).toBe(0);
+    expect(r2.stdout).toMatch(/State: best=25\.0000 \| open_defects=0 \| pareto_front=1/);
+
+    const checkout1 = runCli(["checkout", "1", "--dir", tmpDir, "--json"]);
+    expect(checkout1.status).toBe(0);
+    expect(JSON.parse(checkout1.stdout).restoredFiles).toEqual(["policy.mjs"]);
+    expect(fs.readFileSync(policyPath, "utf8")).toBe("export const v = 'init';\n");
+
+    const checkoutBest = runCli(["checkout", "best", "--dir", tmpDir, "--json"]);
+    expect(checkoutBest.status).toBe(0);
+    expect(fs.readFileSync(policyPath, "utf8")).toBe("export const v = 'good';\n");
+  });
 });

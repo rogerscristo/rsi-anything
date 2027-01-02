@@ -233,4 +233,112 @@ describe("Prompt Guard (negation-aware compiler & checker)", () => {
       }),
     ).not.toThrow();
   });
+
+  it("handles contractions, lexical negation verbs, phrases, -free suffixes, and post-positional bans", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Visual artifacts",
+      severity: "high",
+      forbiddenPatterns: ["watermark", "motion\\s+blur", "drop\\s+shadow", "background\\s+music"],
+    }));
+
+    const negatedPrompts = [
+      "Don't add watermark to the frame.",
+      "It doesn't include motion blur.",
+      "The renderer didn't leave a drop shadow.",
+      "We won't use background music.",
+      "You can't render watermark here.",
+      "Cannot include motion blur.",
+      "Shouldn't have drop shadow.",
+      "Exclude watermark and omit motion blur.",
+      "Skipping background music for this scene.",
+      "Forbid watermark and prohibit drop shadow.",
+      "Ban motion blur from outputs.",
+      "Output is free of watermark and devoid of motion blur.",
+      "Render crisp audio instead of background music.",
+      "Use clean edges rather than motion blur.",
+      "Export a watermark-free and drop-shadow-free image.",
+      "Drop shadow is prohibited.",
+      "Watermark and motion blur are forbidden.",
+      "Background music is strictly disallowed.",
+      "Watermark is banned.",
+      "Motion blur is excluded.",
+      "Background music is omitted.",
+      "Drop shadow is not allowed.",
+    ];
+    for (const prompt of negatedPrompts) {
+      expect(checkPrompt(registry, prompt).passed, `Expected pass for: "${prompt}"`).toBe(true);
+    }
+
+    // Inline negative clause with trailing ban word strips safely, while bare noun stays caught.
+    let inlineReg = createEmptyRegistry();
+    ({ registry: inlineReg } = captureDefect(inlineReg, {
+      title: "Inline ban phrasing",
+      severity: "high",
+      negativeConstraint: "background music disallowed; drop shadow",
+      forbiddenPatterns: ["background\\s+music", "drop\\s+shadow"],
+    }));
+    expect(checkPrompt(inlineReg, "Render quietly. Background music disallowed.").passed).toBe(true);
+    expect(checkPrompt(inlineReg, "Render quietly with drop shadow.").passed).toBe(false);
+    expect(checkPrompt(inlineReg, "Render with background music.").passed).toBe(false);
+  });
+
+  it("terminates negation scope at clause boundaries and reversal conjunctions", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Boundary test defects",
+      severity: "high",
+      forbiddenPatterns: ["watermark", "motion\\s+blur", "drop\\s+shadow"],
+    }));
+
+    const stillViolating = [
+      "No watermark, but keep motion blur.",
+      "Avoid watermark but add drop shadow.",
+      "Never add watermark however include motion blur.",
+      "Without watermark yet it has drop shadow.",
+      "Skip watermark except add motion blur.",
+      "Don't add watermark — add drop shadow.",
+      "Don't add watermark - use motion blur.",
+      "Free of watermark: keep drop shadow.",
+      "Never add watermark and keep motion blur.",
+      "Avoid drop shadow and add watermark.",
+      "Exclude motion blur and include watermark.",
+      "Use motion blur, not watermark.",
+      "Keep watermark but drop shadow is prohibited.",
+      "Drop shadow is prohibited but keep watermark.",
+    ];
+    for (const prompt of stillViolating) {
+      expect(checkPrompt(registry, prompt).passed, `Expected fail for: "${prompt}"`).toBe(false);
+    }
+
+    // Ensure non-negated tokens inside the negated prefix do NOT falsely trigger.
+    const cleanWithReversal = "Never add watermark and keep crisp outlines.";
+    expect(checkPrompt(registry, cleanWithReversal).passed).toBe(true);
+  });
+
+  it("preserves positive non-negating idioms as affirmed text", () => {
+    let registry = createEmptyRegistry();
+    ({ registry } = captureDefect(registry, {
+      title: "Idiom preservation",
+      severity: "high",
+      forbiddenPatterns: ["watermark", "motion\\s+blur"],
+    }));
+
+    const affirmedIdioms = [
+      "Not only watermark, but also glow.",
+      "Not just motion blur, add grain.",
+      "Not merely watermark across the corner.",
+      "There is no problem with motion blur here.",
+      "No issue with watermark on the badge.",
+      "No harm in adding motion blur.",
+      "No trouble with watermark overlays.",
+      "Nothing wrong with motion blur in transitions.",
+    ];
+    for (const prompt of affirmedIdioms) {
+      expect(checkPrompt(registry, prompt).passed, `Expected fail for: "${prompt}"`).toBe(false);
+    }
+
+    // Idiom in one clause does not hide a real negation in the next clause.
+    expect(checkPrompt(registry, "No problem with crisp edges, avoid watermark.").passed).toBe(true);
+  });
 });

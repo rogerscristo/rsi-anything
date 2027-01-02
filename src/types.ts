@@ -100,6 +100,18 @@ export interface BestConfigFile {
   updatedAt: string;
 }
 
+export interface BestRepairFile {
+  version: 1;
+  iteration: number;
+  compositeScore: number;
+  failedGuardrailCount: number;
+  failedGuardrails: string[];
+  params: Record<string, unknown>;
+  metrics?: Record<string, number>;
+  sourceFingerprint: string;
+  updatedAt: string;
+}
+
 export interface DefectHistoryEntry {
   stage: DefectStage;
   timestamp: string;
@@ -287,6 +299,7 @@ export interface WorkspacePaths {
   rsiDir: string;
   configPath: string;
   bestConfigPath: string;
+  bestRepairPath: string;
   defectsPath: string;
   ledgerPath: string;
   reviewsPath: string;
