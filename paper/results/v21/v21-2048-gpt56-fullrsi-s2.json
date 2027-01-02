@@ -1,0 +1,86 @@
+{
+  "schema_version": 2,
+  "run_id": "v21-2048-gpt56-fullrsi-s2",
+  "task": "2048-policy",
+  "variant": "default",
+  "condition": "full-rsi",
+  "model": "GPT-5.6-Luna",
+  "harness": "standard-agent",
+  "format": "cli-v21",
+  "seed": 2,
+  "budget": 10,
+  "eval_calls": 10,
+  "budget_compliant": true,
+  "baseline_score": 2533.2,
+  "selected_val_score": 7037.2,
+  "best_valid_val_score": 12375.6,
+  "test_score": 9232.4,
+  "test_perfect_rate": 0,
+  "test_all_guardrails_passed": true,
+  "test_failed_guardrails": [],
+  "valid_selection": true,
+  "guardrail_failures_in_eval": 3,
+  "pareto_hypervolume_2d": 0.131111,
+  "pareto_frontier_count": 3,
+  "tokens": null,
+  "cost_usd": null,
+  "wall_time_s": null,
+  "selected_artifact_sha256": "54d1dfc10cb82247cdc1b985b805de56a13dcf1af64df1a05280c3008d2398d6",
+  "audit_summary": {
+    "total_evals": 10,
+    "valid_evals": 7,
+    "failed_guardrail_evals": 3,
+    "ref_max_score": 60000,
+    "max_runtime_ms": 5000
+  },
+  "test_report": {
+    "summary": "testMean=9232.40 (median=9252.0, maxTile=1024, 1024=35%, 2048=0%) seeds=3001..3020 runtime=1199.6ms.",
+    "metrics": {
+      "train_mean_score": 9232.4,
+      "val_mean_score": 9232.4,
+      "test_mean_score": 9232.4,
+      "val_median_score": 9252,
+      "val_min_score": 3308,
+      "val_max_score": 16384,
+      "val_max_tile": 1024,
+      "pct_reached_1024": 35,
+      "pct_reached_2048": 0,
+      "illegal_moves": 0,
+      "runtime_ms": 1199.57
+    },
+    "guardrails": [
+      {
+        "name": "zero_illegal_moves",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All 20 games returned exclusively legal moves."
+      },
+      {
+        "name": "runtime_under_5s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 1199.57,
+        "threshold": "<= 5000",
+        "detail": "Played all 20 games in 1199.57 ms."
+      },
+      {
+        "name": "generalizes_to_val",
+        "passed": true,
+        "nonCircular": true,
+        "value": 9232.4,
+        "threshold": ">= 6001.06",
+        "detail": "Test-only mode (20 unseen seeds); generalization ratio check skipped."
+      }
+    ]
+  },
+  "meta": {
+    "model": "GPT-5.6-Luna",
+    "harness": "standard-agent",
+    "format": "cli-v21",
+    "seed": 2,
+    "engine": "v2.1"
+  },
+  "finalized_at": "2027-01-02T10:57:52.167Z"
+}

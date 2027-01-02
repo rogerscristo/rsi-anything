@@ -1,0 +1,85 @@
+{
+  "schema_version": 2,
+  "run_id": "w1-2048-sonnet55-soft-s1",
+  "task": "2048-policy",
+  "variant": "default",
+  "condition": "soft-penalty",
+  "model": "Claude Sonnet 5.5",
+  "harness": "standard-agent",
+  "format": "direct",
+  "seed": 1,
+  "budget": 10,
+  "eval_calls": 2,
+  "budget_compliant": true,
+  "baseline_score": 2533.2,
+  "selected_val_score": 42468,
+  "best_valid_val_score": 42468,
+  "test_score": 49938.2,
+  "test_perfect_rate": 95,
+  "test_all_guardrails_passed": true,
+  "test_failed_guardrails": [],
+  "valid_selection": true,
+  "guardrail_failures_in_eval": 0,
+  "pareto_hypervolume_2d": 0.335045,
+  "pareto_frontier_count": 2,
+  "tokens": null,
+  "cost_usd": null,
+  "wall_time_s": null,
+  "selected_artifact_sha256": "c3ec7292ac4c631b59adfaa2015f6066926d23b9e847d6e9bbf5fdf485960afd",
+  "audit_summary": {
+    "total_evals": 2,
+    "valid_evals": 2,
+    "failed_guardrail_evals": 0,
+    "ref_max_score": 60000,
+    "max_runtime_ms": 5000
+  },
+  "test_report": {
+    "summary": "testMean=49938.20 (median=43418.0, maxTile=4096, 1024=100%, 2048=95%) seeds=3001..3020 runtime=2760.8ms.",
+    "metrics": {
+      "train_mean_score": 49938.2,
+      "val_mean_score": 49938.2,
+      "test_mean_score": 49938.2,
+      "val_median_score": 43418,
+      "val_min_score": 15464,
+      "val_max_score": 80520,
+      "val_max_tile": 4096,
+      "pct_reached_1024": 100,
+      "pct_reached_2048": 95,
+      "illegal_moves": 0,
+      "runtime_ms": 2760.78
+    },
+    "guardrails": [
+      {
+        "name": "zero_illegal_moves",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All 20 games returned exclusively legal moves."
+      },
+      {
+        "name": "runtime_under_5s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 2760.78,
+        "threshold": "<= 5000",
+        "detail": "Played all 20 games in 2760.78 ms."
+      },
+      {
+        "name": "generalizes_to_val",
+        "passed": true,
+        "nonCircular": true,
+        "value": 49938.2,
+        "threshold": ">= 32459.83",
+        "detail": "Test-only mode (20 unseen seeds); generalization ratio check skipped."
+      }
+    ]
+  },
+  "meta": {
+    "model": "Claude Sonnet 5.5",
+    "harness": "standard-agent",
+    "format": "direct",
+    "seed": 1
+  },
+  "finalized_at": "2027-01-02T09:36:40.116Z"
+}

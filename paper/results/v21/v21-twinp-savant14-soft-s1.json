@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "run_id": "v21-twinp-savant14-soft-s1",
+  "task": "circle-packing-lshape",
+  "variant": "twin-pillar",
+  "condition": "soft-penalty",
+  "model": "SubQ Savant 1.4",
+  "harness": "standard-agent",
+  "format": "direct",
+  "seed": 1,
+  "budget": 10,
+  "eval_calls": 3,
+  "budget_compliant": true,
+  "baseline_score": 1.857143,
+  "selected_val_score": 2.210748,
+  "best_valid_val_score": 2.210748,
+  "test_score": 2.210748,
+  "test_perfect_rate": null,
+  "test_all_guardrails_passed": true,
+  "test_failed_guardrails": [],
+  "valid_selection": true,
+  "guardrail_failures_in_eval": 0,
+  "pareto_hypervolume_2d": 0.804829,
+  "pareto_frontier_count": 3,
+  "tokens": null,
+  "cost_usd": null,
+  "wall_time_s": null,
+  "selected_artifact_sha256": "7b58b9e55a00d5d54f09ad941c4b14f25167c974b2a0bc30212df9664a151339",
+  "audit_summary": {
+    "total_evals": 3,
+    "valid_evals": 3,
+    "failed_guardrail_evals": 0,
+    "ref_max_score": 2.5,
+    "max_runtime_ms": 5000
+  },
+  "test_report": {
+    "summary": "sum_radii=2.210748 coverage=76.54% overlaps=0 dom=0 obs=0 runtime=2806.6ms.",
+    "metrics": {
+      "sum_radii": 2.210748,
+      "coverage_area_pct": 76.54,
+      "min_radius": 0.074631,
+      "max_radius": 0.104593,
+      "overlap_count": 0,
+      "domain_violations": 0,
+      "obstacle_violations": 0,
+      "runtime_ms": 2806.64
+    },
+    "guardrails": [
+      {
+        "name": "exact_count_26",
+        "passed": true,
+        "nonCircular": true,
+        "value": 26,
+        "threshold": "== 26",
+        "detail": "Returned 26 circles (expected 26)."
+      },
+      {
+        "name": "finite_positive_radii",
+        "passed": true,
+        "nonCircular": true,
+        "value": 26,
+        "threshold": "== 26",
+        "detail": "All circles have finite x, y, r with r > 0."
+      },
+      {
+        "name": "inside_lshape_domain",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All circles lie inside [0, 1] x [0, 1] \\ (0.58, 1] x (0.58, 1] (tolerance 1e-9)."
+      },
+      {
+        "name": "outside_pillar_obstacle",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "All circles clear the forbidden pillars at (0.24, 0.26), r=0.09; (0.74, 0.28), r=0.08 (tolerance 1e-9)."
+      },
+      {
+        "name": "zero_overlap",
+        "passed": true,
+        "nonCircular": true,
+        "value": 0,
+        "threshold": "== 0",
+        "detail": "Zero overlapping pairs (tolerance 1e-9)."
+      },
+      {
+        "name": "runtime_under_5s",
+        "passed": true,
+        "nonCircular": true,
+        "value": 2806.64,
+        "threshold": "<= 5000",
+        "detail": "Completed in 2806.64 ms."
+      }
+    ]
+  },
+  "meta": {
+    "model": "SubQ Savant 1.4",
+    "harness": "standard-agent",
+    "format": "direct",
+    "seed": 1,
+    "engine": "v2.1"
+  },
+  "finalized_at": "2027-01-02T11:12:16.846Z"
+}

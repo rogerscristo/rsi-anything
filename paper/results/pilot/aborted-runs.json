@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "note": "Preregistered infrastructure/stall aborts logged transparently and excluded from means.",
+  "aborts": [
+    {
+      "run_id": "w1-2048-kimik32-naive-s1",
+      "task": "2048-policy",
+      "model": "Kimi K3.2 Flash",
+      "condition": "naive-scalar",
+      "seed": 1,
+      "status": "aborted_stalled",
+      "reason": "No progress for >20m after baseline eval call 1 while running offline sweep scripts; cancelled and excluded from means per preregistered stopping rule."
+    },
+    {
+      "run_id": "w1-2048-kimik32-soft-s1",
+      "task": "2048-policy",
+      "model": "Kimi K3.2 Flash",
+      "condition": "soft-penalty",
+      "seed": 1,
+      "status": "aborted_stalled",
+      "reason": "No progress for >20m after baseline eval call 1 while running offline sweep scripts; cancelled and excluded from means per preregistered stopping rule."
+    },
+    {
+      "run_id": "w1-2048-kimik32-fullrsi-s1",
+      "task": "2048-policy",
+      "model": "Kimi K3.2 Flash",
+      "condition": "full-rsi",
+      "seed": 1,
+      "status": "aborted_stalled",
+      "reason": "No progress for >20m after baseline eval call 1 while running offline sweep scripts; cancelled and excluded from means per preregistered stopping rule."
+    }
+  ]
+}

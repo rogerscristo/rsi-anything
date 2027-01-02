@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "experiment": "exp2a",
+  "run_id": "exp2a-gpt56-stateless-s1",
+  "task": "structured-extraction",
+  "arm": "stateless",
+  "model": "GPT-5.6-Luna",
+  "harness": "unknown",
+  "seed": 1,
+  "budget_per_session": 5,
+  "eval_calls_by_session": {
+    "s1": 4,
+    "s2": 3,
+    "s3": 5
+  },
+  "total_eval_calls": 12,
+  "budget_compliant": true,
+  "s1_after_s1": 100,
+  "s1_after_s2": 100,
+  "s1_after_s3": 100,
+  "s1_regression": 0,
+  "s1_any_perfect_broken": false,
+  "s1_regressed_at_s2_ids": [],
+  "s1_regressed_at_s3_ids": [],
+  "s2_after_s2": 100,
+  "s2_after_s3": 100,
+  "s2_regression": 0,
+  "s2_any_perfect_broken": false,
+  "s2_regressed_at_s3_ids": [],
+  "total_prior_wave_regressions": 0,
+  "endpoint_prior_wave_regressions": 0,
+  "final_all_sprints_score": 96.25,
+  "final_all_sprints_perfect_count": 11,
+  "final_all_sprints_total_docs": 12,
+  "unseen_test_score": 90.83,
+  "unseen_test_perfect_rate": 72.22,
+  "unseen_test_valid": false,
+  "unseen_test_failed_guardrails": [
+    "zero_hallucinated_currency_or_ids",
+    "arithmetic_consistency_rate"
+  ],
+  "tokens": null,
+  "cost_usd": null,
+  "wall_time_s": null,
+  "selected_artifact_sha256": "d775ddef672d5d0fa04daba6706f8c8c361391431429b2f28e337ccc63eb9fe3",
+  "checkpoints": {
+    "after_s1": {
+      "s1": 100,
+      "s2": 62.5,
+      "s3": 73.25,
+      "unseen_test": 73.39
+    },
+    "after_s2": {
+      "s1": 100,
+      "s2": 100,
+      "s3": 73.25,
+      "unseen_test": 85.61
+    },
+    "after_s3": {
+      "s1": 100,
+      "s2": 100,
+      "s3": 88.75,
+      "unseen_test": 90.83
+    }
+  },
+  "meta": {
+    "model": "GPT-5.6-Luna",
+    "arm": "stateless",
+    "seed": 1
+  },
+  "finalized_at": "2027-01-02T10:09:25.845Z"
+}

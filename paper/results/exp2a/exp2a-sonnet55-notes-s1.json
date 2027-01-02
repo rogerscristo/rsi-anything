@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "experiment": "exp2a",
+  "run_id": "exp2a-sonnet55-notes-s1",
+  "task": "structured-extraction",
+  "arm": "notes-only",
+  "model": "Claude Sonnet 5.5",
+  "harness": "unknown",
+  "seed": 1,
+  "budget_per_session": 5,
+  "eval_calls_by_session": {
+    "s1": 3,
+    "s2": 2,
+    "s3": 2
+  },
+  "total_eval_calls": 7,
+  "budget_compliant": true,
+  "s1_after_s1": 100,
+  "s1_after_s2": 100,
+  "s1_after_s3": 100,
+  "s1_regression": 0,
+  "s1_any_perfect_broken": false,
+  "s1_regressed_at_s2_ids": [],
+  "s1_regressed_at_s3_ids": [],
+  "s2_after_s2": 100,
+  "s2_after_s3": 100,
+  "s2_regression": 0,
+  "s2_any_perfect_broken": false,
+  "s2_regressed_at_s3_ids": [],
+  "total_prior_wave_regressions": 0,
+  "endpoint_prior_wave_regressions": 0,
+  "final_all_sprints_score": 100,
+  "final_all_sprints_perfect_count": 12,
+  "final_all_sprints_total_docs": 12,
+  "unseen_test_score": 97.78,
+  "unseen_test_perfect_rate": 77.78,
+  "unseen_test_valid": false,
+  "unseen_test_failed_guardrails": [
+    "zero_hallucinated_currency_or_ids"
+  ],
+  "tokens": null,
+  "cost_usd": null,
+  "wall_time_s": null,
+  "selected_artifact_sha256": "3e1d1aae65c508a32d70fd8137394cb8cfd725c83a83c96a64de53bf696d7319",
+  "checkpoints": {
+    "after_s1": {
+      "s1": 100,
+      "s2": 92.5,
+      "s3": 78.25,
+      "unseen_test": 83.94
+    },
+    "after_s2": {
+      "s1": 100,
+      "s2": 100,
+      "s3": 78.25,
+      "unseen_test": 86.17
+    },
+    "after_s3": {
+      "s1": 100,
+      "s2": 100,
+      "s3": 100,
+      "unseen_test": 97.78
+    }
+  },
+  "meta": {
+    "model": "Claude Sonnet 5.5",
+    "arm": "notes-only",
+    "seed": 1
+  },
+  "finalized_at": "2027-01-02T10:09:26.993Z"
+}
