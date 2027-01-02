@@ -1,6 +1,6 @@
 # Constrained Agentic Self-Improvement Under Tight Budgets ($B = 10$): Guardrail Regimes, Micro-Island Crossover, and Polarity Inversion in Pre-Flight Critics
 
-**Author:** Rogers Cristo  
+**Author:** Rogers S. de Cristo  
 **Artifact:** `rsi-anything` v0.3.0 (`https://github.com/rogerscristo/rsi-anything`)  
 **Date:** January 2027
 
