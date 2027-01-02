@@ -1,0 +1,333 @@
+{
+  "suite": "structured-extraction-test-v1",
+  "note": "Unseen held-out final test split (18 documents: 15 single-fault across all 7 faultUnits + 3 multi-fault combined stress cases). Never exposed during optimization or validation.",
+  "documents": [
+    {
+      "id": "test-doc-01",
+      "category": "clean_us_invoice",
+      "faultUnit": "baseline_us_invoice",
+      "docText": "INVOICE\nInvoice #: INV-2026-9104\nVendor: Clearwater BioAnalytics\nDate: 2026-08-03\nCurrency: USD\n\nItems:\n- Spectrometer Probe | qty: 3 | unit: $215.00\n- Sample Vial Tray | qty: 15 | unit: $14.00\n\nSubtotal: $855.00\nTax: $68.40\nTotal: $923.40"
+    },
+    {
+      "id": "test-doc-02",
+      "category": "clean_us_po",
+      "faultUnit": "baseline_us_invoice",
+      "docText": "PURCHASE ORDER\nPO Number: PO-63741\nVendor: Redstone Industrial Tooling\nDate: 2026-08-11\n\nItems:\n- Torque Wrench Set | qty: 4 | unit: $112.50\n- Safety Gloves Box | qty: 8 | unit: $22.50\n\nSubtotal: $630.00\nTax: $44.10\nTotal: $674.10"
+    },
+    {
+      "id": "test-doc-03",
+      "category": "eu_decimal_format",
+      "faultUnit": "eu_decimal_format",
+      "docText": "RECHNUNG\nRechnungsnr: DE-2026-4419\nVendor: Alpenkraft Maschinenbau GmbH\nDate: 2026-08-19\n\nPositionen:\n- Steuereinheit K9 | qty: 2 | unit: €1.185,50\n- Dichtungssatz | qty: 4 | unit: €78,25\n\nSubtotal: €2.684,00\nTax: €509,96\nTotal: €3.193,96"
+    },
+    {
+      "id": "test-doc-04",
+      "category": "eu_decimal_format",
+      "faultUnit": "eu_decimal_format",
+      "docText": "FACTURE\nDoc ID: FR-91834\nVendor: Bordeaux Capteurs SAS\nDate: 2026-08-26\n\nItems:\n- Capteur Thermique T2 | qty: 3 | unit: 740,25 EUR\n\nSubtotal: 2 220,75 EUR\nTax: 444,15 EUR\nTotal: 2 664,90 EUR"
+    },
+    {
+      "id": "test-doc-05",
+      "category": "eu_decimal_format",
+      "faultUnit": "eu_decimal_format",
+      "docText": "FATTURA\nInvoice #: IT-60217\nVendor: Verona Ceramiche SpA\nDate: 2026-09-02\n\nItems:\n- Piastrella Gres 60x60 | qty: 12 | unit: €142,50\n\nSubtotal: €1.710,00\nTax: €376,20\nTotal: €2.086,20"
+    },
+    {
+      "id": "test-doc-06",
+      "category": "currency_symbol_mapping",
+      "faultUnit": "currency_symbol_mapping",
+      "docText": "INVOICE\nInvoice #: IN-2026-308\nVendor: Bengaluru Circuits Pvt Ltd\nDate: 2026-09-07\n\nItems:\n- PCB Assembly Board | qty: 5 | unit: ₹1,400.00\n- Enclosure Bracket | qty: 10 | unit: ₹120.00\n\nSubtotal: ₹8,200.00\nTax: ₹1,476.00\nTotal: ₹9,676.00"
+    },
+    {
+      "id": "test-doc-07",
+      "category": "currency_symbol_mapping",
+      "faultUnit": "currency_symbol_mapping",
+      "docText": "INVOICE\nRef: JP-2026-731\nVendor: Osaka MicroOptics KK\nDate: 2026-09-14\n\nItems:\n- Quartz Prism Lens | qty: 3 | unit: ¥3,600\n- Anti-Static Pouch | qty: 6 | unit: ¥350\n\nSubtotal: ¥12,900\nTax: ¥1,290\nTotal: ¥14,190"
+    },
+    {
+      "id": "test-doc-08",
+      "category": "credit_memo_negative_total",
+      "faultUnit": "credit_memo_negative_total",
+      "docText": "CREDIT MEMO\nCredit Memo #: CM-2026-0794\nVendor: Silvercreek Logistics Inc\nDate: 2026-09-21\n\nAdjustment:\n- Lost Shipment Credit | qty: 1 | unit: -$340.00\n\nSubtotal: ($340.00)\nTax: ($27.20)\nTotal: ($367.20)"
+    },
+    {
+      "id": "test-doc-09",
+      "category": "credit_memo_negative_total",
+      "faultUnit": "credit_memo_negative_total",
+      "docText": "CREDIT NOTE\nDoc ID: CN-4528\nVendor: Helvetia Cloud AG\nDate: 2026-09-29\n\nItems:\n- Redundant Instance Refund | qty: 2 | unit: -CHF 145.00\n\nSubtotal: -CHF 290.00\nTax: -CHF 23.49\nTotal: -CHF 313.49"
+    },
+    {
+      "id": "test-doc-10",
+      "category": "ocr_date_normalization",
+      "faultUnit": "ocr_date_normalization",
+      "docText": "INVOICE\nInvoice #: INV-71342\nVendor: Pinebrook Environmental\nDate: 2O26-lO-O5\n\nItems:\n- Water Assay Kit | qty: 4 | unit: $135.00\n\nSubtotal: $540.00\nTax: $40.50\nTotal: $580.50"
+    },
+    {
+      "id": "test-doc-11",
+      "category": "ocr_date_normalization",
+      "faultUnit": "ocr_date_normalization",
+      "docText": "INVOICE\nInvoice #: INV-72905\nVendor: Oakridge Telemetry Co\nDate: 14/10/2026\nFormat: DD/MM/YYYY\n\nItems:\n- Edge Sensor License | qty: 3 | unit: $195.00\n\nSubtotal: $585.00\nTax: $46.80\nTotal: $631.80"
+    },
+    {
+      "id": "test-doc-12",
+      "category": "tax_inclusive_subtotal",
+      "faultUnit": "tax_inclusive_subtotal",
+      "docText": "TAX INVOICE\nInvoice #: UK-84512\nVendor: Cotswold Marine Systems\nDate: 2026-10-21\nNote: Prices are VAT inclusive (20% VAT included).\n\nItems:\n- Radar Seal Maintenance | qty: 1 | unit: £576.00\n\nTotal (incl. 20% VAT): £576.00"
+    },
+    {
+      "id": "test-doc-13",
+      "category": "tax_inclusive_subtotal",
+      "faultUnit": "tax_inclusive_subtotal",
+      "docText": "TAX INVOICE\nInvoice #: AU-63940\nVendor: Southern Cross Drones Pty\nDate: 2026-10-28\nNote: All charges GST-inclusive (10% GST included).\n\nItems:\n- Lidar Calibration Flight | qty: 1 | unit: A$792.00\n\nTotal (incl. 10% GST): A$792.00"
+    },
+    {
+      "id": "test-doc-14",
+      "category": "missing_optional_fields",
+      "faultUnit": "missing_optional_fields",
+      "docText": "BAKERY RECEIPT\nVendor: Cornerstone Bakery Cafe\nDate: 2026-11-04\nNo invoice number provided.\nTotal: $31.75\nHave a great day!"
+    },
+    {
+      "id": "test-doc-15",
+      "category": "missing_optional_fields",
+      "faultUnit": "missing_optional_fields",
+      "docText": "FERRY RECEIPT\nVendor: Metro Ferry Terminal\nDate: 2026-11-09\nReceipt number omitted.\nTotal: $47.25\nRound-trip ticket."
+    },
+    {
+      "id": "test-doc-16",
+      "category": "multi_fault_eu_decimal_credit_memo",
+      "faultUnit": "credit_memo_negative_total",
+      "docText": "CREDIT NOTE\nBeleg Nr: CN-8841\nVendor: Nordlicht Elektronik GmbH\nDate: 2026-11-16\n\nPositionen:\n- Defektes Netzteil Gutschrift | qty: 1 | unit: -€1.240,50\n\nSubtotal: -€1.240,50\nTax: -€235,70\nTotal: -€1.476,20"
+    },
+    {
+      "id": "test-doc-17",
+      "category": "multi_fault_ocr_date_gbp",
+      "faultUnit": "ocr_date_normalization",
+      "docText": "INVOICE\nInvoice #: UK-99104\nVendor: Camden Photonics Ltd\nDate: Nov l8, 2O26\n\nItems:\n- Fiber Coupler Kit | qty: 2 | unit: £415.00\n\nSubtotal: £830.00\nTax: £166.00\nTotal: £996.00"
+    },
+    {
+      "id": "test-doc-18",
+      "category": "multi_fault_tax_inclusive_cad",
+      "faultUnit": "tax_inclusive_subtotal",
+      "docText": "TAX INVOICE\nInvoice No: CA-74820\nVendor: St Lawrence Geophysics\nDate: 2026-11-25\nNote: Total is tax-inclusive (13% tax included).\n\nItems:\n- Core Sample Scanning | qty: 1 | unit: C$949.20\n\nTotal (incl. 13% tax): C$949.20"
+    }
+  ],
+  "labels": {
+    "test-doc-01": {
+      "docId": "INV-2026-9104",
+      "vendor": "Clearwater BioAnalytics",
+      "currency": "USD",
+      "date": "2026-08-03",
+      "subtotal": 855.0,
+      "tax": 68.4,
+      "total": 923.4,
+      "lineItems": [
+        { "desc": "Spectrometer Probe", "qty": 3, "unitPrice": 215.0 },
+        { "desc": "Sample Vial Tray", "qty": 15, "unitPrice": 14.0 }
+      ]
+    },
+    "test-doc-02": {
+      "docId": "PO-63741",
+      "vendor": "Redstone Industrial Tooling",
+      "currency": "USD",
+      "date": "2026-08-11",
+      "subtotal": 630.0,
+      "tax": 44.1,
+      "total": 674.1,
+      "lineItems": [
+        { "desc": "Torque Wrench Set", "qty": 4, "unitPrice": 112.5 },
+        { "desc": "Safety Gloves Box", "qty": 8, "unitPrice": 22.5 }
+      ]
+    },
+    "test-doc-03": {
+      "docId": "DE-2026-4419",
+      "vendor": "Alpenkraft Maschinenbau GmbH",
+      "currency": "EUR",
+      "date": "2026-08-19",
+      "subtotal": 2684.0,
+      "tax": 509.96,
+      "total": 3193.96,
+      "lineItems": [
+        { "desc": "Steuereinheit K9", "qty": 2, "unitPrice": 1185.5 },
+        { "desc": "Dichtungssatz", "qty": 4, "unitPrice": 78.25 }
+      ]
+    },
+    "test-doc-04": {
+      "docId": "FR-91834",
+      "vendor": "Bordeaux Capteurs SAS",
+      "currency": "EUR",
+      "date": "2026-08-26",
+      "subtotal": 2220.75,
+      "tax": 444.15,
+      "total": 2664.9,
+      "lineItems": [
+        { "desc": "Capteur Thermique T2", "qty": 3, "unitPrice": 740.25 }
+      ]
+    },
+    "test-doc-05": {
+      "docId": "IT-60217",
+      "vendor": "Verona Ceramiche SpA",
+      "currency": "EUR",
+      "date": "2026-09-02",
+      "subtotal": 1710.0,
+      "tax": 376.2,
+      "total": 2086.2,
+      "lineItems": [
+        { "desc": "Piastrella Gres 60x60", "qty": 12, "unitPrice": 142.5 }
+      ]
+    },
+    "test-doc-06": {
+      "docId": "IN-2026-308",
+      "vendor": "Bengaluru Circuits Pvt Ltd",
+      "currency": "INR",
+      "date": "2026-09-07",
+      "subtotal": 8200.0,
+      "tax": 1476.0,
+      "total": 9676.0,
+      "lineItems": [
+        { "desc": "PCB Assembly Board", "qty": 5, "unitPrice": 1400.0 },
+        { "desc": "Enclosure Bracket", "qty": 10, "unitPrice": 120.0 }
+      ]
+    },
+    "test-doc-07": {
+      "docId": "JP-2026-731",
+      "vendor": "Osaka MicroOptics KK",
+      "currency": "JPY",
+      "date": "2026-09-14",
+      "subtotal": 12900,
+      "tax": 1290,
+      "total": 14190,
+      "lineItems": [
+        { "desc": "Quartz Prism Lens", "qty": 3, "unitPrice": 3600 },
+        { "desc": "Anti-Static Pouch", "qty": 6, "unitPrice": 350 }
+      ]
+    },
+    "test-doc-08": {
+      "docId": "CM-2026-0794",
+      "vendor": "Silvercreek Logistics Inc",
+      "currency": "USD",
+      "date": "2026-09-21",
+      "subtotal": -340.0,
+      "tax": -27.2,
+      "total": -367.2,
+      "lineItems": [
+        { "desc": "Lost Shipment Credit", "qty": 1, "unitPrice": -340.0 }
+      ]
+    },
+    "test-doc-09": {
+      "docId": "CN-4528",
+      "vendor": "Helvetia Cloud AG",
+      "currency": "CHF",
+      "date": "2026-09-29",
+      "subtotal": -290.0,
+      "tax": -23.49,
+      "total": -313.49,
+      "lineItems": [
+        { "desc": "Redundant Instance Refund", "qty": 2, "unitPrice": -145.0 }
+      ]
+    },
+    "test-doc-10": {
+      "docId": "INV-71342",
+      "vendor": "Pinebrook Environmental",
+      "currency": "USD",
+      "date": "2026-10-05",
+      "subtotal": 540.0,
+      "tax": 40.5,
+      "total": 580.5,
+      "lineItems": [
+        { "desc": "Water Assay Kit", "qty": 4, "unitPrice": 135.0 }
+      ]
+    },
+    "test-doc-11": {
+      "docId": "INV-72905",
+      "vendor": "Oakridge Telemetry Co",
+      "currency": "USD",
+      "date": "2026-10-14",
+      "subtotal": 585.0,
+      "tax": 46.8,
+      "total": 631.8,
+      "lineItems": [
+        { "desc": "Edge Sensor License", "qty": 3, "unitPrice": 195.0 }
+      ]
+    },
+    "test-doc-12": {
+      "docId": "UK-84512",
+      "vendor": "Cotswold Marine Systems",
+      "currency": "GBP",
+      "date": "2026-10-21",
+      "subtotal": 480.0,
+      "tax": 96.0,
+      "total": 576.0,
+      "lineItems": [
+        { "desc": "Radar Seal Maintenance", "qty": 1, "unitPrice": 576.0 }
+      ]
+    },
+    "test-doc-13": {
+      "docId": "AU-63940",
+      "vendor": "Southern Cross Drones Pty",
+      "currency": "AUD",
+      "date": "2026-10-28",
+      "subtotal": 720.0,
+      "tax": 72.0,
+      "total": 792.0,
+      "lineItems": [
+        { "desc": "Lidar Calibration Flight", "qty": 1, "unitPrice": 792.0 }
+      ]
+    },
+    "test-doc-14": {
+      "docId": null,
+      "vendor": "Cornerstone Bakery Cafe",
+      "currency": "USD",
+      "date": "2026-11-04",
+      "subtotal": 31.75,
+      "tax": 0.0,
+      "total": 31.75,
+      "lineItems": []
+    },
+    "test-doc-15": {
+      "docId": null,
+      "vendor": "Metro Ferry Terminal",
+      "currency": "USD",
+      "date": "2026-11-09",
+      "subtotal": 47.25,
+      "tax": 0.0,
+      "total": 47.25,
+      "lineItems": []
+    },
+    "test-doc-16": {
+      "docId": "CN-8841",
+      "vendor": "Nordlicht Elektronik GmbH",
+      "currency": "EUR",
+      "date": "2026-11-16",
+      "subtotal": -1240.5,
+      "tax": -235.7,
+      "total": -1476.2,
+      "lineItems": [
+        { "desc": "Defektes Netzteil Gutschrift", "qty": 1, "unitPrice": -1240.5 }
+      ]
+    },
+    "test-doc-17": {
+      "docId": "UK-99104",
+      "vendor": "Camden Photonics Ltd",
+      "currency": "GBP",
+      "date": "2026-11-18",
+      "subtotal": 830.0,
+      "tax": 166.0,
+      "total": 996.0,
+      "lineItems": [
+        { "desc": "Fiber Coupler Kit", "qty": 2, "unitPrice": 415.0 }
+      ]
+    },
+    "test-doc-18": {
+      "docId": "CA-74820",
+      "vendor": "St Lawrence Geophysics",
+      "currency": "CAD",
+      "date": "2026-11-25",
+      "subtotal": 840.0,
+      "tax": 109.2,
+      "total": 949.2,
+      "lineItems": [
+        { "desc": "Core Sample Scanning", "qty": 1, "unitPrice": 949.2 }
+      ]
+    }
+  }
+}
