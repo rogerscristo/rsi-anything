@@ -242,19 +242,35 @@ cp seed.mjs pipeline.mjs && rm -rf out
 
 ### How `rsi-anything` Compares to Similar Tools
 
-| Dimension | `autoresearch` | `OpenEvolve` / `ShinkaEvolve` | `GEPA` / `DSPy` / `TextGrad` | **`rsi-anything`** |
+<p align="center">
+  <img src="./assets/diagrams/benchmark-comparison-index.png" alt="RSI-Anything v2 Benchmark & Competitor Comparison Index: Quality vs Sample Efficiency scatter plot, Same-Model 2048 Ablation, Zero-Contamination L-Shape Circle Packing, and Framework Comparison Matrix" width="100%" />
+  <br />
+  <em>Controlled ablations, zero-contamination geometry tests, and sample-efficiency comparison against published baselines. Raw JSON logs live in <a href="./experiments/"><code>experiments/</code></a>.</em>
+</p>
+
+| Dimension | `autoresearch` | `OpenEvolve` / `ShinkaEvolve` | `GEPA` / `DSPy` / `TextGrad` | **`rsi-anything` v2** |
 | --- | --- | --- | --- | --- |
-| Primary domain | Single-file ML training (`train.py`) | Python algorithmic discovery | LLM prompt & program optimization | **Any measurable workflow** (code, sprites, prompts, audio, UI, RAG, ops) |
+| Primary domain | Single-file ML training (`train.py`) | Python algorithmic discovery | LLM prompt & program optimization | **Any measurable workflow** (code, Aseprite sprites, shaders, audio, RAG, ops) |
 | Requires its own LLM runner / API keys? | No (uses your coding agent) | Yes (Python orchestrator + API keys) | Yes (Python SDK + API keys) | **No** (plugs into any agent harness via CLI, 9-tool MCP, or `SKILL.md`) |
-| Hard non-circular guardrail vetoes | Single scalar (`val_bpb`) + crash revert | Fitness penalty / validity check | Metric function | **First-class hard guardrails** that veto higher scores (e.g. `119k`/`112k`/`96k` 2048 runs vetoed on `runtime_under_5s`) |
+| Hard non-circular guardrail vetoes | Single scalar (`val_bpb`) + crash revert | Fitness penalty / validity check | Metric function | **First-class hard guardrails** that veto higher scores (e.g. `140k`/`119k` 2048 runs vetoed on `runtime_under_5s`) |
 | Defect memory & pre-flight prompt linting | `results.tsv` only | Evolutionary archive | Reflection traces | **5-stage defect registry (`defects.json`) + negation-aware `guard compile` / `guard check`** |
 | Surgical sub-unit repair & independent review | Full-file git commit/reset | Full-program mutation | Prompt variable update | **Unit-level `faultUnits` + `generator != reviewer` SHA-256 review ledger** |
 | Pareto frontier & multi-branch lineage | Single branch (`results.tsv`) | Islands / MAP-Elites | Reflective Pareto | **Read-only `rsi frontier` / `rsi archive` + `--parent <iter>` + `--tie-break-min`** |
 | Built-in staircase visualization | External notebook / script | Custom plots | External plots | **Built-in zero-dep `rsi plot`** |
 
-**Controlled ablation & reference context:**
-- **Same-model ablation (`grok-4.5` on `2048-policy`):** Holding the model constant, blind Best-of-5 one-shot scored **`14,316`**, a naive scalar loop without hard vetoes selected an **invalid** `170,721 @ 8.31s` (leaving best valid at **`10,192`**), and `rsi-anything` v2 reached **`59,080`** valid (`2.91s`, **`4.13×`** over one-shot, **`5.80×`** over naive loop's best valid).
-- **Literature comparison:** On Circle Packing (`n = 26`) and Heilbronn (`n = 11`), `rsi-anything` v2 reached **`2.635983`** (`156 ms`, `12` iters) and **`0.036530`** (`188 ms`, `12` iters; `grok-4.5`: `0.036530` on `3/3` independent trials) versus AlphaEvolve (`~2.635` / `~0.0365` in 1,000s of evals) and ShinkaEvolve (`~2.63598` in `~150` evals). Faster convergence reflects **both** stronger coding models and `rsi-anything` v2's hard-guardrail + `--parent` frontier discipline; on truly out-of-distribution discovery with weak models, large-scale population archives remain complementary.
+#### Controlled Ablation, Multi-Trial Variance & Zero-Contamination Results (`experiments/`)
+
+| Experiment | Model & Condition | Seed / 1st Shot | Selected / Best Valid | Runtime | Key Finding |
+| --- | --- | ---: | ---: | ---: | --- |
+| **Same-Model Ablation (`2048-policy`)** | `grok-4.5` Blind Best-of-5 One-Shot | `2,533` | `14,316` (`5/5` valid) | `95.4 ms` | Baseline without verifier feedback |
+| **Same-Model Ablation (`2048-policy`)** | `grok-4.5` Naive Scalar Loop (no vetoes) | `2,533` | `10,192` valid *(picked `170,721` INVALID @ `8.31s`)* | `84.7 ms` | `5/7` iters breached `<5s` SLA (up to `86s`) |
+| **Same-Model Ablation (`2048-policy`)** | `grok-4.5` + **`rsi-anything` v2** | `2,533` | **`59,080`** valid (`100%` `2048`) | `2,911.7 ms` | **`4.13×`** over one-shot, **`5.80×`** over naive loop's best valid (`2` hard vetoes) |
+| **3-Trial Variance (`heilbronn-triangle`)** | `grok-4.5` + **`rsi-anything` v2** (3 trials) | `0.018265 ± 0.000806` | **`0.036530 ± 0.000000`** (`3/3` trials) | `1.4–40.2 ms` | **`100.08%`** of AlphaEvolve `0.0365` ref across all 3 independent runs (`2.00×` lift) |
+| **Zero-Contamination (`circle-packing-lshape`)** | `gemini-helium` Blind Best-of-5 One-Shot | `1.857143` | `2.267124` (`84.50%` area) | `332.2 ms` | Strong frontier model already strong one-shot |
+| **Zero-Contamination (`circle-packing-lshape`)** | `gemini-helium` + **`rsi-anything` v2** | `2.018452` | **`2.267776`** (`84.64%` area) | `3,503.4 ms` | Beats Best-of-5; caught crash veto (`DEF-001`) |
+| **Zero-Contamination (`circle-packing-lshape`)** | `grok-4.5` + **`rsi-anything` v2** | `2.219258` | **`2.255231`** (`84.10%` area) | **`285.9 ms`** | Mid-tier model + `rsi-v2` lands within `0.5%` of frontier Best-of-5 & runs faster |
+
+**Literature context & honest limitations:** On Circle Packing (`n = 26`) and Heilbronn (`n = 11`), `rsi-anything` v2 reached **`2.635983`** (`156 ms`, `12` iters) and **`0.036530`** (`188 ms`, `12` iters) versus AlphaEvolve (`~2.635` / `~0.0365` in 1,000s of evals) and ShinkaEvolve (`~2.63598` in `~150` evals). Faster convergence reflects **both** stronger 2026 coding models and `rsi-anything` v2's hard-guardrail + `--parent` frontier discipline; on truly out-of-distribution discovery with weaker models, large-scale population archives (`ShinkaEvolve`, `OpenEvolve`) remain complementary.
 
 ---
 
