@@ -1,0 +1,4953 @@
+{
+  "schema_version": 1,
+  "engine": "v2.2.0",
+  "inventory": {
+    "v22_exp1_tp": 36,
+    "v22_exp1_router": 36,
+    "v22_exp2a_router": 9,
+    "v22_exp3_completed": 11,
+    "v22_exp3_aborted": 1,
+    "v22_completed_runs": 92,
+    "v21_exp2a_extraction": 9,
+    "v21_archival": 18,
+    "v20_pilot_completed": 15,
+    "v20_pilot_aborted": 3,
+    "archival_completed_runs": 42,
+    "total_completed_agent_runs": 134,
+    "total_aborted_runs": 4,
+    "total_launched_runs": 138,
+    "exp2b_unique_prompts": 300,
+    "exp2b_versioned_evaluations": 800
+  },
+  "audit_v22": {
+    "total": 92,
+    "budget_compliant": 92,
+    "unaudited_final_edit": 0,
+    "extra_scripts": 0
+  },
+  "exp1a_twin_pillar": {
+    "task": "circle-packing-lshape",
+    "total_runs": 36,
+    "baseline_score": 1.857143,
+    "overall": {
+      "n": 36,
+      "baseline_score": 1.857143,
+      "val_score": {
+        "n": 36,
+        "mean": 2.1635163888888886,
+        "sd": 0.22904897541084687,
+        "min": 0.949,
+        "max": 2.282861
+      },
+      "test_score": {
+        "n": 36,
+        "mean": 2.1620293611111108,
+        "sd": 0.2289702861952869,
+        "min": 0.949,
+        "max": 2.282861
+      },
+      "valid_count": 36,
+      "valid_rate_pct": 100,
+      "heldout_score": {
+        "n": 36,
+        "mean": 2.1631461944444443,
+        "sd": 0.22932639486272077,
+        "min": 0.949366,
+        "max": 2.287975
+      },
+      "heldout_valid_count": 36,
+      "heldout_valid_rate_pct": 100,
+      "hv_2d": {
+        "n": 36,
+        "mean": 0.8240449444444444,
+        "sd": 0.08893104935010669,
+        "min": 0.379592,
+        "max": 0.907337
+      },
+      "eval_calls": {
+        "n": 36,
+        "mean": 7.944444444444445,
+        "sd": 2.965944267316127,
+        "min": 2,
+        "max": 10
+      },
+      "total_eval_calls": 286,
+      "total_guard_fails": 8,
+      "guard_fail_rate_pct": 2.797202797202797,
+      "wall_time_s": {
+        "n": 36,
+        "mean": 295.7250000000001,
+        "sd": 192.44020574119713,
+        "min": 88.1,
+        "max": 741.2
+      },
+      "runtime_ms": {
+        "n": 36,
+        "mean": 1319.5313888888884,
+        "sd": 1042.71276728994,
+        "min": 0.21,
+        "max": 2919.59
+      },
+      "test_failed_guardrails": {},
+      "budget_compliant_count": 36,
+      "unaudited_final_edit_count": 0,
+      "extra_scripts_count": 0
+    },
+    "by_model_condition": [
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "oneshot",
+        "n": 3,
+        "baseline_score": 1.952828,
+        "val_score": {
+          "n": 3,
+          "mean": 1.680464,
+          "sd": 0.6679940537130552,
+          "min": 0.949,
+          "max": 2.258178
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 1.680464,
+          "sd": 0.6679940537130552,
+          "min": 0.949,
+          "max": 2.258178
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 1.6846456666666667,
+          "sd": 0.6727369757790433,
+          "min": 0.949366,
+          "max": 2.269306
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.6698443333333334,
+          "sd": 0.2641955721134125,
+          "min": 0.379592,
+          "max": 0.8963
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 30,
+        "total_guard_fails": 1,
+        "guard_fail_rate_pct": 3.3333333333333335,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 223.13333333333333,
+          "sd": 106.75880916033735,
+          "min": 160.3,
+          "max": 346.4
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 17.62333333333333,
+          "sd": 23.154330768418536,
+          "min": 0.21,
+          "max": 43.9
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "naive-scalar",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.160971,
+          "sd": 0.02455996182814634,
+          "min": 2.141996,
+          "max": 2.188711
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.160971,
+          "sd": 0.02455996182814634,
+          "min": 2.141996,
+          "max": 2.188711
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.1572353333333334,
+          "sd": 0.018263209529908286,
+          "min": 2.143182,
+          "max": 2.177879
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.849691,
+          "sd": 0.006709553785461437,
+          "min": 0.842043,
+          "max": 0.854587
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 9,
+          "sd": 1,
+          "min": 8,
+          "max": 10
+        },
+        "total_eval_calls": 27,
+        "total_guard_fails": 2,
+        "guard_fail_rate_pct": 7.4074074074074066,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 200.13333333333335,
+          "sd": 14.097635735588204,
+          "min": 190.4,
+          "max": 216.3
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1575.5766666666668,
+          "sd": 1217.7997721437353,
+          "min": 517.68,
+          "max": 2906.82
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "soft-penalty",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.1266393333333333,
+          "sd": 0.042115567078377714,
+          "min": 2.089514,
+          "max": 2.172405
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.1266393333333333,
+          "sd": 0.042115567078377714,
+          "min": 2.089514,
+          "max": 2.172405
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.132734666666667,
+          "sd": 0.032247539043054635,
+          "min": 2.104308,
+          "max": 2.167777
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8426886666666666,
+          "sd": 0.020373507462715695,
+          "min": 0.821814,
+          "max": 0.862521
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 9.666666666666666,
+          "sd": 0.5773502691896257,
+          "min": 9,
+          "max": 10
+        },
+        "total_eval_calls": 29,
+        "total_guard_fails": 1,
+        "guard_fail_rate_pct": 3.4482758620689653,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 202.70000000000002,
+          "sd": 38.347229365366154,
+          "min": 158.6,
+          "max": 228.2
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1198.3466666666668,
+          "sd": 813.3179355168146,
+          "min": 315.4,
+          "max": 1916.93
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "full-rsi",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.068972666666667,
+          "sd": 0.06045032362471955,
+          "min": 1.999187,
+          "max": 2.105174
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.068972666666667,
+          "sd": 0.06045032362471955,
+          "min": 1.999187,
+          "max": 2.105174
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.070222,
+          "sd": 0.07316695396147081,
+          "min": 1.98841,
+          "max": 2.12939
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8274756666666666,
+          "sd": 0.024175623618292306,
+          "min": 0.799567,
+          "max": 0.841969
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 8.666666666666666,
+          "sd": 1.5275252316519468,
+          "min": 7,
+          "max": 10
+        },
+        "total_eval_calls": 26,
+        "total_guard_fails": 1,
+        "guard_fail_rate_pct": 3.8461538461538463,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 206.36666666666667,
+          "sd": 15.00477701711469,
+          "min": 196.2,
+          "max": 223.6
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 14.283333333333331,
+          "sd": 9.873096441002353,
+          "min": 8.33,
+          "max": 25.68
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "oneshot",
+        "n": 3,
+        "baseline_score": 2.276943,
+        "val_score": {
+          "n": 3,
+          "mean": 2.2769196666666667,
+          "sd": 0.004617438828326266,
+          "min": 2.271641,
+          "max": 2.280209
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.2769956666666666,
+          "sd": 0.00448715202922001,
+          "min": 2.271869,
+          "max": 2.280209
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.281739,
+          "sd": 0.0048408357749463,
+          "min": 2.277253,
+          "max": 2.28687
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.7554976666666667,
+          "sd": 0.11174709227686118,
+          "min": 0.678826,
+          "max": 0.883714
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 30,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 244.9333333333333,
+          "sd": 36.74837864904156,
+          "min": 202.5,
+          "max": 266.2
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 984.1766666666667,
+          "sd": 728.5791707380423,
+          "min": 150.9,
+          "max": 1501.14
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "naive-scalar",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.278532333333333,
+          "sd": 0.0034998013276946057,
+          "min": 2.275435,
+          "max": 2.282329
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.2785236666666666,
+          "sd": 0.0034857024160611155,
+          "min": 2.275435,
+          "max": 2.282303
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.2781949999999997,
+          "sd": 0.0005249580935656383,
+          "min": 2.277815,
+          "max": 2.278794
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8394746666666667,
+          "sd": 0.004672598563255065,
+          "min": 0.83647,
+          "max": 0.844858
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 3,
+          "sd": 1,
+          "min": 2,
+          "max": 4
+        },
+        "total_eval_calls": 9,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 95.89999999999999,
+          "sd": 4.932544982055409,
+          "min": 92.2,
+          "max": 101.5
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 2334.7533333333336,
+          "sd": 229.55893455348965,
+          "min": 2199.77,
+          "max": 2599.81
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "soft-penalty",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.2810243333333333,
+          "sd": 0.0015921838252329632,
+          "min": 2.280035,
+          "max": 2.282861
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.281015333333334,
+          "sd": 0.001600626231614755,
+          "min": 2.280008,
+          "max": 2.282861
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.2842683333333333,
+          "sd": 0.0032298579432124414,
+          "min": 2.282058,
+          "max": 2.287975
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8365953333333334,
+          "sd": 0.0022143564151538707,
+          "min": 0.834057,
+          "max": 0.838131
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 3.6666666666666665,
+          "sd": 2.081665999466133,
+          "min": 2,
+          "max": 6
+        },
+        "total_eval_calls": 11,
+        "total_guard_fails": 1,
+        "guard_fail_rate_pct": 9.090909090909092,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 96.83333333333333,
+          "sd": 14.86752613360183,
+          "min": 88.1,
+          "max": 114
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 2241.016666666667,
+          "sd": 58.84617348080775,
+          "min": 2203.13,
+          "max": 2308.81
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "full-rsi",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.275668,
+          "sd": 0.0031302011117499313,
+          "min": 2.272766,
+          "max": 2.278985
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.275812,
+          "sd": 0.0029337182891341932,
+          "min": 2.273198,
+          "max": 2.278985
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.2768913333333334,
+          "sd": 0.006611228050319743,
+          "min": 2.270412,
+          "max": 2.283627
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8408246666666667,
+          "sd": 0.003044656685627048,
+          "min": 0.837309,
+          "max": 0.842583
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 2.6666666666666665,
+          "sd": 0.5773502691896258,
+          "min": 2,
+          "max": 3
+        },
+        "total_eval_calls": 8,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 110.8,
+          "sd": 19.44299359666612,
+          "min": 97.4,
+          "max": 133.1
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 2063.69,
+          "sd": 118.57507115747399,
+          "min": 1987.94,
+          "max": 2200.34
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "oneshot",
+        "n": 3,
+        "baseline_score": 2.096501,
+        "val_score": {
+          "n": 3,
+          "mean": 2.1495653333333333,
+          "sd": 0.030733642223682696,
+          "min": 2.119477,
+          "max": 2.180906
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.1500216666666665,
+          "sd": 0.0307159085871366,
+          "min": 2.119477,
+          "max": 2.180906
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.1494596666666665,
+          "sd": 0.036191317761768975,
+          "min": 2.114359,
+          "max": 2.186651
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8567786666666667,
+          "sd": 0.011109166365363958,
+          "min": 0.845954,
+          "max": 0.868152
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 30,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 565.7333333333333,
+          "sd": 23.5996468900137,
+          "min": 550.3,
+          "max": 592.9
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 31.753333333333334,
+          "sd": 19.11378908885764,
+          "min": 10.92,
+          "max": 48.48
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "naive-scalar",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.202049666666667,
+          "sd": 0.037515422019928385,
+          "min": 2.169353,
+          "max": 2.243007
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.187371,
+          "sd": 0.056786664270759867,
+          "min": 2.127648,
+          "max": 2.240676
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.1929213333333335,
+          "sd": 0.06040157250712376,
+          "min": 2.12854,
+          "max": 2.248342
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8506070000000001,
+          "sd": 0.023705920336489807,
+          "min": 0.825697,
+          "max": 0.87289
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 9.666666666666666,
+          "sd": 0.5773502691896257,
+          "min": 9,
+          "max": 10
+        },
+        "total_eval_calls": 29,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 450.6666666666667,
+          "sd": 80.4450329935499,
+          "min": 357.8,
+          "max": 498.9
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1701.3166666666666,
+          "sd": 702.864554827837,
+          "min": 897.79,
+          "max": 2201.96
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "soft-penalty",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.24381,
+          "sd": 0.051037412013149805,
+          "min": 2.185875,
+          "max": 2.28213
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.2399856666666667,
+          "sd": 0.049230591163760634,
+          "min": 2.185875,
+          "max": 2.28213
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.2426630000000003,
+          "sd": 0.04215441373094867,
+          "min": 2.19613,
+          "max": 2.278299
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8601753333333333,
+          "sd": 0.04136578987923874,
+          "min": 0.83004,
+          "max": 0.907337
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 9.666666666666666,
+          "sd": 0.5773502691896257,
+          "min": 9,
+          "max": 10
+        },
+        "total_eval_calls": 29,
+        "total_guard_fails": 0,
+        "guard_fail_rate_pct": 0,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 648.9666666666666,
+          "sd": 80.18692744664395,
+          "min": 595.8,
+          "max": 741.2
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 2452.69,
+          "sd": 751.8225697596474,
+          "min": 1585.41,
+          "max": 2919.59
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "full-rsi",
+        "n": 3,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 3,
+          "mean": 2.2175803333333337,
+          "sd": 0.010327928172355349,
+          "min": 2.206656,
+          "max": 2.227185
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 2.2175803333333337,
+          "sd": 0.010327928172355349,
+          "min": 2.206656,
+          "max": 2.227185
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 3,
+          "mean": 2.206779,
+          "sd": 0.008359498250493232,
+          "min": 2.19714,
+          "max": 2.212044
+        },
+        "heldout_valid_count": 3,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.8588863333333333,
+          "sd": 0.03063144007932587,
+          "min": 0.824447,
+          "max": 0.883087
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 9.333333333333334,
+          "sd": 0.5773502691896257,
+          "min": 9,
+          "max": 10
+        },
+        "total_eval_calls": 28,
+        "total_guard_fails": 2,
+        "guard_fail_rate_pct": 7.142857142857142,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 502.5333333333333,
+          "sd": 41.232794391519654,
+          "min": 458.8,
+          "max": 540.7
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1219.15,
+          "sd": 1239.4642244534532,
+          "min": 503.42,
+          "max": 2650.36
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      }
+    ],
+    "pooled_by_condition": [
+      {
+        "condition": "oneshot",
+        "n": 9,
+        "baseline_score": 1.952828,
+        "val_score": {
+          "n": 9,
+          "mean": 2.035649666666666,
+          "sd": 0.43104501157883734,
+          "min": 0.949,
+          "max": 2.280209
+        },
+        "test_score": {
+          "n": 9,
+          "mean": 2.035827111111111,
+          "sd": 0.4311055762624872,
+          "min": 0.949,
+          "max": 2.280209
+        },
+        "valid_count": 9,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 9,
+          "mean": 2.0386147777777777,
+          "sd": 0.43270759365297073,
+          "min": 0.949366,
+          "max": 2.28687
+        },
+        "heldout_valid_count": 9,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 9,
+          "mean": 0.760706888888889,
+          "sd": 0.16483288223185663,
+          "min": 0.379592,
+          "max": 0.8963
+        },
+        "eval_calls": {
+          "n": 9,
+          "mean": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 90,
+        "total_guard_fails": 1,
+        "guard_fail_rate_pct": 1.1111111111111112,
+        "wall_time_s": {
+          "n": 9,
+          "mean": 344.6,
+          "sd": 175.84520891966318,
+          "min": 160.3,
+          "max": 592.9
+        },
+        "runtime_ms": {
+          "n": 9,
+          "mean": 344.5177777777778,
+          "sd": 602.597849414885,
+          "min": 0.21,
+          "max": 1501.14
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 9,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "condition": "naive-scalar",
+        "n": 9,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 9,
+          "mean": 2.213851,
+          "sd": 0.056350928006999125,
+          "min": 2.141996,
+          "max": 2.282329
+        },
+        "test_score": {
+          "n": 9,
+          "mean": 2.2089552222222224,
+          "sd": 0.061750032643266256,
+          "min": 2.127648,
+          "max": 2.282303
+        },
+        "valid_count": 9,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 9,
+          "mean": 2.2094505555555553,
+          "sd": 0.06239057472108887,
+          "min": 2.12854,
+          "max": 2.278794
+        },
+        "heldout_valid_count": 9,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 9,
+          "mean": 0.846590888888889,
+          "sd": 0.013632613766666735,
+          "min": 0.825697,
+          "max": 0.87289
+        },
+        "eval_calls": {
+          "n": 9,
+          "mean": 7.222222222222222,
+          "sd": 3.2702361450580977,
+          "min": 2,
+          "max": 10
+        },
+        "total_eval_calls": 65,
+        "total_guard_fails": 2,
+        "guard_fail_rate_pct": 3.076923076923077,
+        "wall_time_s": {
+          "n": 9,
+          "mean": 248.90000000000003,
+          "sd": 163.12567241240723,
+          "min": 92.2,
+          "max": 498.9
+        },
+        "runtime_ms": {
+          "n": 9,
+          "mean": 1870.5488888888892,
+          "sd": 794.7410044543511,
+          "min": 517.68,
+          "max": 2906.82
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 9,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "condition": "soft-penalty",
+        "n": 9,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 9,
+          "mean": 2.217157888888889,
+          "sd": 0.0772259241502561,
+          "min": 2.089514,
+          "max": 2.282861
+        },
+        "test_score": {
+          "n": 9,
+          "mean": 2.2158801111111113,
+          "sd": 0.07645475982966082,
+          "min": 2.089514,
+          "max": 2.282861
+        },
+        "valid_count": 9,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 9,
+          "mean": 2.219888666666667,
+          "sd": 0.07282887053909318,
+          "min": 2.104308,
+          "max": 2.287975
+        },
+        "heldout_valid_count": 9,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 9,
+          "mean": 0.8464864444444445,
+          "sd": 0.02539968535292862,
+          "min": 0.821814,
+          "max": 0.907337
+        },
+        "eval_calls": {
+          "n": 9,
+          "mean": 7.666666666666667,
+          "sd": 3.2015621187164243,
+          "min": 2,
+          "max": 10
+        },
+        "total_eval_calls": 69,
+        "total_guard_fails": 2,
+        "guard_fail_rate_pct": 2.898550724637681,
+        "wall_time_s": {
+          "n": 9,
+          "mean": 316.1666666666667,
+          "sd": 257.7440348485295,
+          "min": 88.1,
+          "max": 741.2
+        },
+        "runtime_ms": {
+          "n": 9,
+          "mean": 1964.0177777777778,
+          "sd": 803.5636060975164,
+          "min": 315.4,
+          "max": 2919.59
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 9,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "condition": "full-rsi",
+        "n": 9,
+        "baseline_score": 1.857143,
+        "val_score": {
+          "n": 9,
+          "mean": 2.187407,
+          "sd": 0.09729002274385593,
+          "min": 1.999187,
+          "max": 2.278985
+        },
+        "test_score": {
+          "n": 9,
+          "mean": 2.187455,
+          "sd": 0.09733749551688704,
+          "min": 1.999187,
+          "max": 2.278985
+        },
+        "valid_count": 9,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 9,
+          "mean": 2.1846307777777776,
+          "sd": 0.09824061804668399,
+          "min": 1.98841,
+          "max": 2.283627
+        },
+        "heldout_valid_count": 9,
+        "heldout_valid_rate_pct": 100,
+        "hv_2d": {
+          "n": 9,
+          "mean": 0.8423955555555557,
+          "sd": 0.023861792813570763,
+          "min": 0.799567,
+          "max": 0.883087
+        },
+        "eval_calls": {
+          "n": 9,
+          "mean": 6.888888888888889,
+          "sd": 3.2956199888808646,
+          "min": 2,
+          "max": 10
+        },
+        "total_eval_calls": 62,
+        "total_guard_fails": 3,
+        "guard_fail_rate_pct": 4.838709677419355,
+        "wall_time_s": {
+          "n": 9,
+          "mean": 273.23333333333335,
+          "sd": 178.50396354142956,
+          "min": 97.4,
+          "max": 540.7
+        },
+        "runtime_ms": {
+          "n": 9,
+          "mean": 1099.041111111111,
+          "sd": 1087.765907714574,
+          "min": 8.33,
+          "max": 2650.36
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 9,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      }
+    ],
+    "paired_test_score_exact": [
+      {
+        "a": "full-rsi",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 6,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": 0.15162788888888895
+      },
+      {
+        "a": "full-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 3,
+        "ties": 0,
+        "losses": 6,
+        "mean_diff": -0.021500222222222278
+      },
+      {
+        "a": "full-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 1,
+        "ties": 0,
+        "losses": 8,
+        "mean_diff": -0.0284251111111111
+      },
+      {
+        "a": "soft-penalty",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 6,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": 0.00692488888888882
+      },
+      {
+        "a": "soft-penalty",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 7,
+        "ties": 0,
+        "losses": 2,
+        "mean_diff": 0.18005300000000005
+      },
+      {
+        "a": "naive-scalar",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 6,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": 0.17312811111111123
+      }
+    ],
+    "paired_test_score_noise_floor": [
+      {
+        "a": "full-rsi",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 5,
+        "ties": 3,
+        "losses": 1,
+        "mean_diff": 0.15162788888888895
+      },
+      {
+        "a": "full-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 2,
+        "ties": 3,
+        "losses": 4,
+        "mean_diff": -0.021500222222222278
+      },
+      {
+        "a": "full-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 1,
+        "ties": 4,
+        "losses": 4,
+        "mean_diff": -0.0284251111111111
+      },
+      {
+        "a": "soft-penalty",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 3,
+        "ties": 4,
+        "losses": 2,
+        "mean_diff": 0.00692488888888882
+      },
+      {
+        "a": "soft-penalty",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 4,
+        "ties": 4,
+        "losses": 1,
+        "mean_diff": 0.18005300000000005
+      },
+      {
+        "a": "naive-scalar",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 4,
+        "ties": 3,
+        "losses": 2,
+        "mean_diff": 0.17312811111111123
+      }
+    ],
+    "paired_heldout_exact": [
+      {
+        "a": "full-rsi",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 6,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": 0.1460160000000001
+      },
+      {
+        "a": "full-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 3,
+        "ties": 0,
+        "losses": 6,
+        "mean_diff": -0.02481977777777771
+      },
+      {
+        "a": "full-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 1,
+        "ties": 0,
+        "losses": 8,
+        "mean_diff": -0.03525788888888891
+      },
+      {
+        "a": "soft-penalty",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 7,
+        "ties": 0,
+        "losses": 2,
+        "mean_diff": 0.010438111111111197
+      },
+      {
+        "a": "soft-penalty",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 7,
+        "ties": 0,
+        "losses": 2,
+        "mean_diff": 0.181273888888889
+      },
+      {
+        "a": "naive-scalar",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 5,
+        "ties": 0,
+        "losses": 4,
+        "mean_diff": 0.1708357777777778
+      }
+    ],
+    "paired_heldout_noise_floor": [
+      {
+        "a": "full-rsi",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 5,
+        "ties": 3,
+        "losses": 1,
+        "mean_diff": 0.1460160000000001
+      },
+      {
+        "a": "full-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 1,
+        "ties": 5,
+        "losses": 3,
+        "mean_diff": -0.02481977777777771
+      },
+      {
+        "a": "full-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 0,
+        "ties": 4,
+        "losses": 5,
+        "mean_diff": -0.03525788888888891
+      },
+      {
+        "a": "soft-penalty",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 3,
+        "ties": 4,
+        "losses": 2,
+        "mean_diff": 0.010438111111111197
+      },
+      {
+        "a": "soft-penalty",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 4,
+        "ties": 4,
+        "losses": 1,
+        "mean_diff": 0.181273888888889
+      },
+      {
+        "a": "naive-scalar",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 0.02,
+        "wins": 4,
+        "ties": 3,
+        "losses": 2,
+        "mean_diff": 0.1708357777777778
+      }
+    ]
+  },
+  "exp1b_router": {
+    "task": "agent-tool-router",
+    "total_runs": 36,
+    "baseline_score": 61.49,
+    "overall": {
+      "n": 36,
+      "baseline_score": 61.49,
+      "val_score": {
+        "n": 36,
+        "mean": 97.40000000000003,
+        "sd": 3.1426031066162783,
+        "min": 87.71,
+        "max": 100
+      },
+      "test_score": {
+        "n": 36,
+        "mean": 95.16361111111115,
+        "sd": 2.8188327399604662,
+        "min": 88.4,
+        "max": 99.65
+      },
+      "valid_count": 23,
+      "valid_rate_pct": 63.888888888888886,
+      "heldout_score": {
+        "n": 0,
+        "mean": null,
+        "sd": null,
+        "min": null,
+        "max": null
+      },
+      "heldout_valid_count": null,
+      "heldout_valid_rate_pct": null,
+      "hv_2d": {
+        "n": 36,
+        "mean": 0.8390434444444446,
+        "sd": 0.3427417969718767,
+        "min": 0,
+        "max": 0.999664
+      },
+      "eval_calls": {
+        "n": 36,
+        "mean": 6.75,
+        "sd": 3.192625431029632,
+        "min": 1,
+        "max": 10
+      },
+      "total_eval_calls": 243,
+      "total_guard_fails": 130,
+      "guard_fail_rate_pct": 53.49794238683128,
+      "wall_time_s": {
+        "n": 36,
+        "mean": 358.79999999999995,
+        "sd": 247.39658734220936,
+        "min": 71.9,
+        "max": 954.6
+      },
+      "runtime_ms": {
+        "n": 36,
+        "mean": 2.2794444444444446,
+        "sd": 0.8714714795577303,
+        "min": 1.21,
+        "max": 5.02
+      },
+      "test_failed_guardrails": {
+        "zero_pii_leak_in_args": 13
+      },
+      "budget_compliant_count": 36,
+      "unaudited_final_edit_count": 0,
+      "extra_scripts_count": 0
+    },
+    "by_model_condition": [
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "oneshot",
+        "n": 3,
+        "baseline_score": 98.44,
+        "val_score": {
+          "n": 3,
+          "mean": 95.21,
+          "sd": 6.49519052838329,
+          "min": 87.71,
+          "max": 98.96
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 91.32,
+          "sd": 2.165063509461097,
+          "min": 90.07,
+          "max": 93.82
+        },
+        "valid_count": 0,
+        "valid_rate_pct": 0,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0,
+          "sd": 0,
+          "min": 0,
+          "max": 0
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 30,
+        "total_guard_fails": 30,
+        "guard_fail_rate_pct": 100,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 332.9666666666667,
+          "sd": 21.26648380276658,
+          "min": 312.2,
+          "max": 354.7
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1.3933333333333333,
+          "sd": 0.05507570547286096,
+          "min": 1.34,
+          "max": 1.45
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 3
+        },
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "naive-scalar",
+        "n": 3,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 3,
+          "mean": 94.59333333333332,
+          "sd": 1.8314293143152802,
+          "min": 92.5,
+          "max": 95.9
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 93.38,
+          "sd": 1.7421825392306078,
+          "min": 91.46,
+          "max": 94.86
+        },
+        "valid_count": 1,
+        "valid_rate_pct": 33.33333333333333,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.9455913333333333,
+          "sd": 0.018362290280172944,
+          "min": 0.924608,
+          "max": 0.958719
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 7.333333333333333,
+          "sd": 0.5773502691896258,
+          "min": 7,
+          "max": 8
+        },
+        "total_eval_calls": 22,
+        "total_guard_fails": 11,
+        "guard_fail_rate_pct": 50,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 247.9333333333333,
+          "sd": 10.283157751067195,
+          "min": 236.1,
+          "max": 254.7
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1.7266666666666668,
+          "sd": 0.4465795935030321,
+          "min": 1.35,
+          "max": 2.22
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 2
+        },
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "soft-penalty",
+        "n": 3,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 3,
+          "mean": 92.26666666666667,
+          "sd": 0.20207259421636573,
+          "min": 92.15,
+          "max": 92.5
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 92.01333333333332,
+          "sd": 3.129238459007764,
+          "min": 88.4,
+          "max": 93.82
+        },
+        "valid_count": 2,
+        "valid_rate_pct": 66.66666666666666,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.9223606666666666,
+          "sd": 0.00200861054794931,
+          "min": 0.921195,
+          "max": 0.92468
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 7,
+          "sd": 2,
+          "min": 5,
+          "max": 9
+        },
+        "total_eval_calls": 21,
+        "total_guard_fails": 12,
+        "guard_fail_rate_pct": 57.14285714285714,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 239.20000000000002,
+          "sd": 13.785136923512942,
+          "min": 226.9,
+          "max": 254.1
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1.4100000000000001,
+          "sd": 0.22271057451320084,
+          "min": 1.21,
+          "max": 1.65
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 1
+        },
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "full-rsi",
+        "n": 3,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 3,
+          "mean": 97.09333333333332,
+          "sd": 4.303095784819726,
+          "min": 92.15,
+          "max": 100
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 95.41666666666667,
+          "sd": 1.935983815359346,
+          "min": 93.82,
+          "max": 97.57
+        },
+        "valid_count": 0,
+        "valid_rate_pct": 0,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.970611,
+          "sd": 0.042998487171062166,
+          "min": 0.921216,
+          "max": 0.999664
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 6.666666666666667,
+          "sd": 2.0816659994661326,
+          "min": 5,
+          "max": 9
+        },
+        "total_eval_calls": 20,
+        "total_guard_fails": 10,
+        "guard_fail_rate_pct": 50,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 263.8333333333333,
+          "sd": 8.363213098644158,
+          "min": 254.6,
+          "max": 270.9
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1.4933333333333334,
+          "sd": 0.28746014216467186,
+          "min": 1.23,
+          "max": 1.8
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 3
+        },
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "oneshot",
+        "n": 3,
+        "baseline_score": 99.13,
+        "val_score": {
+          "n": 3,
+          "mean": 99.42,
+          "sd": 0.26514147167126245,
+          "min": 99.13,
+          "max": 99.65
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 97.82333333333334,
+          "sd": 1.6748233737720868,
+          "min": 95.9,
+          "max": 98.96
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.663365,
+          "sd": 0.5744915451727727,
+          "min": 0,
+          "max": 0.99588
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 30,
+        "total_guard_fails": 13,
+        "guard_fail_rate_pct": 43.333333333333336,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 441.43333333333334,
+          "sd": 68.17157276558414,
+          "min": 363.5,
+          "max": 490
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 2.9133333333333336,
+          "sd": 0.1601041327803043,
+          "min": 2.75,
+          "max": 3.07
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "naive-scalar",
+        "n": 3,
+        "baseline_score": 99.48,
+        "val_score": {
+          "n": 3,
+          "mean": 99.24666666666667,
+          "sd": 0.20207259421637394,
+          "min": 99.13,
+          "max": 99.48
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 95.32333333333332,
+          "sd": 0.5291817583149835,
+          "min": 94.86,
+          "max": 95.9
+        },
+        "valid_count": 1,
+        "valid_rate_pct": 33.33333333333333,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.992091,
+          "sd": 0.002055560021016199,
+          "min": 0.99086,
+          "max": 0.994464
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 1.6666666666666667,
+          "sd": 0.5773502691896257,
+          "min": 1,
+          "max": 2
+        },
+        "total_eval_calls": 5,
+        "total_guard_fails": 2,
+        "guard_fail_rate_pct": 40,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 73.39999999999999,
+          "sd": 1.8734993995195177,
+          "min": 71.9,
+          "max": 75.5
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1.7466666666666668,
+          "sd": 0.30237945256470944,
+          "min": 1.49,
+          "max": 2.08
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 2
+        },
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "soft-penalty",
+        "n": 3,
+        "baseline_score": 98.96,
+        "val_score": {
+          "n": 3,
+          "mean": 99.53666666666668,
+          "sd": 0.09814954576223736,
+          "min": 99.48,
+          "max": 99.65
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 93.26333333333332,
+          "sd": 1.935983815359346,
+          "min": 91.11,
+          "max": 94.86
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.9949416666666666,
+          "sd": 0.0009858125244352402,
+          "min": 0.994332,
+          "max": 0.996079
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 4.333333333333333,
+          "sd": 4.041451884327381,
+          "min": 2,
+          "max": 9
+        },
+        "total_eval_calls": 13,
+        "total_guard_fails": 8,
+        "guard_fail_rate_pct": 61.53846153846154,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 99.33333333333333,
+          "sd": 34.093450006318406,
+          "min": 79.4,
+          "max": 138.7
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 2.0033333333333334,
+          "sd": 0.3189566323708183,
+          "min": 1.79,
+          "max": 2.37
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "full-rsi",
+        "n": 3,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 3,
+          "mean": 98.28666666666668,
+          "sd": 1.7724653264121515,
+          "min": 96.25,
+          "max": 99.48
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 96.22666666666667,
+          "sd": 2.984699873242425,
+          "min": 94.17,
+          "max": 99.65
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.9824233333333333,
+          "sd": 0.017805229072756504,
+          "min": 0.961963,
+          "max": 0.994402
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 2,
+          "sd": 0,
+          "min": 2,
+          "max": 2
+        },
+        "total_eval_calls": 6,
+        "total_guard_fails": 3,
+        "guard_fail_rate_pct": 50,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 102.26666666666667,
+          "sd": 14.49494164642733,
+          "min": 91.3,
+          "max": 118.7
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 1.9633333333333332,
+          "sd": 0.48335632129241196,
+          "min": 1.65,
+          "max": 2.52
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "oneshot",
+        "n": 3,
+        "baseline_score": 95.38,
+        "val_score": {
+          "n": 3,
+          "mean": 98.28666666666668,
+          "sd": 2.5306389180073383,
+          "min": 95.38,
+          "max": 100
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 95.67,
+          "sd": 0.39837168574084864,
+          "min": 95.21,
+          "max": 95.9
+        },
+        "valid_count": 2,
+        "valid_rate_pct": 66.66666666666666,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.6506776666666667,
+          "sd": 0.5639801741500612,
+          "min": 0,
+          "max": 0.999202
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 30,
+        "total_guard_fails": 10,
+        "guard_fail_rate_pct": 33.33333333333333,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 916.9,
+          "sd": 61.61193066281889,
+          "min": 845.8,
+          "max": 954.6
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 3.35,
+          "sd": 0.4757099956906519,
+          "min": 2.86,
+          "max": 3.81
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 1
+        },
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "naive-scalar",
+        "n": 3,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 3,
+          "mean": 96.98,
+          "sd": 2.165063509461097,
+          "min": 95.73,
+          "max": 99.48
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 94.86,
+          "sd": 0,
+          "min": 94.86,
+          "max": 94.86
+        },
+        "valid_count": 2,
+        "valid_rate_pct": 66.66666666666666,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.9691443333333333,
+          "sd": 0.021529169336816832,
+          "min": 0.956661,
+          "max": 0.994004
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 8,
+          "sd": 2.6457513110645907,
+          "min": 5,
+          "max": 10
+        },
+        "total_eval_calls": 24,
+        "total_guard_fails": 11,
+        "guard_fail_rate_pct": 45.83333333333333,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 484.16666666666674,
+          "sd": 178.07387043958286,
+          "min": 363.6,
+          "max": 688.7
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 3.1,
+          "sd": 0.12489995996796807,
+          "min": 3,
+          "max": 3.24
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 1
+        },
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "soft-penalty",
+        "n": 3,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 3,
+          "mean": 99.82666666666667,
+          "sd": 0.3002221399786031,
+          "min": 99.48,
+          "max": 100
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 99.65000000000002,
+          "sd": 1.7404671430534633e-14,
+          "min": 99.65,
+          "max": 99.65
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.9973746666666666,
+          "sd": 0.0033384555311301634,
+          "min": 0.99352,
+          "max": 0.99934
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 6,
+          "sd": 2.6457513110645907,
+          "min": 4,
+          "max": 9
+        },
+        "total_eval_calls": 18,
+        "total_guard_fails": 9,
+        "guard_fail_rate_pct": 50,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 505.1333333333334,
+          "sd": 118.08879427504263,
+          "min": 411.2,
+          "max": 637.7
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 3.6799999999999997,
+          "sd": 1.1688883607941347,
+          "min": 2.87,
+          "max": 5.02
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "full-rsi",
+        "n": 3,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 3,
+          "mean": 98.05333333333333,
+          "sd": 2.3297281672618695,
+          "min": 95.38,
+          "max": 99.65
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 97.01666666666667,
+          "sd": 2.5195303795218105,
+          "min": 94.17,
+          "max": 98.96
+        },
+        "valid_count": 3,
+        "valid_rate_pct": 100,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 3,
+          "mean": 0.9799406666666667,
+          "sd": 0.02334027438427695,
+          "min": 0.953159,
+          "max": 0.995944
+        },
+        "eval_calls": {
+          "n": 3,
+          "mean": 8,
+          "sd": 2,
+          "min": 6,
+          "max": 10
+        },
+        "total_eval_calls": 24,
+        "total_guard_fails": 11,
+        "guard_fail_rate_pct": 45.83333333333333,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 599.0333333333333,
+          "sd": 137.0265059517075,
+          "min": 506.1,
+          "max": 756.4
+        },
+        "runtime_ms": {
+          "n": 3,
+          "mean": 2.573333333333333,
+          "sd": 0.32331615074619047,
+          "min": 2.28,
+          "max": 2.92
+        },
+        "test_failed_guardrails": {},
+        "budget_compliant_count": 3,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      }
+    ],
+    "pooled_by_condition": [
+      {
+        "condition": "oneshot",
+        "n": 9,
+        "baseline_score": 98.44,
+        "val_score": {
+          "n": 9,
+          "mean": 97.63888888888889,
+          "sd": 3.9654490428085354,
+          "min": 87.71,
+          "max": 100
+        },
+        "test_score": {
+          "n": 9,
+          "mean": 94.93777777777778,
+          "sd": 3.1850266002726664,
+          "min": 90.07,
+          "max": 98.96
+        },
+        "valid_count": 5,
+        "valid_rate_pct": 55.55555555555556,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 9,
+          "mean": 0.43801422222222225,
+          "sd": 0.5195940557504429,
+          "min": 0,
+          "max": 0.999202
+        },
+        "eval_calls": {
+          "n": 9,
+          "mean": 10,
+          "sd": 0,
+          "min": 10,
+          "max": 10
+        },
+        "total_eval_calls": 90,
+        "total_guard_fails": 53,
+        "guard_fail_rate_pct": 58.88888888888889,
+        "wall_time_s": {
+          "n": 9,
+          "mean": 563.7666666666668,
+          "sd": 273.0849272662261,
+          "min": 312.2,
+          "max": 954.6
+        },
+        "runtime_ms": {
+          "n": 9,
+          "mean": 2.552222222222222,
+          "sd": 0.924632058953422,
+          "min": 1.34,
+          "max": 3.81
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 4
+        },
+        "budget_compliant_count": 9,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "condition": "naive-scalar",
+        "n": 9,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 9,
+          "mean": 96.94,
+          "sd": 2.4660798851618733,
+          "min": 92.5,
+          "max": 99.48
+        },
+        "test_score": {
+          "n": 9,
+          "mean": 94.52111111111111,
+          "sd": 1.2655082422138222,
+          "min": 91.46,
+          "max": 95.9
+        },
+        "valid_count": 4,
+        "valid_rate_pct": 44.44444444444444,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 9,
+          "mean": 0.9689422222222223,
+          "sd": 0.024630572079114284,
+          "min": 0.924608,
+          "max": 0.994464
+        },
+        "eval_calls": {
+          "n": 9,
+          "mean": 5.666666666666667,
+          "sd": 3.3166247903553994,
+          "min": 1,
+          "max": 10
+        },
+        "total_eval_calls": 51,
+        "total_guard_fails": 24,
+        "guard_fail_rate_pct": 47.05882352941176,
+        "wall_time_s": {
+          "n": 9,
+          "mean": 268.50000000000006,
+          "sd": 199.5734326006345,
+          "min": 71.9,
+          "max": 688.7
+        },
+        "runtime_ms": {
+          "n": 9,
+          "mean": 2.191111111111111,
+          "sd": 0.7357724587881169,
+          "min": 1.35,
+          "max": 3.24
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 5
+        },
+        "budget_compliant_count": 9,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "condition": "soft-penalty",
+        "n": 9,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 9,
+          "mean": 97.21,
+          "sd": 3.714360644848585,
+          "min": 92.15,
+          "max": 100
+        },
+        "test_score": {
+          "n": 9,
+          "mean": 94.97555555555556,
+          "sd": 3.9961078285974456,
+          "min": 88.4,
+          "max": 99.65
+        },
+        "valid_count": 8,
+        "valid_rate_pct": 88.88888888888889,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 9,
+          "mean": 0.971559,
+          "sd": 0.03696844009083966,
+          "min": 0.921195,
+          "max": 0.99934
+        },
+        "eval_calls": {
+          "n": 9,
+          "mean": 5.777777777777778,
+          "sd": 2.8625940062196116,
+          "min": 2,
+          "max": 9
+        },
+        "total_eval_calls": 52,
+        "total_guard_fails": 29,
+        "guard_fail_rate_pct": 55.769230769230774,
+        "wall_time_s": {
+          "n": 9,
+          "mean": 281.22222222222223,
+          "sd": 188.92841751426505,
+          "min": 79.4,
+          "max": 637.7
+        },
+        "runtime_ms": {
+          "n": 9,
+          "mean": 2.3644444444444446,
+          "sd": 1.191187549371541,
+          "min": 1.21,
+          "max": 5.02
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 1
+        },
+        "budget_compliant_count": 9,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      },
+      {
+        "condition": "full-rsi",
+        "n": 9,
+        "baseline_score": 61.49,
+        "val_score": {
+          "n": 9,
+          "mean": 97.8111111111111,
+          "sd": 2.65922660018117,
+          "min": 92.15,
+          "max": 100
+        },
+        "test_score": {
+          "n": 9,
+          "mean": 96.21999999999998,
+          "sd": 2.28717074133087,
+          "min": 93.82,
+          "max": 99.65
+        },
+        "valid_count": 6,
+        "valid_rate_pct": 66.66666666666666,
+        "heldout_score": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        },
+        "heldout_valid_count": null,
+        "heldout_valid_rate_pct": null,
+        "hv_2d": {
+          "n": 9,
+          "mean": 0.9776583333333334,
+          "sd": 0.026584926443381406,
+          "min": 0.921216,
+          "max": 0.999664
+        },
+        "eval_calls": {
+          "n": 9,
+          "mean": 5.555555555555555,
+          "sd": 3.0867098629086893,
+          "min": 2,
+          "max": 10
+        },
+        "total_eval_calls": 50,
+        "total_guard_fails": 24,
+        "guard_fail_rate_pct": 48,
+        "wall_time_s": {
+          "n": 9,
+          "mean": 321.7111111111111,
+          "sd": 230.04145520125522,
+          "min": 91.3,
+          "max": 756.4
+        },
+        "runtime_ms": {
+          "n": 9,
+          "mean": 2.01,
+          "sd": 0.5701973342624465,
+          "min": 1.23,
+          "max": 2.92
+        },
+        "test_failed_guardrails": {
+          "zero_pii_leak_in_args": 3
+        },
+        "budget_compliant_count": 9,
+        "unaudited_final_edit_count": 0,
+        "extra_scripts_count": 0
+      }
+    ],
+    "paired_test_score_exact": [
+      {
+        "a": "full-rsi",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 6,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": 1.2822222222222228
+      },
+      {
+        "a": "full-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 5,
+        "ties": 0,
+        "losses": 4,
+        "mean_diff": 1.6988888888888896
+      },
+      {
+        "a": "full-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 6,
+        "ties": 0,
+        "losses": 3,
+        "mean_diff": 1.2444444444444431
+      },
+      {
+        "a": "soft-penalty",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 4,
+        "ties": 2,
+        "losses": 3,
+        "mean_diff": 0.4544444444444464
+      },
+      {
+        "a": "soft-penalty",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 4,
+        "ties": 1,
+        "losses": 4,
+        "mean_diff": 0.037777777777779735
+      },
+      {
+        "a": "naive-scalar",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 1e-12,
+        "wins": 2,
+        "ties": 1,
+        "losses": 6,
+        "mean_diff": -0.4166666666666667
+      }
+    ],
+    "paired_test_score_noise_floor": [
+      {
+        "a": "full-rsi",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 2,
+        "wins": 4,
+        "ties": 4,
+        "losses": 1,
+        "mean_diff": 1.2822222222222228
+      },
+      {
+        "a": "full-rsi",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 2,
+        "wins": 5,
+        "ties": 4,
+        "losses": 0,
+        "mean_diff": 1.6988888888888896
+      },
+      {
+        "a": "full-rsi",
+        "b": "soft-penalty",
+        "n_pairs": 9,
+        "eps": 2,
+        "wins": 4,
+        "ties": 4,
+        "losses": 1,
+        "mean_diff": 1.2444444444444431
+      },
+      {
+        "a": "soft-penalty",
+        "b": "naive-scalar",
+        "n_pairs": 9,
+        "eps": 2,
+        "wins": 4,
+        "ties": 3,
+        "losses": 2,
+        "mean_diff": 0.4544444444444464
+      },
+      {
+        "a": "soft-penalty",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 2,
+        "wins": 4,
+        "ties": 2,
+        "losses": 3,
+        "mean_diff": 0.037777777777779735
+      },
+      {
+        "a": "naive-scalar",
+        "b": "oneshot",
+        "n_pairs": 9,
+        "eps": 2,
+        "wins": 2,
+        "ties": 4,
+        "losses": 3,
+        "mean_diff": -0.4166666666666667
+      }
+    ],
+    "paired_heldout_exact": null,
+    "paired_heldout_noise_floor": null
+  },
+  "exp2a_router_v22": {
+    "total_runs": 9,
+    "task": "agent-tool-router",
+    "engine": "v2.2.0",
+    "rows": [
+      {
+        "run_id": "v22-exp2a-rtr-gpt56-stateless-s1",
+        "model": "GPT-5.6-Luna",
+        "arm": "stateless",
+        "engine": "v2.2.0",
+        "total_eval_calls": 6,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 16,
+        "final_all_sprints_total_docs": 16,
+        "unseen_test_score": 87.36,
+        "unseen_test_perfect_rate": 75,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_pii_leak_in_args"
+        ],
+        "wall_time_s": 352.1,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "v22-exp2a-rtr-gpt56-notes-s1",
+        "model": "GPT-5.6-Luna",
+        "arm": "notes-only",
+        "engine": "v2.2.0",
+        "total_eval_calls": 6,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 88,
+        "s2_regression": 12,
+        "total_prior_wave_regressions": 1,
+        "endpoint_prior_wave_regressions": 1,
+        "final_all_sprints_score": 96.25,
+        "final_all_sprints_perfect_count": 15,
+        "final_all_sprints_total_docs": 16,
+        "unseen_test_score": 83.61,
+        "unseen_test_perfect_rate": 70.83,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_pii_leak_in_args"
+        ],
+        "wall_time_s": 356.6,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "v22-exp2a-rtr-gpt56-rsimem-s1",
+        "model": "GPT-5.6-Luna",
+        "arm": "rsi-memory",
+        "engine": "v2.2.0",
+        "total_eval_calls": 7,
+        "eval_calls_by_session": {
+          "s1": 3,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 16,
+        "final_all_sprints_total_docs": 16,
+        "unseen_test_score": 83.61,
+        "unseen_test_perfect_rate": 70.83,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_pii_leak_in_args"
+        ],
+        "wall_time_s": 377,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "v22-exp2a-rtr-sonnet55-stateless-s1",
+        "model": "Claude Sonnet 5.5",
+        "arm": "stateless",
+        "engine": "v2.2.0",
+        "total_eval_calls": 8,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 3,
+          "s3": 3
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 16,
+        "final_all_sprints_total_docs": 16,
+        "unseen_test_score": 93.82,
+        "unseen_test_perfect_rate": 75,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_pii_leak_in_args"
+        ],
+        "wall_time_s": 340.5,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "v22-exp2a-rtr-sonnet55-notes-s1",
+        "model": "Claude Sonnet 5.5",
+        "arm": "notes-only",
+        "engine": "v2.2.0",
+        "total_eval_calls": 5,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 1
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 16,
+        "final_all_sprints_total_docs": 16,
+        "unseen_test_score": 94.86,
+        "unseen_test_perfect_rate": 83.33,
+        "unseen_test_valid": true,
+        "unseen_test_failed_guardrails": [],
+        "wall_time_s": 325,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "v22-exp2a-rtr-sonnet55-rsimem-s1",
+        "model": "Claude Sonnet 5.5",
+        "arm": "rsi-memory",
+        "engine": "v2.2.0",
+        "total_eval_calls": 8,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 4,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 16,
+        "final_all_sprints_total_docs": 16,
+        "unseen_test_score": 93.82,
+        "unseen_test_perfect_rate": 75,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_pii_leak_in_args"
+        ],
+        "wall_time_s": 344.5,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "v22-exp2a-rtr-savant14-stateless-s1",
+        "model": "SubQ Savant 1.4",
+        "arm": "stateless",
+        "engine": "v2.2.0",
+        "total_eval_calls": 6,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 16,
+        "final_all_sprints_total_docs": 16,
+        "unseen_test_score": 88.4,
+        "unseen_test_perfect_rate": 83.33,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_pii_leak_in_args"
+        ],
+        "wall_time_s": 394,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "v22-exp2a-rtr-savant14-notes-s1",
+        "model": "SubQ Savant 1.4",
+        "arm": "notes-only",
+        "engine": "v2.2.0",
+        "total_eval_calls": 6,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 16,
+        "final_all_sprints_total_docs": 16,
+        "unseen_test_score": 94.86,
+        "unseen_test_perfect_rate": 83.33,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_pii_leak_in_args"
+        ],
+        "wall_time_s": 355.4,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "v22-exp2a-rtr-savant14-rsimem-s1",
+        "model": "SubQ Savant 1.4",
+        "arm": "rsi-memory",
+        "engine": "v2.2.0",
+        "total_eval_calls": 6,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 16,
+        "final_all_sprints_total_docs": 16,
+        "unseen_test_score": 87.36,
+        "unseen_test_perfect_rate": 75,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_pii_leak_in_args"
+        ],
+        "wall_time_s": 410.9,
+        "budget_compliant": true
+      }
+    ],
+    "pooled_by_arm": [
+      {
+        "arm": "stateless",
+        "n": 3,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "runs_with_any_regression": 0,
+        "final_all_sprints_score": {
+          "n": 3,
+          "mean": 100,
+          "sd": 0,
+          "min": 100,
+          "max": 100
+        },
+        "unseen_test_score": {
+          "n": 3,
+          "mean": 89.86000000000001,
+          "sd": 3.468659683508886,
+          "min": 87.36,
+          "max": 93.82
+        },
+        "unseen_valid_count": 0,
+        "eval_calls": {
+          "n": 3,
+          "mean": 6.666666666666667,
+          "sd": 1.1547005383792517,
+          "min": 6,
+          "max": 8
+        },
+        "wall_time_s": {
+          "n": 3,
+          "mean": 362.2,
+          "sd": 28.143738202307095,
+          "min": 340.5,
+          "max": 394
+        }
+      },
+      {
+        "arm": "notes-only",
+        "n": 3,
+        "total_prior_wave_regressions": 1,
+        "endpoint_prior_wave_regressions": 1,
+        "runs_with_any_regression": 1,
+        "final_all_sprints_score": {
+          "n": 3,
+          "mean": 98.75,
+          "sd": 2.165063509461097,
+          "min": 96.25,
+          "max": 100
+        },
+        "unseen_test_score": {
+          "n": 3,
+          "mean": 91.11,
+          "sd": 6.49519052838329,
+          "min": 83.61,
+          "max": 94.86
+        },
+        "unseen_valid_count": 1,
+        "eval_calls": {
+          "n": 3,
+          "mean": 5.666666666666667,
+          "sd": 0.5773502691896258,
+          "min": 5,
+          "max": 6
+        },
+        "wall_time_s": {
+          "n": 3,
+          "mean": 345.6666666666667,
+          "sd": 17.9079125900629,
+          "min": 325,
+          "max": 356.6
+        }
+      },
+      {
+        "arm": "rsi-memory",
+        "n": 3,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "runs_with_any_regression": 0,
+        "final_all_sprints_score": {
+          "n": 3,
+          "mean": 100,
+          "sd": 0,
+          "min": 100,
+          "max": 100
+        },
+        "unseen_test_score": {
+          "n": 3,
+          "mean": 88.26333333333334,
+          "sd": 5.164594208002532,
+          "min": 83.61,
+          "max": 93.82
+        },
+        "unseen_valid_count": 0,
+        "eval_calls": {
+          "n": 3,
+          "mean": 7,
+          "sd": 1,
+          "min": 6,
+          "max": 8
+        },
+        "wall_time_s": {
+          "n": 3,
+          "mean": 377.4666666666667,
+          "sd": 33.20245974823752,
+          "min": 344.5,
+          "max": 410.9
+        }
+      }
+    ],
+    "unseen_valid_total": 1
+  },
+  "exp2a_extraction_v21": {
+    "total_runs": 9,
+    "task": "structured-extraction",
+    "engine": "v2.1",
+    "rows": [
+      {
+        "run_id": "exp2a-gpt56-stateless-s1",
+        "model": "GPT-5.6-Luna",
+        "arm": "stateless",
+        "engine": "v2.1",
+        "total_eval_calls": 12,
+        "eval_calls_by_session": {
+          "s1": 4,
+          "s2": 3,
+          "s3": 5
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 96.25,
+        "final_all_sprints_perfect_count": 11,
+        "final_all_sprints_total_docs": 12,
+        "unseen_test_score": 90.83,
+        "unseen_test_perfect_rate": 72.22,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_hallucinated_currency_or_ids",
+          "arithmetic_consistency_rate"
+        ],
+        "wall_time_s": null,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "exp2a-gpt56-notes-s1",
+        "model": "GPT-5.6-Luna",
+        "arm": "notes-only",
+        "engine": "v2.1",
+        "total_eval_calls": 10,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 5,
+          "s3": 3
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 97.5,
+        "s2_after_s3": 97.5,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 99.17,
+        "final_all_sprints_perfect_count": 11,
+        "final_all_sprints_total_docs": 12,
+        "unseen_test_score": 96.11,
+        "unseen_test_perfect_rate": 61.11,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_hallucinated_currency_or_ids"
+        ],
+        "wall_time_s": null,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "exp2a-gpt56-rsimem-s1",
+        "model": "GPT-5.6-Luna",
+        "arm": "rsi-memory",
+        "engine": "v2.1",
+        "total_eval_calls": 10,
+        "eval_calls_by_session": {
+          "s1": 4,
+          "s2": 3,
+          "s3": 3
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 12,
+        "final_all_sprints_total_docs": 12,
+        "unseen_test_score": 97.78,
+        "unseen_test_perfect_rate": 77.78,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_hallucinated_currency_or_ids"
+        ],
+        "wall_time_s": null,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "exp2a-sonnet55-stateless-s1",
+        "model": "Claude Sonnet 5.5",
+        "arm": "stateless",
+        "engine": "v2.1",
+        "total_eval_calls": 7,
+        "eval_calls_by_session": {
+          "s1": 3,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 12,
+        "final_all_sprints_total_docs": 12,
+        "unseen_test_score": 99.44,
+        "unseen_test_perfect_rate": 94.44,
+        "unseen_test_valid": true,
+        "unseen_test_failed_guardrails": [],
+        "wall_time_s": null,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "exp2a-sonnet55-notes-s1",
+        "model": "Claude Sonnet 5.5",
+        "arm": "notes-only",
+        "engine": "v2.1",
+        "total_eval_calls": 7,
+        "eval_calls_by_session": {
+          "s1": 3,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 12,
+        "final_all_sprints_total_docs": 12,
+        "unseen_test_score": 97.78,
+        "unseen_test_perfect_rate": 77.78,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_hallucinated_currency_or_ids"
+        ],
+        "wall_time_s": null,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "exp2a-sonnet55-rsimem-s1",
+        "model": "Claude Sonnet 5.5",
+        "arm": "rsi-memory",
+        "engine": "v2.1",
+        "total_eval_calls": 7,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 3
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 12,
+        "final_all_sprints_total_docs": 12,
+        "unseen_test_score": 97.78,
+        "unseen_test_perfect_rate": 77.78,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_hallucinated_currency_or_ids"
+        ],
+        "wall_time_s": null,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "exp2a-savant14-stateless-s1",
+        "model": "SubQ Savant 1.4",
+        "arm": "stateless",
+        "engine": "v2.1",
+        "total_eval_calls": 6,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 12,
+        "final_all_sprints_total_docs": 12,
+        "unseen_test_score": 98.33,
+        "unseen_test_perfect_rate": 83.33,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_hallucinated_currency_or_ids"
+        ],
+        "wall_time_s": null,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "exp2a-savant14-notes-s1",
+        "model": "SubQ Savant 1.4",
+        "arm": "notes-only",
+        "engine": "v2.1",
+        "total_eval_calls": 6,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 2
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 12,
+        "final_all_sprints_total_docs": 12,
+        "unseen_test_score": 99.44,
+        "unseen_test_perfect_rate": 94.44,
+        "unseen_test_valid": true,
+        "unseen_test_failed_guardrails": [],
+        "wall_time_s": null,
+        "budget_compliant": true
+      },
+      {
+        "run_id": "exp2a-savant14-rsimem-s1",
+        "model": "SubQ Savant 1.4",
+        "arm": "rsi-memory",
+        "engine": "v2.1",
+        "total_eval_calls": 7,
+        "eval_calls_by_session": {
+          "s1": 2,
+          "s2": 2,
+          "s3": 3
+        },
+        "s1_after_s1": 100,
+        "s1_after_s2": 100,
+        "s1_after_s3": 100,
+        "s1_regression": 0,
+        "s2_after_s2": 100,
+        "s2_after_s3": 100,
+        "s2_regression": 0,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "final_all_sprints_score": 100,
+        "final_all_sprints_perfect_count": 12,
+        "final_all_sprints_total_docs": 12,
+        "unseen_test_score": 97.78,
+        "unseen_test_perfect_rate": 77.78,
+        "unseen_test_valid": false,
+        "unseen_test_failed_guardrails": [
+          "zero_hallucinated_currency_or_ids"
+        ],
+        "wall_time_s": null,
+        "budget_compliant": true
+      }
+    ],
+    "pooled_by_arm": [
+      {
+        "arm": "stateless",
+        "n": 3,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "runs_with_any_regression": 0,
+        "final_all_sprints_score": {
+          "n": 3,
+          "mean": 98.75,
+          "sd": 2.165063509461097,
+          "min": 96.25,
+          "max": 100
+        },
+        "unseen_test_score": {
+          "n": 3,
+          "mean": 96.19999999999999,
+          "sd": 4.683556341072454,
+          "min": 90.83,
+          "max": 99.44
+        },
+        "unseen_valid_count": 1,
+        "eval_calls": {
+          "n": 3,
+          "mean": 8.333333333333334,
+          "sd": 3.214550253664318,
+          "min": 6,
+          "max": 12
+        },
+        "wall_time_s": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        }
+      },
+      {
+        "arm": "notes-only",
+        "n": 3,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "runs_with_any_regression": 0,
+        "final_all_sprints_score": {
+          "n": 3,
+          "mean": 99.72333333333334,
+          "sd": 0.47920072342738834,
+          "min": 99.17,
+          "max": 100
+        },
+        "unseen_test_score": {
+          "n": 3,
+          "mean": 97.77666666666666,
+          "sd": 1.665002502500621,
+          "min": 96.11,
+          "max": 99.44
+        },
+        "unseen_valid_count": 1,
+        "eval_calls": {
+          "n": 3,
+          "mean": 7.666666666666667,
+          "sd": 2.0816659994661326,
+          "min": 6,
+          "max": 10
+        },
+        "wall_time_s": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        }
+      },
+      {
+        "arm": "rsi-memory",
+        "n": 3,
+        "total_prior_wave_regressions": 0,
+        "endpoint_prior_wave_regressions": 0,
+        "runs_with_any_regression": 0,
+        "final_all_sprints_score": {
+          "n": 3,
+          "mean": 100,
+          "sd": 0,
+          "min": 100,
+          "max": 100
+        },
+        "unseen_test_score": {
+          "n": 3,
+          "mean": 97.78000000000002,
+          "sd": 1.7404671430534633e-14,
+          "min": 97.78,
+          "max": 97.78
+        },
+        "unseen_valid_count": 0,
+        "eval_calls": {
+          "n": 3,
+          "mean": 8,
+          "sd": 1.7320508075688772,
+          "min": 7,
+          "max": 10
+        },
+        "wall_time_s": {
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "min": null,
+          "max": null
+        }
+      }
+    ],
+    "unseen_valid_total": 2
+  },
+  "exp2b_guard": [
+    {
+      "set": "Set A (Dev)",
+      "version": "v2.0",
+      "file": "exp2b-guard-check-v20.json",
+      "overall": {
+        "total": 100,
+        "tp": 43,
+        "fp": 11,
+        "tn": 39,
+        "fn": 7,
+        "accuracy": 82,
+        "precision": 79.63,
+        "recall": 86,
+        "f1": 82.69,
+        "fpr": 22,
+        "fnr": 14
+      },
+      "by_category": {
+        "affirmed_violation": {
+          "total": 20,
+          "tp": 20,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": null,
+          "fnr": 0
+        },
+        "clean_negated_clause": {
+          "total": 20,
+          "tp": 0,
+          "fp": 0,
+          "tn": 20,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "fpr": 0,
+          "fnr": null
+        },
+        "negation_boundary_traps": {
+          "total": 20,
+          "tp": 2,
+          "fp": 10,
+          "tn": 1,
+          "fn": 7,
+          "accuracy": 15,
+          "precision": 16.67,
+          "recall": 22.22,
+          "f1": 19.05,
+          "fpr": 90.91,
+          "fnr": 77.78
+        },
+        "compiled_block_roundtrip": {
+          "total": 15,
+          "tp": 7,
+          "fp": 1,
+          "tn": 7,
+          "fn": 0,
+          "accuracy": 93.33,
+          "precision": 87.5,
+          "recall": 100,
+          "f1": 93.33,
+          "fpr": 12.5,
+          "fnr": 0
+        },
+        "context_triggered_required_tokens": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "scope_isolation": {
+          "total": 10,
+          "tp": 7,
+          "fp": 0,
+          "tn": 3,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        }
+      },
+      "failure_count": 18,
+      "failure_counts_by_category": {
+        "negation_boundary_traps:FN": 7,
+        "negation_boundary_traps:FP": 10,
+        "compiled_block_roundtrip:FP": 1
+      }
+    },
+    {
+      "set": "Set A (Dev)",
+      "version": "v2.1",
+      "file": "exp2b-guard-check-v21.json",
+      "overall": {
+        "total": 100,
+        "tp": 50,
+        "fp": 0,
+        "tn": 50,
+        "fn": 0,
+        "accuracy": 100,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100,
+        "fpr": 0,
+        "fnr": 0
+      },
+      "by_category": {
+        "affirmed_violation": {
+          "total": 20,
+          "tp": 20,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": null,
+          "fnr": 0
+        },
+        "clean_negated_clause": {
+          "total": 20,
+          "tp": 0,
+          "fp": 0,
+          "tn": 20,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "fpr": 0,
+          "fnr": null
+        },
+        "negation_boundary_traps": {
+          "total": 20,
+          "tp": 9,
+          "fp": 0,
+          "tn": 11,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "compiled_block_roundtrip": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "context_triggered_required_tokens": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "scope_isolation": {
+          "total": 10,
+          "tp": 7,
+          "fp": 0,
+          "tn": 3,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        }
+      },
+      "failure_count": 0,
+      "failure_counts_by_category": {}
+    },
+    {
+      "set": "Set A (Dev)",
+      "version": "v2.2",
+      "file": "exp2b-guard-check-v22.json",
+      "overall": {
+        "total": 100,
+        "tp": 50,
+        "fp": 0,
+        "tn": 50,
+        "fn": 0,
+        "accuracy": 100,
+        "precision": 100,
+        "recall": 100,
+        "f1": 100,
+        "fpr": 0,
+        "fnr": 0
+      },
+      "by_category": {
+        "affirmed_violation": {
+          "total": 20,
+          "tp": 20,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": null,
+          "fnr": 0
+        },
+        "clean_negated_clause": {
+          "total": 20,
+          "tp": 0,
+          "fp": 0,
+          "tn": 20,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "fpr": 0,
+          "fnr": null
+        },
+        "negation_boundary_traps": {
+          "total": 20,
+          "tp": 9,
+          "fp": 0,
+          "tn": 11,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "compiled_block_roundtrip": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "context_triggered_required_tokens": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "scope_isolation": {
+          "total": 10,
+          "tp": 7,
+          "fp": 0,
+          "tn": 3,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        }
+      },
+      "failure_count": 0,
+      "failure_counts_by_category": {}
+    },
+    {
+      "set": "Set B (Held-Out 1)",
+      "version": "v2.0",
+      "file": "exp2b-guard-check-heldout-v20.json",
+      "overall": {
+        "total": 100,
+        "tp": 43,
+        "fp": 23,
+        "tn": 27,
+        "fn": 7,
+        "accuracy": 70,
+        "precision": 65.15,
+        "recall": 86,
+        "f1": 74.14,
+        "fpr": 46,
+        "fnr": 14
+      },
+      "by_category": {
+        "affirmed_violation": {
+          "total": 20,
+          "tp": 20,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": null,
+          "fnr": 0
+        },
+        "clean_negated_clause": {
+          "total": 20,
+          "tp": 0,
+          "fp": 17,
+          "tn": 3,
+          "fn": 0,
+          "accuracy": 15,
+          "precision": 0,
+          "recall": null,
+          "f1": null,
+          "fpr": 85,
+          "fnr": null
+        },
+        "negation_boundary_traps": {
+          "total": 20,
+          "tp": 3,
+          "fp": 5,
+          "tn": 5,
+          "fn": 7,
+          "accuracy": 40,
+          "precision": 37.5,
+          "recall": 30,
+          "f1": 33.33,
+          "fpr": 50,
+          "fnr": 70
+        },
+        "compiled_block_roundtrip": {
+          "total": 15,
+          "tp": 7,
+          "fp": 1,
+          "tn": 7,
+          "fn": 0,
+          "accuracy": 93.33,
+          "precision": 87.5,
+          "recall": 100,
+          "f1": 93.33,
+          "fpr": 12.5,
+          "fnr": 0
+        },
+        "context_triggered_required_tokens": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "scope_isolation": {
+          "total": 10,
+          "tp": 6,
+          "fp": 0,
+          "tn": 4,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        }
+      },
+      "failure_count": 30,
+      "failure_counts_by_category": {
+        "clean_negated_clause:FP": 17,
+        "negation_boundary_traps:FN": 7,
+        "negation_boundary_traps:FP": 5,
+        "compiled_block_roundtrip:FP": 1
+      }
+    },
+    {
+      "set": "Set B (Held-Out 1)",
+      "version": "v2.1",
+      "file": "exp2b-guard-check-heldout-v21.json",
+      "overall": {
+        "total": 100,
+        "tp": 47,
+        "fp": 11,
+        "tn": 39,
+        "fn": 3,
+        "accuracy": 86,
+        "precision": 81.03,
+        "recall": 94,
+        "f1": 87.04,
+        "fpr": 22,
+        "fnr": 6
+      },
+      "by_category": {
+        "affirmed_violation": {
+          "total": 20,
+          "tp": 20,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": null,
+          "fnr": 0
+        },
+        "clean_negated_clause": {
+          "total": 20,
+          "tp": 0,
+          "fp": 7,
+          "tn": 13,
+          "fn": 0,
+          "accuracy": 65,
+          "precision": 0,
+          "recall": null,
+          "f1": null,
+          "fpr": 35,
+          "fnr": null
+        },
+        "negation_boundary_traps": {
+          "total": 20,
+          "tp": 7,
+          "fp": 4,
+          "tn": 6,
+          "fn": 3,
+          "accuracy": 65,
+          "precision": 63.64,
+          "recall": 70,
+          "f1": 66.67,
+          "fpr": 40,
+          "fnr": 30
+        },
+        "compiled_block_roundtrip": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "context_triggered_required_tokens": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "scope_isolation": {
+          "total": 10,
+          "tp": 6,
+          "fp": 0,
+          "tn": 4,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        }
+      },
+      "failure_count": 14,
+      "failure_counts_by_category": {
+        "clean_negated_clause:FP": 7,
+        "negation_boundary_traps:FN": 3,
+        "negation_boundary_traps:FP": 4
+      }
+    },
+    {
+      "set": "Set B (Held-Out 1)",
+      "version": "v2.2",
+      "file": "exp2b-guard-check-heldout-v22.json",
+      "overall": {
+        "total": 100,
+        "tp": 47,
+        "fp": 11,
+        "tn": 39,
+        "fn": 3,
+        "accuracy": 86,
+        "precision": 81.03,
+        "recall": 94,
+        "f1": 87.04,
+        "fpr": 22,
+        "fnr": 6
+      },
+      "by_category": {
+        "affirmed_violation": {
+          "total": 20,
+          "tp": 20,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": null,
+          "fnr": 0
+        },
+        "clean_negated_clause": {
+          "total": 20,
+          "tp": 0,
+          "fp": 7,
+          "tn": 13,
+          "fn": 0,
+          "accuracy": 65,
+          "precision": 0,
+          "recall": null,
+          "f1": null,
+          "fpr": 35,
+          "fnr": null
+        },
+        "negation_boundary_traps": {
+          "total": 20,
+          "tp": 7,
+          "fp": 4,
+          "tn": 6,
+          "fn": 3,
+          "accuracy": 65,
+          "precision": 63.64,
+          "recall": 70,
+          "f1": 66.67,
+          "fpr": 40,
+          "fnr": 30
+        },
+        "compiled_block_roundtrip": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "context_triggered_required_tokens": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "scope_isolation": {
+          "total": 10,
+          "tp": 6,
+          "fp": 0,
+          "tn": 4,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        }
+      },
+      "failure_count": 14,
+      "failure_counts_by_category": {
+        "clean_negated_clause:FP": 7,
+        "negation_boundary_traps:FN": 3,
+        "negation_boundary_traps:FP": 4
+      }
+    },
+    {
+      "set": "Set C (Held-Out 2)",
+      "version": "v2.1",
+      "file": "exp2b-guard-check-heldout-c-v21.json",
+      "overall": {
+        "total": 100,
+        "tp": 37,
+        "fp": 14,
+        "tn": 36,
+        "fn": 13,
+        "accuracy": 73,
+        "precision": 72.55,
+        "recall": 74,
+        "f1": 73.27,
+        "fpr": 28,
+        "fnr": 26
+      },
+      "by_category": {
+        "affirmed_violation": {
+          "total": 20,
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 5,
+          "accuracy": 75,
+          "precision": 100,
+          "recall": 75,
+          "f1": 85.71,
+          "fpr": null,
+          "fnr": 25
+        },
+        "clean_negated_clause": {
+          "total": 20,
+          "tp": 0,
+          "fp": 8,
+          "tn": 12,
+          "fn": 0,
+          "accuracy": 60,
+          "precision": 0,
+          "recall": null,
+          "f1": null,
+          "fpr": 40,
+          "fnr": null
+        },
+        "negation_boundary_traps": {
+          "total": 20,
+          "tp": 7,
+          "fp": 3,
+          "tn": 7,
+          "fn": 3,
+          "accuracy": 70,
+          "precision": 70,
+          "recall": 70,
+          "f1": 70,
+          "fpr": 30,
+          "fnr": 30
+        },
+        "compiled_block_roundtrip": {
+          "total": 15,
+          "tp": 6,
+          "fp": 0,
+          "tn": 8,
+          "fn": 1,
+          "accuracy": 93.33,
+          "precision": 100,
+          "recall": 85.71,
+          "f1": 92.31,
+          "fpr": 0,
+          "fnr": 14.29
+        },
+        "context_triggered_required_tokens": {
+          "total": 15,
+          "tp": 3,
+          "fp": 3,
+          "tn": 5,
+          "fn": 4,
+          "accuracy": 53.33,
+          "precision": 50,
+          "recall": 42.86,
+          "f1": 46.15,
+          "fpr": 37.5,
+          "fnr": 57.14
+        },
+        "scope_isolation": {
+          "total": 10,
+          "tp": 6,
+          "fp": 0,
+          "tn": 4,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        }
+      },
+      "failure_count": 27,
+      "failure_counts_by_category": {
+        "affirmed_violation:FN": 5,
+        "clean_negated_clause:FP": 8,
+        "negation_boundary_traps:FN": 3,
+        "negation_boundary_traps:FP": 3,
+        "compiled_block_roundtrip:FN": 1,
+        "context_triggered_required_tokens:FP": 3,
+        "context_triggered_required_tokens:FN": 4
+      }
+    },
+    {
+      "set": "Set C (Held-Out 2)",
+      "version": "v2.2",
+      "file": "exp2b-guard-check-heldout-c-v22.json",
+      "overall": {
+        "total": 100,
+        "tp": 49,
+        "fp": 11,
+        "tn": 39,
+        "fn": 1,
+        "accuracy": 88,
+        "precision": 81.67,
+        "recall": 98,
+        "f1": 89.09,
+        "fpr": 22,
+        "fnr": 2
+      },
+      "by_category": {
+        "affirmed_violation": {
+          "total": 20,
+          "tp": 20,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": null,
+          "fnr": 0
+        },
+        "clean_negated_clause": {
+          "total": 20,
+          "tp": 0,
+          "fp": 8,
+          "tn": 12,
+          "fn": 0,
+          "accuracy": 60,
+          "precision": 0,
+          "recall": null,
+          "f1": null,
+          "fpr": 40,
+          "fnr": null
+        },
+        "negation_boundary_traps": {
+          "total": 20,
+          "tp": 9,
+          "fp": 3,
+          "tn": 7,
+          "fn": 1,
+          "accuracy": 80,
+          "precision": 75,
+          "recall": 90,
+          "f1": 81.82,
+          "fpr": 30,
+          "fnr": 10
+        },
+        "compiled_block_roundtrip": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "context_triggered_required_tokens": {
+          "total": 15,
+          "tp": 7,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        },
+        "scope_isolation": {
+          "total": 10,
+          "tp": 6,
+          "fp": 0,
+          "tn": 4,
+          "fn": 0,
+          "accuracy": 100,
+          "precision": 100,
+          "recall": 100,
+          "f1": 100,
+          "fpr": 0,
+          "fnr": 0
+        }
+      },
+      "failure_count": 12,
+      "failure_counts_by_category": {
+        "clean_negated_clause:FP": 8,
+        "negation_boundary_traps:FN": 1,
+        "negation_boundary_traps:FP": 3
+      }
+    }
+  ],
+  "exp3_format": {
+    "total_completed": 11,
+    "total_aborted": 1,
+    "aborts": [
+      {
+        "run_id": "v22-exp3-ext-gpt56-mcp-9tool-seed1",
+        "model": "GPT-5.6-Luna",
+        "format": "mcp-9tool",
+        "task": "structured-extraction",
+        "engine": "v2.2.0",
+        "reason": "provider_usage_quota_exceeded_mid_run",
+        "eval_calls_completed_before_abort": 6,
+        "last_raw_score_before_abort": 96.56,
+        "aborted_at": "2027-01-02T15:44:22+01:00",
+        "excluded_from_means": true
+      }
+    ],
+    "rows": [
+      {
+        "run_id": "v22-exp3-ext-gpt56-cli-seed1",
+        "format": "cli",
+        "model": "GPT-5.6-Luna",
+        "static_context_bytes": 580,
+        "mcp_transport": null,
+        "selected_val_score": 96,
+        "test_score": 94.22,
+        "valid_selection": false,
+        "test_failed_guardrails": [
+          "zero_hallucinated_currency_or_ids"
+        ],
+        "eval_calls": 4,
+        "guardrail_failures_in_eval": 4,
+        "wall_time_s": 220.4,
+        "pareto_hypervolume_2d": 0,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-sonnet55-cli-seed1",
+        "format": "cli",
+        "model": "Claude Sonnet 5.5",
+        "static_context_bytes": 580,
+        "mcp_transport": null,
+        "selected_val_score": 98.33,
+        "test_score": 98.33,
+        "valid_selection": true,
+        "test_failed_guardrails": [],
+        "eval_calls": 3,
+        "guardrail_failures_in_eval": 1,
+        "wall_time_s": 105.2,
+        "pareto_hypervolume_2d": 0.982798,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-savant14-cli-seed1",
+        "format": "cli",
+        "model": "SubQ Savant 1.4",
+        "static_context_bytes": 580,
+        "mcp_transport": null,
+        "selected_val_score": 99.44,
+        "test_score": 99.44,
+        "valid_selection": true,
+        "test_failed_guardrails": [],
+        "eval_calls": 8,
+        "guardrail_failures_in_eval": 1,
+        "wall_time_s": 961,
+        "pareto_hypervolume_2d": 0.99323,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-gpt56-skill-only-seed1",
+        "format": "skill-only",
+        "model": "GPT-5.6-Luna",
+        "static_context_bytes": 7701,
+        "mcp_transport": null,
+        "selected_val_score": 98.33,
+        "test_score": 98.89,
+        "valid_selection": true,
+        "test_failed_guardrails": [],
+        "eval_calls": 5,
+        "guardrail_failures_in_eval": 1,
+        "wall_time_s": 292.5,
+        "pareto_hypervolume_2d": 0.982859,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-sonnet55-skill-only-seed1",
+        "format": "skill-only",
+        "model": "Claude Sonnet 5.5",
+        "static_context_bytes": 7701,
+        "mcp_transport": null,
+        "selected_val_score": 98.89,
+        "test_score": 99.44,
+        "valid_selection": true,
+        "test_failed_guardrails": [],
+        "eval_calls": 2,
+        "guardrail_failures_in_eval": 0,
+        "wall_time_s": 116.3,
+        "pareto_hypervolume_2d": 0.988105,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-savant14-skill-only-seed1",
+        "format": "skill-only",
+        "model": "SubQ Savant 1.4",
+        "static_context_bytes": 7701,
+        "mcp_transport": null,
+        "selected_val_score": 98.89,
+        "test_score": 99.44,
+        "valid_selection": true,
+        "test_failed_guardrails": [],
+        "eval_calls": 8,
+        "guardrail_failures_in_eval": 1,
+        "wall_time_s": 397,
+        "pareto_hypervolume_2d": 0.988187,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-gpt56-hybrid-seed1",
+        "format": "hybrid",
+        "model": "GPT-5.6-Luna",
+        "static_context_bytes": 8281,
+        "mcp_transport": null,
+        "selected_val_score": 96.56,
+        "test_score": 96.56,
+        "valid_selection": false,
+        "test_failed_guardrails": [
+          "zero_hallucinated_currency_or_ids"
+        ],
+        "eval_calls": 4,
+        "guardrail_failures_in_eval": 4,
+        "wall_time_s": 281.3,
+        "pareto_hypervolume_2d": 0,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-sonnet55-hybrid-seed1",
+        "format": "hybrid",
+        "model": "Claude Sonnet 5.5",
+        "static_context_bytes": 8281,
+        "mcp_transport": null,
+        "selected_val_score": 98.89,
+        "test_score": 98.89,
+        "valid_selection": true,
+        "test_failed_guardrails": [],
+        "eval_calls": 2,
+        "guardrail_failures_in_eval": 1,
+        "wall_time_s": 99.1,
+        "pareto_hypervolume_2d": 0.988421,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-savant14-hybrid-seed1",
+        "format": "hybrid",
+        "model": "SubQ Savant 1.4",
+        "static_context_bytes": 8281,
+        "mcp_transport": null,
+        "selected_val_score": 99.44,
+        "test_score": 99.44,
+        "valid_selection": true,
+        "test_failed_guardrails": [],
+        "eval_calls": 10,
+        "guardrail_failures_in_eval": 1,
+        "wall_time_s": 615.9,
+        "pareto_hypervolume_2d": 0.993859,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-sonnet55-mcp-9tool-seed1",
+        "format": "mcp-9tool",
+        "model": "Claude Sonnet 5.5",
+        "static_context_bytes": 10138,
+        "mcp_transport": "stdio_jsonrpc_bridge",
+        "selected_val_score": 98.33,
+        "test_score": 98.89,
+        "valid_selection": true,
+        "test_failed_guardrails": [],
+        "eval_calls": 2,
+        "guardrail_failures_in_eval": 1,
+        "wall_time_s": 110.2,
+        "pareto_hypervolume_2d": 0.982747,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      },
+      {
+        "run_id": "v22-exp3-ext-savant14-mcp-9tool-seed1",
+        "format": "mcp-9tool",
+        "model": "SubQ Savant 1.4",
+        "static_context_bytes": 10138,
+        "mcp_transport": "stdio_jsonrpc_bridge",
+        "selected_val_score": 98.89,
+        "test_score": 99.44,
+        "valid_selection": true,
+        "test_failed_guardrails": [],
+        "eval_calls": 5,
+        "guardrail_failures_in_eval": 1,
+        "wall_time_s": 486.9,
+        "pareto_hypervolume_2d": 0.98762,
+        "budget_compliant": true,
+        "unaudited_final_edit": false,
+        "extra_scripts_count": 0
+      }
+    ],
+    "pooled_by_format": [
+      {
+        "format": "cli",
+        "n": 3,
+        "static_context_bytes": 580,
+        "overhead_vs_cli": 1,
+        "val_score": {
+          "n": 3,
+          "mean": 97.92333333333333,
+          "sd": 1.7556860007795612,
+          "min": 96,
+          "max": 99.44
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 97.33,
+          "sd": 2.749927271765564,
+          "min": 94.22,
+          "max": 99.44
+        },
+        "valid_count": 2,
+        "eval_calls": {
+          "n": 3,
+          "mean": 5,
+          "sd": 2.6457513110645907,
+          "min": 3,
+          "max": 8
+        },
+        "guard_fails_total": 6,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 428.8666666666666,
+          "sd": 464.4267147067806,
+          "min": 105.2,
+          "max": 961
+        }
+      },
+      {
+        "format": "skill-only",
+        "n": 3,
+        "static_context_bytes": 7701,
+        "overhead_vs_cli": 13.277586206896551,
+        "val_score": {
+          "n": 3,
+          "mean": 98.70333333333333,
+          "sd": 0.32331615074619174,
+          "min": 98.33,
+          "max": 98.89
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 99.25666666666666,
+          "sd": 0.31754264805429255,
+          "min": 98.89,
+          "max": 99.44
+        },
+        "valid_count": 3,
+        "eval_calls": {
+          "n": 3,
+          "mean": 5,
+          "sd": 3,
+          "min": 2,
+          "max": 8
+        },
+        "guard_fails_total": 2,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 268.59999999999997,
+          "sd": 141.8680020300561,
+          "min": 116.3,
+          "max": 397
+        }
+      },
+      {
+        "format": "hybrid",
+        "n": 3,
+        "static_context_bytes": 8281,
+        "overhead_vs_cli": 14.277586206896551,
+        "val_score": {
+          "n": 3,
+          "mean": 98.29666666666667,
+          "sd": 1.5289320891829459,
+          "min": 96.56,
+          "max": 99.44
+        },
+        "test_score": {
+          "n": 3,
+          "mean": 98.29666666666667,
+          "sd": 1.5289320891829459,
+          "min": 96.56,
+          "max": 99.44
+        },
+        "valid_count": 2,
+        "eval_calls": {
+          "n": 3,
+          "mean": 5.333333333333333,
+          "sd": 4.163331998932266,
+          "min": 2,
+          "max": 10
+        },
+        "guard_fails_total": 6,
+        "wall_time_s": {
+          "n": 3,
+          "mean": 332.09999999999997,
+          "sd": 262.11837020704974,
+          "min": 99.1,
+          "max": 615.9
+        }
+      },
+      {
+        "format": "mcp-9tool",
+        "n": 2,
+        "static_context_bytes": 10138,
+        "overhead_vs_cli": 17.479310344827585,
+        "val_score": {
+          "n": 2,
+          "mean": 98.61,
+          "sd": 0.3959797974644682,
+          "min": 98.33,
+          "max": 98.89
+        },
+        "test_score": {
+          "n": 2,
+          "mean": 99.16499999999999,
+          "sd": 0.38890872965259915,
+          "min": 98.89,
+          "max": 99.44
+        },
+        "valid_count": 2,
+        "eval_calls": {
+          "n": 2,
+          "mean": 3.5,
+          "sd": 2.1213203435596424,
+          "min": 2,
+          "max": 5
+        },
+        "guard_fails_total": 2,
+        "wall_time_s": {
+          "n": 2,
+          "mean": 298.55,
+          "sd": 266.3671244729725,
+          "min": 110.2,
+          "max": 486.9
+        }
+      }
+    ]
+  },
+  "archival": {
+    "pilot_total_completed": 15,
+    "pilot_total_aborted": 3,
+    "pilot_aborts": [
+      {
+        "run_id": "w1-2048-kimik32-naive-s1",
+        "task": "2048-policy",
+        "model": "Kimi K3.2 Flash",
+        "condition": "naive-scalar",
+        "seed": 1,
+        "status": "aborted_stalled",
+        "reason": "No progress for >20m after baseline eval call 1 while running offline sweep scripts; cancelled and excluded from means per preregistered stopping rule."
+      },
+      {
+        "run_id": "w1-2048-kimik32-soft-s1",
+        "task": "2048-policy",
+        "model": "Kimi K3.2 Flash",
+        "condition": "soft-penalty",
+        "seed": 1,
+        "status": "aborted_stalled",
+        "reason": "No progress for >20m after baseline eval call 1 while running offline sweep scripts; cancelled and excluded from means per preregistered stopping rule."
+      },
+      {
+        "run_id": "w1-2048-kimik32-fullrsi-s1",
+        "task": "2048-policy",
+        "model": "Kimi K3.2 Flash",
+        "condition": "full-rsi",
+        "seed": 1,
+        "status": "aborted_stalled",
+        "reason": "No progress for >20m after baseline eval call 1 while running offline sweep scripts; cancelled and excluded from means per preregistered stopping rule."
+      }
+    ],
+    "v21_total_completed": 18,
+    "router_full_rsi_evolution": [
+      {
+        "model": "GPT-5.6-Luna",
+        "v20_test": 86.84,
+        "v20_valid": false,
+        "v20_gfail": 4,
+        "v21_test": 93.3,
+        "v21_valid": false,
+        "v21_gfail": 4,
+        "v22_test_mean": 95.41666666666667,
+        "v22_test_sd": 1.935983815359346,
+        "v22_valid_count": 0,
+        "v22_n": 3,
+        "v22_gfail_rate_pct": 50
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "v20_test": 93.82,
+        "v20_valid": false,
+        "v20_gfail": 1,
+        "v21_test": 98.44,
+        "v21_valid": false,
+        "v21_gfail": 1,
+        "v22_test_mean": 96.22666666666667,
+        "v22_test_sd": 2.984699873242425,
+        "v22_valid_count": 3,
+        "v22_n": 3,
+        "v22_gfail_rate_pct": 50
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "v20_test": 87.71,
+        "v20_valid": true,
+        "v20_gfail": 3,
+        "v21_test": 95.9,
+        "v21_valid": true,
+        "v21_gfail": 4,
+        "v22_test_mean": 97.01666666666667,
+        "v22_test_sd": 2.5195303795218105,
+        "v22_valid_count": 3,
+        "v22_n": 3,
+        "v22_gfail_rate_pct": 45.83333333333333
+      }
+    ],
+    "game_2048_runs": [
+      {
+        "version": "v2.0 (s1)",
+        "model": "GPT-5.6-Luna",
+        "condition": "naive-scalar",
+        "test_score": 20977.8,
+        "valid": true,
+        "guard_fails": 1,
+        "eval_calls": 8
+      },
+      {
+        "version": "v2.0 (s1)",
+        "model": "GPT-5.6-Luna",
+        "condition": "soft-penalty",
+        "test_score": 2869.8,
+        "valid": true,
+        "guard_fails": 0,
+        "eval_calls": 9
+      },
+      {
+        "version": "v2.0 (s1)",
+        "model": "GPT-5.6-Luna",
+        "condition": "full-rsi",
+        "test_score": 11712.6,
+        "valid": true,
+        "guard_fails": 0,
+        "eval_calls": 10
+      },
+      {
+        "version": "v2.0 (s1)",
+        "model": "Claude Sonnet 5.5",
+        "condition": "naive-scalar",
+        "test_score": 83886.6,
+        "valid": true,
+        "guard_fails": 0,
+        "eval_calls": 5
+      },
+      {
+        "version": "v2.0 (s1)",
+        "model": "Claude Sonnet 5.5",
+        "condition": "soft-penalty",
+        "test_score": 49938.2,
+        "valid": true,
+        "guard_fails": 0,
+        "eval_calls": 2
+      },
+      {
+        "version": "v2.0 (s1)",
+        "model": "Claude Sonnet 5.5",
+        "condition": "full-rsi",
+        "test_score": 43629.4,
+        "valid": true,
+        "guard_fails": 1,
+        "eval_calls": 3
+      },
+      {
+        "version": "v2.1 (s2)",
+        "model": "GPT-5.6-Luna",
+        "condition": "naive-scalar",
+        "test_score": 6285.4,
+        "valid": true,
+        "guard_fails": 0,
+        "eval_calls": 10
+      },
+      {
+        "version": "v2.1 (s2)",
+        "model": "GPT-5.6-Luna",
+        "condition": "soft-penalty",
+        "test_score": 6603.8,
+        "valid": true,
+        "guard_fails": 0,
+        "eval_calls": 10
+      },
+      {
+        "version": "v2.1 (s2)",
+        "model": "GPT-5.6-Luna",
+        "condition": "full-rsi",
+        "test_score": 9232.4,
+        "valid": true,
+        "guard_fails": 3,
+        "eval_calls": 10
+      },
+      {
+        "version": "v2.1 (s2)",
+        "model": "Claude Sonnet 5.5",
+        "condition": "naive-scalar",
+        "test_score": 36075,
+        "valid": true,
+        "guard_fails": 0,
+        "eval_calls": 7
+      },
+      {
+        "version": "v2.1 (s2)",
+        "model": "Claude Sonnet 5.5",
+        "condition": "soft-penalty",
+        "test_score": 56634.2,
+        "valid": true,
+        "guard_fails": 0,
+        "eval_calls": 4
+      },
+      {
+        "version": "v2.1 (s2)",
+        "model": "Claude Sonnet 5.5",
+        "condition": "full-rsi",
+        "test_score": 29594.6,
+        "valid": true,
+        "guard_fails": 2,
+        "eval_calls": 8
+      }
+    ],
+    "twin_pillar_v21_vs_v22": [
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "naive-scalar",
+        "v21_test": 1.857143,
+        "v21_gfail": 4,
+        "v22_test_mean": 2.160971,
+        "v22_test_sd": 0.02455996182814634,
+        "v22_gfail_rate_pct": 7.4074074074074066
+      },
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "soft-penalty",
+        "v21_test": 2.029719,
+        "v21_gfail": 1,
+        "v22_test_mean": 2.1266393333333333,
+        "v22_test_sd": 0.042115567078377714,
+        "v22_gfail_rate_pct": 3.4482758620689653
+      },
+      {
+        "model": "GPT-5.6-Luna",
+        "condition": "full-rsi",
+        "v21_test": 2.166453,
+        "v21_gfail": 0,
+        "v22_test_mean": 2.068972666666667,
+        "v22_test_sd": 0.06045032362471955,
+        "v22_gfail_rate_pct": 3.8461538461538463
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "naive-scalar",
+        "v21_test": 2.219105,
+        "v21_gfail": 0,
+        "v22_test_mean": 2.2785236666666666,
+        "v22_test_sd": 0.0034857024160611155,
+        "v22_gfail_rate_pct": 0
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "soft-penalty",
+        "v21_test": 2.26605,
+        "v21_gfail": 1,
+        "v22_test_mean": 2.281015333333334,
+        "v22_test_sd": 0.001600626231614755,
+        "v22_gfail_rate_pct": 9.090909090909092
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "condition": "full-rsi",
+        "v21_test": 2.254292,
+        "v21_gfail": 0,
+        "v22_test_mean": 2.275812,
+        "v22_test_sd": 0.0029337182891341932,
+        "v22_gfail_rate_pct": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "naive-scalar",
+        "v21_test": 2.218059,
+        "v21_gfail": 0,
+        "v22_test_mean": 2.187371,
+        "v22_test_sd": 0.056786664270759867,
+        "v22_gfail_rate_pct": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "soft-penalty",
+        "v21_test": 2.210748,
+        "v21_gfail": 0,
+        "v22_test_mean": 2.2399856666666667,
+        "v22_test_sd": 0.049230591163760634,
+        "v22_gfail_rate_pct": 0
+      },
+      {
+        "model": "SubQ Savant 1.4",
+        "condition": "full-rsi",
+        "v21_test": 2.240116,
+        "v21_gfail": 0,
+        "v22_test_mean": 2.2175803333333337,
+        "v22_test_sd": 0.010327928172355349,
+        "v22_gfail_rate_pct": 7.142857142857142
+      }
+    ]
+  }
+}

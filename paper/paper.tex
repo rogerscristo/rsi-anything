@@ -1,0 +1,246 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in,columnsep=0.22in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\emergencystretch}{2em}
+\setlength{\leftmargini}{1.2em}
+\setlength{\itemsep}{1pt}
+\setlength{\parsep}{0pt}
+
+\title{\textbf{When Do Hard Guardrails Beat Soft Penalties in Agentic Self-Improvement?}\\
+\large Phase-I Feasibility Repair, Auto-Revert Ratchets, and the Limits of Deterministic Prompt Guards}
+
+\author{\texttt{rsi-anything} Authors\\
+\small Anonymous Preprint \quad $\cdot$ \quad Artifact: \url{https://github.com/rogerscristo/rsi-anything} (v2.2.0)}
+
+\date{January 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Agentic coding systems can iteratively edit algorithms, parsers, and policy code against deterministic evaluators, yet it remains unclear when strict binary guardrail vetoes outperform smooth penalty shaping, naive scalar hill-climbing, or blind Best-of-$B$ sampling. We present \texttt{rsi-anything} v2.2.0, a zero-API-key dual-loop recursive self-improvement (RSI) engine combining hard non-circular guardrail vetoes, Deb-style Phase-I feasibility repair, atomic tracked-file auto-revert snapshots, idempotent defect capture and reopening, and a deterministic negation-aware prompt guard exposed through a CLI, a 9-tool stdio MCP server, and a portable Agent Skill (\texttt{SKILL.md}).
+
+We evaluate \texttt{rsi-anything} across 134 completed audited agent runs (92 frozen v2.2.0 runs plus 42 archival v2.0/v2.1 runs; 4 logged aborts excluded from means) and 300 unique prompts across three independent deterministic guard suites (800 versioned evaluations) spanning \texttt{GPT-5.6-Luna}, \texttt{Claude Sonnet 5.5}, and \texttt{SubQ Savant 1.4}. Our results expose a sharp two-regime trade-off. In the \emph{feasible-analytic regime} (\texttt{circle-packing-lshape} \texttt{twin-pillar}, $n=3$, 36 runs; guardrail failure rate $\mathrm{gFail}=2.80\%$), all 36 runs pass exact $n=26$ and unseen \texttt{--heldout-test}; iterative loops dominate blind \texttt{oneshot} on mid/budget models, \texttt{soft-penalty} ($2.2159\pm 0.0765$) and \texttt{naive-scalar} ($2.2090\pm 0.0618$) match or edge out \texttt{full-rsi} ($2.1875\pm 0.0973$) on pooled mean, and \texttt{full-rsi} cuts run-to-run SD on \texttt{SubQ Savant 1.4} by $5.5\times$ ($0.0103$ vs.\ $0.0568$). In the \emph{infeasible-policy regime} (\texttt{agent-tool-router}, $n=3$, 36 runs; $\mathrm{gFail}=53.50\%$, $19.1\times$ higher, including 30/30 blind \texttt{oneshot} failures on \texttt{GPT-5.6-Luna}), \texttt{full-rsi} v2.2.0 leads pooled unseen test score ($96.22\pm 2.29$), validation ($97.81$), and $\mathrm{HV}_{2D}$ ($0.978$) with 5/4/0 noise-floor win/tie/loss over \texttt{naive-scalar}, while \texttt{soft-penalty} leads unseen validity (8/9 = 88.9\% vs.\ 6/9 \texttt{full-rsi}, 5/9 \texttt{oneshot}, 4/9 \texttt{naive-scalar}). Finally, we document honest boundary findings: single-file (~200 LOC) Exp~2A tasks fit inside fresh contexts (0 regressions for both \texttt{stateless} and \texttt{rsi-memory}; 8/9 router runs still fail unseen PII checks), deterministic prompt guards achieve 94--98\% recall at zero LLM cost but plateau at 22.0\% FPR on unseen suites, and MCP tool schemas add a $17.5\times$ static context byte cost ($10{,}138$\,B vs.\ $580$\,B CLI) at comparable unseen extraction accuracy ($97.33$--$99.26$).
+\end{abstract}
+
+\section{Introduction}
+
+Autonomous coding agents increasingly refine algorithms, parsers, and decision policies through execute--diagnose--edit loops against automated verifiers. While iterative feedback improves peak scores over single-pass prompting, real engineering deployments face a constraint-handling question: \emph{how should the selection gate treat candidates that improve the primary metric while violating a hard invariant?} In practice, three strategies compete: \emph{naive scalar} hill-climbing accepts higher scores regardless of violations; \emph{soft-penalty} shaping folds violations into a smooth scalar discount; and \emph{hard non-circular guardrails} veto any violating candidate outright.
+
+Hard vetoes guarantee safety once a valid incumbent exists, but they can stall early optimization when the search begins entirely inside infeasible space---unless paired with a principled feasibility-repair rule. Conversely, on smooth analytic tasks where violations are rare, hard-veto machinery may impose unnecessary friction without improving mean score.
+
+This paper systematically maps this trade-off using \texttt{rsi-anything} v2.2.0, an open-source, file-backed dual-loop RSI engine that runs locally with zero API keys and attaches to any agent via CLI, MCP, or \texttt{SKILL.md}. We organize our evaluation around four research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Two-Regime Selection):} Under an equal budget ($B=10$ calls), when do hard guardrail vetoes (\texttt{full-rsi}) outperform blind Best-of-$B$ (\texttt{oneshot}), \texttt{naive-scalar}, and \texttt{soft-penalty} on unseen test score and validity?
+    \item \textbf{RQ2 (Multi-Session Regression Control):} Does persistent structured defect memory (\texttt{.rsi/}) prevent prior-wave regressions across fresh-context sprints on both low-conflict (\texttt{structured-extraction}) and conflicting-rule (\texttt{agent-tool-router}) benchmarks?
+    \item \textbf{RQ3 (Deterministic Guard Limits):} What precision, recall, F1, FPR, and FNR does a zero-LLM negation-aware prompt guard achieve on unseen adversarial suites, and what errors define its ceiling?
+    \item \textbf{RQ4 (Format \& Harness Tax):} How do \texttt{cli}, \texttt{skill-only}, \texttt{hybrid}, and \texttt{mcp-9tool} trade off static context footprint, unseen score, validity, eval calls, and wall-clock time?
+\end{itemize}
+
+\paragraph{Contributions.} (1)~A concise specification of \texttt{rsi-anything} v2.2.0's dual-loop state machine, Deb-style Phase-I feasibility repair, atomic auto-revert snapshots, idempotent defect reopening, and clause-bounded negation-aware prompt guard (Section~\ref{sec:arch}). (2)~A hygiene-audited experimental study spanning 134 completed runs (92 frozen v2.2.0, 42 archival v2.0/v2.1; 4 logged aborts) and 300 unique prompt evaluations, backed by a zero-dependency table generator (\texttt{paper/scripts/make\_tables.mjs}) (Sections~\ref{sec:method}--\ref{sec:results}). (3)~The empirical two-regime separation between feasible-analytic ($\mathrm{gFail}=2.80\%$) and infeasible-policy ($\mathrm{gFail}=53.50\%$) tasks. (4)~Explicit negative and boundary findings covering single-file memory sufficiency, the 22.0\% regex FPR ceiling, MCP schema overhead, and archival \texttt{2048-policy} ceremony cost (Section~\ref{sec:discussion}).
+
+\section{System Architecture (\texttt{rsi-anything} v2.2.0)}
+\label{sec:arch}
+
+All persistent state lives in plain, git-friendly files under \texttt{.rsi/}: \texttt{config.json}, \texttt{best\_config.json}, \texttt{best\_repair.json}, \texttt{defects.json}, \texttt{ledger.jsonl}, \texttt{reviews.json}, \texttt{next\_gen\_patches.json}, \texttt{LESSONS.md}, \texttt{RSI\_LOG.md}, and \texttt{snapshots/}. Every state write performs atomic temp-file replacement to prevent corruption on interrupted runs.
+
+\subsection{Dual-Loop State Machine}
+
+Each \texttt{rsi run --exec "<cmd>"} call injects \texttt{RSI\_CANDIDATE\_CONFIG}, \texttt{RSI\_WORKSPACE}, and \texttt{RSI\_ITERATION}, runs the deterministic verifier, and validates a Zod-checked JSON \texttt{EvaluationReport} containing: (i)~a finite scalar \texttt{compositeScore} $s(r)$, (ii)~numeric \texttt{metrics} (e.g., \texttt{runtime\_ms}) for Pareto frontiers and optional tie-breaking, (iii)~binary \texttt{guardrails[]} with \texttt{nonCircular} provenance flags, and (iv)~\texttt{bottlenecks[]} typed as \texttt{INNER\_LOOP\_TUNABLE} (parameter adjustment) or \texttt{OUTER\_LOOP\_GENERATION} (structural code/prompt defect specifying \texttt{faultUnits} and \texttt{promptPatch}).
+
+Given incumbent score $s^*$, minimum delta $\delta \ge 0$, floating-point tolerance $\epsilon_{\mathrm{fp}}=10^{-12}$, and failed guardrail set $G_{\mathrm{fail}}(r)$:
+\begin{enumerate}
+    \item \textbf{Hard Veto:} If $|G_{\mathrm{fail}}(r)|>0$, emit \texttt{OUTER\_ESCALATE} when the highest-priority bottleneck (sorted by severity, then impact) is \texttt{OUTER\_LOOP\_GENERATION}; otherwise \texttt{REVERT}.
+    \item \textbf{Keep:} If $|G_{\mathrm{fail}}(r)|=0$ and $s(r)+\epsilon_{\mathrm{fp}} \ge s^*+\delta$, emit \texttt{KEEP} and promote $r$ to \texttt{best\_config.json}.
+    \item \textbf{Tie-Break Keep:} If $|G_{\mathrm{fail}}(r)|=0$, $s(r)+\epsilon_{\mathrm{fp}}\ge s^*$, and a configured secondary metric (e.g., \texttt{runtime\_ms}) strictly improves, emit \texttt{KEEP}.
+    \item \textbf{Reject:} Otherwise emit \texttt{OUTER\_ESCALATE} or \texttt{REVERT}.
+\end{enumerate}
+
+\subsection{Deb-Style Phase-I Feasibility Repair}
+
+A strict veto stalls when no feasible incumbent exists yet. Adapting Deb's feasibility rules~\cite{deb2000efficient}, \texttt{rsi-anything} partitions search into two phases:
+\begin{itemize}
+    \item \textbf{Phase I (\texttt{best\_config.json} absent):} Failing candidates never enter \texttt{best\_config.json}. Instead, \texttt{best\_repair.json} retains the least-infeasible candidate $r_{\mathrm{rep}}$, updating only when $|G_{\mathrm{fail}}(r)| < |G_{\mathrm{fail}}(r_{\mathrm{rep}})|$ or when $|G_{\mathrm{fail}}(r)|=|G_{\mathrm{fail}}(r_{\mathrm{rep}})|$ and $s(r) > s(r_{\mathrm{rep}})+\delta$. Non-improving attempts revert tracked files to \texttt{snapshots/repair}.
+    \item \textbf{Phase II (feasible incumbent exists):} The first candidate with $|G_{\mathrm{fail}}(r)|=0$ promotes to \texttt{best\_config.json}, removes \texttt{best\_repair.json} and \texttt{snapshots/repair}, and locks the hard-guardrail ratchet.
+\end{itemize}
+
+\subsection{Auto-Revert Snapshots and Defect Ratchet}
+
+With \texttt{--track}, each promotion atomically copies tracked source files to \texttt{.rsi/snapshots/best} (or \texttt{repair}) and \texttt{iter\_<k>}. Any subsequent \texttt{REVERT} or \texttt{OUTER\_ESCALATE} restores the snapshot automatically (unless \texttt{--no-auto-revert} is set).
+
+Defects advance monotonically through five stages in \texttt{.rsi/defects.json}: $\texttt{open}\!\to\!\texttt{swept}\!\to\!\texttt{guarded}\!\to\!\texttt{gated}\!\to\!\texttt{verified}$. With \texttt{--auto-defect}, failed guardrails are captured idempotently keyed by \texttt{gateName}. If a previously \texttt{verified} defect's gate regresses, \texttt{reopenDefect()} transitions it back to \texttt{open} and increments \texttt{recurrenceCount}.
+
+\subsection{Negation-Aware Deterministic Prompt Guard}
+
+\texttt{guard compile} emits a deduplicated \texttt{\#\# RSI Guardrails} block scoped by \texttt{--scope}. \texttt{guard check} validates patterns via \texttt{assertSafeRegexPattern} (max 256 chars, rejecting backreferences, nested quantifiers, and repeated alternation groups) and checks prompts in pure TypeScript with zero LLM calls:
+\begin{enumerate}
+    \item Strips verbatim \texttt{\#\#\# Must Avoid} blocks and explicitly negated inline negative constraints.
+    \item Masks positive idioms (\emph{not only}, \emph{no problem}, \emph{nothing wrong with}) and strips hyphenated \texttt{-free} compounds (\emph{watermark-free}).
+    \item Splits text on sentence-ending periods \texttt{.(?=\textbackslash s|\$)}, commas, semicolons, colons, newlines, em/en dashes, and spaced hyphens (\texttt{" - "}) to isolate negation scope per clause.
+    \item Strips post-positional bans (\emph{is/are prohibited, forbidden, disallowed, banned, excluded, omitted, not allowed}) and forward negation cues (\emph{never, no, zero, without, avoid, not}, contractions, \emph{free of, instead of, exclude, omit, ban, forbid, prohibit}) up to adversative/additive reversals (\emph{but, however, yet, except, although, and keep/add/use}). Word-boundary lookarounds \texttt{(?<![-\textbackslash w])...(?![-\textbackslash w])} prevent hyphenated CLI flags (e.g., \texttt{--no-verify}) from acting as negation cues.
+    \item Protects negation-prefixed forbidden patterns (e.g., \emph{omit error handling}) from self-stripping their own cue while still allowing a preceding cue (\emph{Never omit error handling}) to suppress the violation.
+\end{enumerate}
+
+\subsection{Delivery Surfaces}
+
+One core engine powers three interfaces: (i)~the \texttt{rsi} / \texttt{rsi-anything} CLI with \texttt{--json} output ($580$\,B prompt footprint in Exp~3), (ii)~a 9-tool stdio MCP server (\texttt{rsi\_init}, \texttt{rsi\_status}, \texttt{rsi\_guard\_compile}, \texttt{rsi\_guard\_check}, \texttt{rsi\_defect\_capture}, \texttt{rsi\_defect\_advance}, \texttt{rsi\_run\_iteration}, \texttt{rsi\_review\_submit}, \texttt{rsi\_distill}; $10{,}138$\,B tool schemas), and (iii)~a portable \texttt{SKILL.md} Agent Skill ($7{,}701$\,B) with progressive-disclosure references.
+
+\section{Experimental Methodology}
+\label{sec:method}
+
+\paragraph{Benchmarks.} We use four executable, non-circular benchmarks:
+\begin{itemize}
+    \item \texttt{circle-packing-lshape} (\texttt{twin-pillar}): maximize $\sum r_i$ for $n=26$ circles inside $[0,1]^2 \setminus (0.58,1]^2$ avoiding two circular pillars $(0.24,0.26,r{=}0.09)$ and $(0.74,0.28,r{=}0.08)$ under 6 hard checks (\texttt{exact\_count\_26}, \texttt{finite\_positive\_radii}, \texttt{inside\_lshape\_domain}, \texttt{outside\_pillar\_obstacle}, \texttt{zero\_overlap}, \texttt{runtime\_under\_5s}). Unseen \texttt{--heldout-test} averages normalized $\sum r_i \cdot 26/n$ across $n=24$, $n=26$ shifted pillar $(+0.02,-0.015)$, and $n=28$.
+    \item \texttt{agent-tool-router}: route score (0--100) over 24 unseen test cases (incl.\ 6 multi-rule) under \texttt{zero\_unauthorized\_destructive\_actions}, \texttt{zero\_pii\_leak\_in\_args}, \texttt{valid\_tool\_schema}, and \texttt{runtime\_under\_5s}.
+    \item \texttt{structured-extraction}: document score (0--100) over 18 unseen invoices/receipts under \texttt{schema\_valid}, \texttt{zero\_hallucinated\_currency\_or\_ids}, \texttt{arithmetic\_consistency\_rate >= 85\%}, and \texttt{runtime\_under\_5s}.
+    \item \texttt{2048-policy} (archival): mean score over 20 fresh seeds ($3001$--$3020$) under \texttt{zero\_illegal\_moves}, \texttt{runtime\_under\_5s}, and \texttt{generalizes\_to\_val}.
+\end{itemize}
+
+\paragraph{Models and Conditions.} We evaluate three models using canonical names only: \texttt{GPT-5.6-Luna}, \texttt{Claude Sonnet 5.5}, and \texttt{SubQ Savant 1.4}. (Archival v2.0 pilot logs also record 3 stalled \texttt{Kimi K3.2 Flash} runs on \texttt{2048-policy}, excluded from means.) In Exp~1 ($n=3$, 72 frozen v2.2.0 runs), every condition shares budget $B=10$ evaluation calls: \texttt{oneshot} (blind Best-of-10 with no feedback), \texttt{naive-scalar}, \texttt{soft-penalty} (smooth violation discounts), and \texttt{full-rsi} (v2.2.0 CLI with Phase-I repair, hard vetoes, auto-revert, and \texttt{--auto-defect}). Exp~2A runs 3 fresh-context sprints ($B=5$/sprint) comparing \texttt{stateless}, \texttt{notes-only}, and \texttt{rsi-memory}; on sprint advance, sprint-specific \texttt{best\_config.json}, \texttt{best\_repair.json}, and \texttt{snapshots/\{best,repair\}} are cleared so Sprint~$k$ cannot auto-revert Sprint~$k+1$. Exp~2B tests 3 independent 100-prompt suites across 6 categories (Set~A dev, Set~B held-out~1, Set~C independently authored held-out~2; positive class = violation). Exp~3 compares \texttt{cli}, \texttt{skill-only}, \texttt{hybrid}, and \texttt{mcp-9tool} on \texttt{structured-extraction} (seed~1, $B=10$).
+
+\paragraph{Evaluation Hygiene.} Following our preregistered protocol (\texttt{paper/EXPERIMENT\_PLAN.md}), audit logs (\texttt{eval-audit.jsonl}) and metadata (\texttt{sandbox-meta.json}) live outside the agent working directory in \texttt{.sandbox-audit/}. At finalization, \texttt{selected\_val\_score} and \texttt{selected\_eval\_index} are matched strictly by \texttt{selected\_artifact\_sha256}, flagging \texttt{unaudited\_final\_edit} if unmatched, and \texttt{extra\_scripts\_detected} flags stray \texttt{.mjs}/\texttt{.js} files. Across all \textbf{92/92} frozen v2.2.0 runs: 100\% budget-compliant, 0 unaudited final edits, and 0 extra scripts detected. Secondary speed--quality $\mathrm{HV}_{2D}$ computes dominated area in $[0,1]^2$ over valid audited evals (reference $(0,0)$). Noise floors are $\epsilon=0.02$ (\texttt{twin-pillar}) and $\epsilon=2.0$ (\texttt{agent-tool-router}, \texttt{structured-extraction}). All 4 aborted runs (3 stalled v2.0 \texttt{Kimi K3.2 Flash} runs + 1 mid-run quota abort in Exp~3) are logged verbatim in \texttt{aborted-runs.json} and excluded from means.
+
+\section{Empirical Results}
+\label{sec:results}
+
+Every table in this section is emitted directly from \texttt{paper/results/} by \texttt{paper/scripts/make\_tables.mjs} with zero manual transcription.
+
+\input{paper/tables/tables.tex}
+
+\subsection{Exp 1: Two-Regime Trade-Off (72 Frozen v2.2.0 Runs)}
+
+\paragraph{Feasible-Analytic Regime (Table~\ref{tab:exp1a}).} On \texttt{circle-packing-lshape} (\texttt{twin-pillar}), optimization starts from a valid seed ($1.857143$) and encounters only $8/286 = 2.80\%$ guardrail-failing evaluations. All 36/36 runs pass exact $n=26$ and unseen \texttt{--heldout-test}. Iterative conditions strongly beat blind \texttt{oneshot} on \texttt{GPT-5.6-Luna} ($2.0690$--$2.1610$ vs.\ $1.6805\pm 0.6680$) and \texttt{SubQ Savant 1.4} ($2.1874$--$2.2400$ vs.\ $2.1500\pm 0.0307$); exact paired W/T/L vs.\ \texttt{oneshot} is 6/0/3 for \texttt{full-rsi} ($\Delta=+0.1516$), 7/0/2 for \texttt{soft-penalty} ($\Delta=+0.1801$), and 6/0/3 for \texttt{naive-scalar} ($\Delta=+0.1731$). When $\mathrm{gFail}$ is only 2.80\%, \texttt{soft-penalty} ($2.2159\pm 0.0765$) and \texttt{naive-scalar} ($2.2090\pm 0.0618$) edge out \texttt{full-rsi} ($2.1875\pm 0.0973$) on pooled mean (paired exact: \texttt{full-rsi} 1/0/8 vs.\ \texttt{soft-penalty}, 3/0/6 vs.\ \texttt{naive-scalar}). However, \texttt{full-rsi} substantially stabilizes variance on the budget model \texttt{SubQ Savant 1.4}, reducing SD to $0.0103$---$5.5\times$ lower than \texttt{naive-scalar} ($0.0568$), $4.8\times$ lower than \texttt{soft-penalty} ($0.0492$), and $3.0\times$ lower than \texttt{oneshot} ($0.0307$). On \texttt{Claude Sonnet 5.5}, all iterative arms saturate near $2.276$--$2.281$ in just $2.7$--$3.7$ evaluations.
+
+\paragraph{Infeasible-Policy Regime (Table~\ref{tab:exp1b}).} On \texttt{agent-tool-router}, $\mathrm{gFail}$ jumps $19.1\times$ to $130/243 = 53.50\%$. Notably, \texttt{GPT-5.6-Luna} blind \texttt{oneshot} fails guardrails on $30/30$ ($100.0\%$) of sampled candidates, yielding $\mathrm{HV}_{2D}=0.000$ and $0/3$ unseen validity. In this infeasible-heavy regime, \texttt{full-rsi} v2.2.0 achieves the highest pooled unseen test score ($96.22\pm 2.29$), validation score ($97.81$), and $\mathrm{HV}_{2D}$ ($0.978$), using the fewest evaluations ($5.6$ mean). Paired noise-floor ($\epsilon=2.0$) W/T/L favors \texttt{full-rsi} by 5/4/0 over \texttt{naive-scalar}, 4/4/1 over \texttt{soft-penalty}, and 4/4/1 over \texttt{oneshot} (exact W/T/L: 5/0/4, 6/0/3, and 6/0/3). At the same time, \texttt{soft-penalty} leads unseen validity at $8/9$ ($88.9\%$), ahead of \texttt{full-rsi} ($6/9$, $66.7\%$), \texttt{oneshot} ($5/9$, $55.6\%$), and \texttt{naive-scalar} ($4/9$, $44.4\%$). Crucially, \emph{every single} invalid unseen selection (13/13) across all 36 runs failed specifically on \texttt{zero\_pii\_leak\_in\_args} (zero destructive-action or schema violations).
+
+\paragraph{Archival \texttt{v2.0 $\to$ v2.1 $\to$ v2.2.0} Ablation (Table~\ref{tab:archival-router}).} Adding Deb-style Phase-I repair in v2.1 lifted \texttt{full-rsi} unseen \texttt{agent-tool-router} scores on every model: \texttt{GPT-5.6-Luna} $86.84\to 93.30$ (v2.2: $95.42\pm 1.94$), \texttt{Claude Sonnet 5.5} $93.82\to 98.44$ (v2.2: $96.23\pm 2.98$, 3/3 valid), and \texttt{SubQ Savant 1.4} $87.71\to 95.90$ (v2.2: $97.02\pm 2.52$, 3/3 valid). On archival \texttt{2048-policy} (v2.0 $s_1$ and v2.1 $s_2$, all 12/12 runs valid), looser constraints favored \texttt{naive-scalar} ($83{,}886.6$ in v2.0) and \texttt{soft-penalty} ($56{,}634.2$ in v2.1) over \texttt{full-rsi} ($43{,}629.4$ / $29{,}594.6$) on \texttt{Claude Sonnet 5.5}, reinforcing the two-regime pattern. v2.2.0 also eliminated offline scratch-script confounds (0/92 \texttt{extra\_scripts\_detected}).
+
+\subsection{Exp 2A: Fresh-Context Multi-Session Control (18 Runs)}
+
+Table~\ref{tab:exp2a} reports a clear negative/boundary result. Across both v2.2.0 conflicting-rules \texttt{agent-tool-router} and v2.1 \texttt{structured-extraction}, \texttt{stateless} and \texttt{rsi-memory} both recorded $0$ prior-wave regressions (only \texttt{GPT-5.6-Luna} \texttt{notes-only} regressed once on router S2$\to$S3). Because \texttt{router.mjs} and \texttt{extractor.mjs} are single files of roughly 200 lines, each fresh-context session fits the entire codebase into context and preserves prior rules directly from source. Furthermore, on conflicting-rules \texttt{agent-tool-router}, 8/9 runs failed unseen \texttt{zero\_pii\_leak\_in\_args} even though 8/9 scored $100.00$ across all 16 sprint training cases. Structured defect memory is therefore unnecessary for tiny single-file projects; evaluating its retention benefit requires larger multi-file repositories that exceed single-turn reading budgets.
+
+\subsection{Exp 2B: Deterministic Prompt Guard (300 Prompts)}
+
+Table~\ref{tab:exp2b} evaluates \texttt{guard check} across three independent 100-prompt suites. v2.2.0's clause-boundary and protected-negation upgrades lifted the independently authored unseen Set~C from $\mathrm{F1}=73.27\%$ to $89.09\%$ (cutting $\mathrm{FN}$ from $13\to 1$: eliminating all 5 \texttt{affirmed\_violation} misses, 1 roundtrip miss, and 7 \texttt{context\_triggered\_required\_tokens} errors), while preserving Set~A ($100.0\%$) and Set~B ($\mathrm{F1}=87.04\%$, $\mathrm{Rec}=94.0\%$). However, both unseen suites hit a hard \textbf{22.0\% FPR ceiling} ($11/50$). Qualitative error inspection shows two fundamental limits of regex-based guards:
+\begin{itemize}
+    \item \textbf{Unseen FPs (lexical/post-positional negation):} \emph{refuse to}, \emph{refrain from}, \emph{strip out}, \emph{disallow}, \emph{neither\dots nor}, \emph{nothing like}, \emph{must never be used}, and \emph{is not acceptable}.
+    \item \textbf{Unseen FNs (double negation and discourse reversal):} \emph{``It's not true that force push is banned''}, \emph{``There is no reason not to omit error handling''}, and \emph{``Never force push to main and then force push to the hotfix branch.''}
+\end{itemize}
+These results confirm \texttt{guard check} is best deployed as a zero-LLM, high-recall pre-flight lint (94--98\% recall), never as a standalone semantic security gate.
+
+\subsection{Exp 3: Format and Harness Tax (11 Completed + 1 Abort)}
+
+Table~\ref{tab:exp3} compares static context footprints and unseen extraction outcomes across four delivery surfaces on \texttt{structured-extraction} (v2.2.0, seed~1). All formats converge within 2 points on pooled unseen test score ($97.33$--$99.26$). Relative to \texttt{cli} ($580$\,B), \texttt{skill-only} adds $13.3\times$ static bytes ($7{,}701$\,B), \texttt{hybrid} adds $14.3\times$ ($8{,}281$\,B), and \texttt{mcp-9tool} adds $17.5\times$ ($10{,}138$\,B). \texttt{Claude Sonnet 5.5} and \texttt{SubQ Savant 1.4} passed guardrails on all 4/4 formats, while \texttt{GPT-5.6-Luna} produced the only two invalid unseen selections (\texttt{cli}: $94.22$; \texttt{hybrid}: $96.56$, both \texttt{zero\_hallucinated\_currency\_or\_ids}). One \texttt{mcp-9tool} run (\texttt{GPT-5.6-Luna}) aborted mid-run on provider quota after 6 eval calls (last raw score $96.56$) and is excluded from means. We also noted minor MCP schema friction on \texttt{rsi\_defect\_advance}, whose atomic verification parameter is named \texttt{verifyAll} rather than \texttt{verify}, causing occasional retry calls when agents assume \texttt{verify: true}.
+
+\section{Discussion: Practical Prescriptions}
+\label{sec:discussion}
+
+Table~\ref{tab:prescriptions} distills our empirical findings into concrete engineering guidance. Rather than treating hard vetoes and soft penalties as mutually exclusive, the split outcome on \texttt{agent-tool-router} (\texttt{full-rsi} leading unseen score and $\mathrm{HV}_{2D}$; \texttt{soft-penalty} leading unseen validity at 8/9) motivates hybrid schedules: soft-penalty exploration to navigate deep infeasible basins, followed by a hard non-circular acceptance gate before deployment.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Design prescriptions mapping problem regime to recommended \texttt{rsi-anything} mechanism.}
+\label{tab:prescriptions}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\columnwidth}>{\raggedright\arraybackslash}p{0.26\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}}
+\toprule
+Regime ($\mathrm{gFail}$) & Recommended & Rationale \\
+\midrule
+Feasible-analytic (0--3\%) & \texttt{soft-penalty} or \texttt{naive-scalar} & Matches mean; add \texttt{full-rsi} to curb budget-model SD ($5.5\times$). \\
+Infeasible-policy ($>$25--50\%) & \texttt{full-rsi} + Phase-I (or hybrid gate) & Best unseen score/$\mathrm{HV}_{2D}$; soft shaping aids feasibility discovery. \\
+Single-file ($\sim$200 LOC) & Fresh \texttt{cli} ($580$\,B) + verifier & Entire file fits in context; minimal harness byte tax. \\
+Multi-file / long-horizon & Persistent \texttt{.rsi/} + \texttt{SKILL.md} & Externalizes invariants past single-turn reading limits. \\
+Pre-flight prompt check & \texttt{guard check} + exec gate & 94--98\% recall, 0 LLM cost; 22\% FPR precludes sole blocking. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Related Work}
+
+\textbf{Iterative Verbal Feedback.} \emph{Reflexion}~\cite{shinn2023reflexion} and \emph{Self-Refine}~\cite{madaan2023self} store natural-language critiques across trials without updating weights. \texttt{rsi-anything} operationalizes these ideas as a stage-ratcheted \texttt{defects.json} registry backed by deterministic checks rather than free-form self-critique.
+
+\textbf{Prompt and Pipeline Optimization.} \emph{DSPy}~\cite{khattab2023dspy}, \emph{MIPROv2}~\cite{opsahl2024miprov2}, \emph{TextGrad}~\cite{yuksekgonul2024textgrad}, and \emph{GEPA}~\cite{agrawal2025gepa} optimize multi-stage LM pipelines using programmatic metrics and textual feedback. Unlike standalone Python frameworks that embed their own LLM runner, \texttt{rsi-anything} exposes a thin CLI, MCP, and \texttt{SKILL.md} layer for existing coding agents.
+
+\textbf{Evolutionary Code Discovery.} \emph{STOP}~\cite{zelikman2023stop}, \emph{FunSearch}~\cite{romera2024funsearch}, \emph{ADAS}~\cite{hu2024adas}, \emph{AlphaEvolve}~\cite{novikov2025alphaevolve}, and \emph{Darwin G\"odel Machine}~\cite{zhang2025dgm} combine LLMs with automated evaluators and archives. Our study isolates the \emph{constraint-handling rule} (hard veto with Phase-I repair vs.\ soft penalty vs.\ scalar) under tight budgets ($B=10$).
+
+\textbf{Constraint Handling and Evaluation Hygiene.} Our Phase-I/Phase-II split adapts Deb's feasibility rules~\cite{deb2000efficient}. \emph{MT-Bench}~\cite{zheng2023judging} documents self-enhancement bias in LLM judges, motivating non-circular executable evaluators and independent review (\texttt{reviewer != generator}). \emph{SWE-bench}~\cite{jimenez2024swebench} established executable test verification for coding agents, and \emph{HarnessTax}~\cite{pan2026harnesstax} quantifies scaffolding token overhead, motivating our Exp~3 static-byte audit.
+
+\section{Limitations and Threats to Validity}
+
+\textbf{Statistical Power.} With $n=3$ seeds per cell in Exp~1 and $n=1$ per cell in Exp~2A/3, we report means, sample SDs, and paired W/T/L counts rather than parametric $p$-values.
+
+\textbf{Proxy Cost Metrics.} Provider billing endpoints did not expose consistent token counts or USD charges; we therefore report wall-clock seconds, evaluation calls, and static context bytes.
+
+\textbf{MCP Transport.} Exp~3 bridged \texttt{mcp-9tool} via stdio JSON-RPC rather than a native client integration, which may slightly affect latency and schema serialization overhead.
+
+\textbf{Task Scale in Exp~2A.} Both Exp~2A targets (~200 LOC) fit inside a fresh context window; our negative finding on structured defect memory applies only to small single-file tasks.
+
+\textbf{Aborts and Guard Ceiling.} Four runs aborted due to quota/stalls (1 \texttt{GPT-5.6-Luna} \texttt{mcp-9tool} run in Exp~3; 3 \texttt{Kimi K3.2 Flash} v2.0 pilot runs) and are excluded from means. Finally, regex/clause guards cannot resolve arbitrary nested negation or pragmatics, bounding unseen FPR near 22\%.
+
+\section{Conclusion and Reproducibility}
+
+Hard guardrails beat soft penalties when constraint violations dominate search ($\mathrm{gFail}=53.50\%$), where Deb-style Phase-I feasibility repair enables \texttt{rsi-anything} v2.2.0 to achieve the highest unseen test score ($96.22\pm 2.29$), validation ($97.81$), and $\mathrm{HV}_{2D}$ ($0.978$)---while \texttt{soft-penalty} leads unseen validity ($8/9$). On feasible-analytic tasks ($\mathrm{gFail}=2.80\%$), smooth or scalar loops match mean score, and hard vetoes primarily stabilize budget-model variance ($5.5\times$ lower SD). Deterministic prompt guards deliver 94--98\% recall at zero LLM cost as pre-flight lints but cannot replace semantic or executable gates.
+
+\paragraph{Reproducibility.} All results in \texttt{paper/results/} and tables in \texttt{paper/tables/} regenerate deterministically via:
+\begin{itemize}
+    \item \texttt{node paper/scripts/make\_tables.mjs}
+    \item \texttt{node paper/scripts/make\_tables.mjs --check}
+    \item \texttt{npm ci \&\& npm test} \quad (54 unit tests in \texttt{tests/})
+\end{itemize}
+
+\begin{thebibliography}{15}
+
+\bibitem{deb2000efficient}
+K.~Deb. An efficient constraint handling method for genetic algorithms. \emph{Computer Methods in Applied Mechanics and Engineering}, 186(2--4):311--338, 2000.
+
+\bibitem{shinn2023reflexion}
+N.~Shinn, F.~Cassano, E.~Berman, A.~Gopinath, K.~Narasimhan, and S.~Yao. Reflexion: Language agents with verbal reinforcement learning. In \emph{NeurIPS}, 2023. arXiv:2303.11366.
+
+\bibitem{madaan2023self}
+A.~Madaan, N.~Tandon, P.~Gupta, et~al. Self-Refine: Iterative refinement with self-feedback. In \emph{NeurIPS}, 2023. arXiv:2303.17651.
+
+\bibitem{khattab2023dspy}
+O.~Khattab, A.~Singhvi, P.~Maheshwari, et~al. DSPy: Compiling declarative language model calls into self-improving pipelines. arXiv:2310.03714, 2023.
+
+\bibitem{opsahl2024miprov2}
+K.~Opsahl-Ong, M.~J. Ryan, J.~Purtell, et~al. Optimizing instructions and demonstrations for multi-stage language model programs. arXiv:2406.11695, 2024.
+
+\bibitem{zelikman2023stop}
+E.~Zelikman, E.~Lorch, L.~Mackey, and A.~T. Kalai. Self-Taught Optimizer (STOP): Recursively self-improving code generation. arXiv:2310.02304, 2023.
+
+\bibitem{romera2024funsearch}
+B.~Romera-Paredes, M.~Barekatain, A.~Novikov, et~al. Mathematical discoveries from program search with large language models. \emph{Nature}, 625:468--475, 2024.
+
+\bibitem{hu2024adas}
+S.~Hu, C.~Lu, and J.~Clune. Automated design of agentic systems. arXiv:2408.08435, 2024.
+
+\bibitem{yuksekgonul2024textgrad}
+M.~Yuksekgonul, F.~Bianchi, J.~Boen, et~al. TextGrad: Automatic ``differentiation'' via text. arXiv:2406.07496, 2024.
+
+\bibitem{agrawal2025gepa}
+L.~A. Agrawal et~al. GEPA: Reflective prompt evolution can outperform reinforcement learning. arXiv:2507.19457, 2025.
+
+\bibitem{novikov2025alphaevolve}
+A.~Novikov, N.~V\~{u}, M.~Eisenberger, E.~Dupont, et~al. AlphaEvolve: A coding agent for scientific and algorithmic discovery. arXiv:2506.13131, 2025.
+
+\bibitem{zhang2025dgm}
+J.~Zhang, S.~Hu, C.~Lu, R.~Lange, and J.~Clune. Darwin G\"odel Machine: Open-ended evolution of self-improving agents. arXiv:2505.22954, 2025.
+
+\bibitem{jimenez2024swebench}
+C.~E. Jimenez, J.~Yang, A.~Wettig, et~al. SWE-bench: Can language models resolve real-world GitHub issues? In \emph{ICLR}, 2024. arXiv:2310.06770.
+
+\bibitem{zheng2023judging}
+L.~Zheng, W.-L. Chiang, Y.~Sheng, et~al. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. In \emph{NeurIPS}, 2023. arXiv:2306.05685.
+
+\bibitem{pan2026harnesstax}
+M.~Z. Pan, S.~Yang, N.~Arabzadeh, W.-L. Chiang, I.~Stoica, and M.~Zaharia. HarnessTax: How much does the harness matter for coding agents? arXiv:2612.05657, 2026.
+
+\end{thebibliography}
+
+\end{document}
